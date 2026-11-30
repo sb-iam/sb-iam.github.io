@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="We examine four approaches that connect high-performance Rust with theorem proving in Lean. We ran the existing translations and analyses on three small programs, specified Boole models by hand, and inspected Cedar&#x27;s testing and proof. For each approach, we report its benefits, its challenges and its assumptions.">
+  <meta property="og:title" content="Rust and Lean: Four Approaches to Program Verification">
+  <meta property="og:description" content="We examine four approaches that connect high-performance Rust with theorem proving in Lean. We ran the existing translations and analyses on three small programs, specified Boole models by hand, and inspected Cedar&#x27;s testing and proof. For each approach, we report its benefits, its challenges and its assumptions.">
+  <meta property="og:type" content="article">
+  <title>Rust and Lean: Four Approaches to Program Verification - Shakthi Bachala</title>
+  <script>
+    (function () {
+      try { var savedTheme = localStorage.getItem("sb-theme-v2"); document.documentElement.dataset.theme = savedTheme === "dark" ? "dark" : "light"; }
+      catch (error) { document.documentElement.dataset.theme = "light"; }
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../styles.css?v=20261011c">
+</head>
+<body>
+  <a class="skip-link" href="#article">Skip to article</a>
+  <div class="site-shell">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Shakthi Bachala home"><span class="brand-mark">SB</span><span>Shakthi Bachala</span></a>
+      <nav class="site-nav" aria-label="Primary navigation"><a href="/#about">About</a><a href="/research-statement/">Research</a><a href="/blog/" aria-current="page">Blog</a></nav>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" aria-pressed="true"><span class="theme-swatch" aria-hidden="true"></span><span data-theme-label>Dark</span></button>
+    </header>
+    <main id="article"><article>
+      <header class="hero article-hero writing-article-hero"><div class="signal-grid" aria-hidden="true"></div><div class="hero-copy"><div class="article-meta"><span>Babel: Building Verifiable systems in a polyglot world</span><span>Part 2</span><span>Nov 29, 2026</span></div><h1>Rust and Lean: Four Approaches to Program Verification</h1><p class="dek">We examine four approaches that connect high-performance Rust with theorem proving in Lean. We ran the existing translations and analyses on three small programs, specified Boole models by hand, and inspected Cedar&#x27;s testing and proof. For each approach, we report its benefits, its challenges and its assumptions.</p></div></header>
+      <div class="article-layout"><aside class="article-rail"><nav aria-label="On this page"><p>On this page</p><ol>
+        <li><a href="#1-four-approaches-and-three-programs">Four approaches and three programs</a></li>
+        <li><a href="#2-the-evolution-from-a-test-to-a-theorem">The evolution from a test to a theorem</a></li>
+        <li><a href="#3-approach-1-cedar-with-charon-aeneas-verus-and-differential-random-testing-drt">Approach 1: Cedar, with Charon, Aeneas, Verus and differential random testing (DRT)</a></li>
+        <li><a href="#4-approach-2-veir-and-pliron-at-the-mlir-layer">Approach 2: VeIR and Pliron, at the MLIR layer</a></li>
+        <li><a href="#5-approach-3-phasar-at-the-llvm-layer">Approach 3: PhASAR, at the LLVM layer</a></li>
+        <li><a href="#6-approach-4-boole-strata-core-and-cslib-at-the-ivl-layer">Approach 4: Boole, Strata Core and CSLib, at the IVL layer</a></li>
+        <li><a href="#7-the-four-approaches-compared-and-the-work-ahead">The four approaches compared, and the work ahead</a></li>
+        <li><a href="#references">References</a></li>
+      </ol><div class="article-rail-movers"><button type="button" data-rail-move="-1" title="Previous section" aria-label="Previous section">&uarr;</button><button type="button" data-rail-move="1" title="Next section" aria-label="Next section">&darr;</button></div></nav></aside><div class="article-body">
+<blockquote>
+<p>Program testing can be used to show the presence of bugs, but never to show their absence!</p>
+<p style="font-size:0.95rem;margin-top:0.7rem">Edsger W. Dijkstra, <em>Notes on Structured Programming</em>, 1970 [1]</p>
+</blockquote>
+<p class="lead">A test executes a program on chosen inputs and therefore establishes the behaviour of those inputs alone, whereas a proof establishes a stated property for every input that satisfies its assumptions. Program verification constructs such a proof for an existing program, and program synthesis derives the program from its specification. When I attended a graduate course on program verification and synthesis in 2012, both sounded like science fiction. With AI they are becoming a reality, because a model can draft a program together with its proof, and a small checker then decides whether the proof is accepted [2].</p>
+<p>Much high-performance systems code is developed in Rust, whose compiler checks ownership and borrowing before the program runs. <a href="https://lean-lang.org/" target="_blank" rel="noreferrer">Lean</a> is a functional programming language and a theorem prover, in which a small kernel checks every proof. However, a theorem that Lean checks is a statement about a Lean object, and a Rust program is not such an object. As such, something must connect the two languages: a tool that translates the program, or a test that compares the Rust program with a Lean specification. What a Lean result establishes about the Rust program depends on that connection.</p>
+<p>This dependence raises two challenges. First, no translation that we examined comes with a proof that it preserves the meaning of the program, and a test covers only the inputs that it generates. A Lean result therefore holds for the Rust program only under stated assumptions. Second, the compiler discards information at each lowering step, so a translation that starts at a lower layer receives less of what the source guaranteed. Ownership, for example, is checked on one representation and recorded in none of the later ones.</p>
+<p>In this essay, we examine four approaches that connect Rust and Lean. Each works at a different layer of the compiler. The first, used by <a href="https://www.cedarpolicy.com" target="_blank" rel="noreferrer">Cedar</a>, an authorization language, combines a translation with a differential test, which compares the answers of two programs. We carried three small programs through the four approaches and inspected Cedar's test and proof in its source, and we label every step as executed, inspected in the source, performed by hand, or missing. Our results indicate that each approach ends in a result of a different kind, and that the return to Rust is the less developed direction. The essay is Part 2 of the <a href="/blog/gang-of-four-introduction/">Babel series</a>, and its <a href="/blog/babel/rust-and-lean-appendix/">appendix</a> introduces the tools and shows the program text at every pass.</p>
+<style>p.bp-status.bp-status,p.bp-exp.bp-exp{font-weight:650}p.bp-status.bp-status,strong.bp-status.bp-status{color:#1f7a46}p.bp-exp.bp-exp,strong.bp-exp.bp-exp{color:#a8500a}[data-theme="dark"] p.bp-status.bp-status,[data-theme="dark"] strong.bp-status.bp-status{color:#7ccf98}[data-theme="dark"] p.bp-exp.bp-exp,[data-theme="dark"] strong.bp-exp.bp-exp{color:#ffab5e}p.bp-note.bp-note{border-left:3px solid var(--gold)}p.bp-note.bp-note{padding:0.2rem 0 0.2rem 0.95rem}p.bp-note.bp-note{color:var(--paper-muted)}p.bp-note.bp-note{font-size:0.95rem}.bp-k{color:#0f56c4}.bp-c{color:#8f2fbf}.bp-f{color:#7a5c00}.bp-t{color:#0f7480}.bp-n{color:#13744a}.bp-s{color:#a3301c}.bp-m{color:#66727c}.bp-m{font-style:italic}.bp-l{color:#8f2fbf}.bp-l{font-style:italic}.bp-gr{color:#08779d}.bp-gr{font-weight:650}.bp-gl{color:#6a4bb0}.bp-gl{font-weight:650}[data-theme="dark"] .bp-k{color:#6fb3ff}[data-theme="dark"] .bp-c{color:#d59cf5}[data-theme="dark"] .bp-f{color:#e6d28a}[data-theme="dark"] .bp-t{color:#56cfc0}[data-theme="dark"] .bp-n{color:#a8d3a0}[data-theme="dark"] .bp-s{color:#e0957a}[data-theme="dark"] .bp-m{color:#8e9aa3}[data-theme="dark"] .bp-l{color:#d59cf5}[data-theme="dark"] .bp-gr{color:#66d9ff}[data-theme="dark"] .bp-gl{color:#b9a2ea}</style>
+
+<script>(function(){var D=document;function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}function W(s){var o={};s.split(' ').forEach(function(w){o[w]=1;});return o;}var K={rust:W('as async await const crate decreases dyn ensures enum extern fn impl in invariant let mod move mut pub ref requires static struct trait type unsafe use where'),lean:W('at axiom by def example fun have import instance lemma let namespace open show structure theorem where with'),ir:W('add call const copy declare define fn icmp let lshr move mul mut sext sub to trunc zext')};var C={rust:W('break continue else for if loop match return while'),lean:W('do else for if in match return then'),ir:W('ASSERT ASSIGN ASSUME GOTO IF THEN assert assume br break continue else goto havoc if loop panic ret return')};var T={rust:/^(?:[iu](?:8|16|32|64|128|size)|f32|f64|bool|char|str|[A-Z][A-Za-z0-9]*)$/,lean:/^[A-Z][A-Za-z0-9]*$/,ir:/^(?:[iuf]\d+|[iu]size|bool|[A-Z][A-Za-z0-9]*)$/};var NUM='(\\b\\d[\\d_]*(?:\\.\\d+)?(?:#?[iu](?:\\d+|size))?\\b)|([A-Za-z_][A-Za-z0-9_]*)';var RX={lean:'(--(?=\\s|$).*)|("(?:[^"\\\\]|\\\\.)*")|((?!))|'+NUM,rust:'(\\/\\/.*)|("(?:[^"\\\\]|\\\\.)*")|(\'[a-z_][a-z0-9_]*(?!\'))|'+NUM};RX.ir=RX.rust;function span(cls,t){return '<span class="bp-'+cls+'">'+esc(t)+'</span>';}function paint(src,lang,defs){var rx=new RegExp(RX[lang],'g'),out='',last=0,prev='',m,t,cls;while((m=rx.exec(src))){out+=esc(src.slice(last,m.index));t=m[0];cls='';if(m[1]){cls='m';}else if(m[2]){cls='s';}else if(m[3]){cls='l';}else if(m[4]){cls='n';}else{if(C[lang][t]){cls='c';}else if(K[lang][t]){cls='k';}else if(prev==='fn'||prev==='def'||prev==='theorem'||prev==='lemma'){cls='f';defs[t]=1;}else if(T[lang].test(t)){cls='t';}else if(src.charAt(rx.lastIndex)==='('||defs[t]){cls='f';}else if(t==='true'||t==='false'){cls='n';}prev=t;}out+=cls?span(cls,t):esc(t);last=rx.lastIndex;}return out+esc(src.slice(last));}var LAB=/^(Rust|MIR|LLVM IR|LLBC \(Charon\)|Lean \((?:Aeneas|ours)\)|goto \(Kani\)|AIR \(Verus\))(\s{2,})(.*)$/;function body(code,lang,defs){return /^[a-z][a-z0-9 ,]*:$/.test(code)?span('m',code):paint(code,lang,defs);}function lanes(text){var lang='',defs={},rows=text.split('\n'),out=[],i,m,ws;for(i=0;i<rows.length;i++){m=LAB.exec(rows[i]);if(m){lang=m[1]==='Rust'?'rust':(m[1].indexOf('Lean')===0?'lean':'ir');out.push(span(lang==='lean'?'gl':'gr',m[1])+m[2]+body(m[3],lang,defs));}else if(lang&&/^\s+\S/.test(rows[i])){ws=/^\s*/.exec(rows[i])[0];out.push(ws+body(rows[i].slice(ws.length),lang,defs));}else{out.push(esc(rows[i]));}}return out.join('\n');}function run(){var list=D.querySelectorAll('.essay-code code'),i,c,lang,text;for(i=0;i<list.length;i++){c=list[i];lang=(/language-(\w+)/.exec(c.className)||[])[1];text=c.textContent;if(lang==='rust'||lang==='lean'){c.innerHTML=paint(text,lang,{});}else if(lang==='text'){c.innerHTML=lanes(text);}}}if(D.readyState==='loading'){D.addEventListener('DOMContentLoaded',run);}else{run();}})();</script>
+
+<p class="bp-note"><strong>Disclaimer.</strong> This essay is my attempt to connect these four approaches. It may be incorrect or incomplete in places, so please feel free to let me know.</p>
+
+<h2 id="1-four-approaches-and-three-programs">1. Four approaches and three programs</h2>
+<p>This section presents the four approaches and the three programs that we carried through them. We borrow four views of <a href="https://earth.google.com/" target="_blank" rel="noreferrer">Google Earth</a> to name the levels of detail. The world view shows Lean, Rust and the four approaches, a country view shows one approach with its tools, a city view lists its passes, and a street view shows the program text. This essay remains at the first three views and descends to street level once, whereas the appendix is the street view.</p>
+<p>Each approach works at one layer, and the first also contains a test, which translates nothing.</p>
+<ol>
+<li><strong>Cedar, with Charon, Aeneas, Verus and differential testing, at the LLBC layer.</strong> The Low-Level Borrow Calculus (LLBC) is a structured form of MIR, the representation on which the Rust compiler checks borrows. <a href="https://github.com/AeneasVerif/charon" target="_blank" rel="noreferrer">Charon</a> extracts it from the compiler, and <a href="https://github.com/AeneasVerif/aeneas" target="_blank" rel="noreferrer">Aeneas</a> translates it into Lean. Cedar combines this translation with Verus to verify its authorizer, and it tests its Rust implementation against a Lean specification.</li>
+<li><strong>VeIR and Pliron, at the MLIR layer.</strong> <a href="https://mlir.llvm.org/" target="_blank" rel="noreferrer">MLIR</a> is a framework for compiler representations, in which a program is a list of operations that can be exchanged as text. <a href="https://github.com/opencompl/veir" target="_blank" rel="noreferrer">VeIR</a> is an IR framework in this style built in Lean, and <a href="https://github.com/vaivaswatha/pliron" target="_blank" rel="noreferrer">Pliron</a> is one built in Rust.</li>
+<li><strong>PhASAR, at the LLVM layer.</strong> LLVM IR is the lowest compiler representation that we examine, and <a href="https://github.com/secure-software-engineering/phasar" target="_blank" rel="noreferrer">PhASAR</a> computes dataflow facts on it.</li>
+<li><strong>Boole, Strata Core and CSLib, at the IVL layer.</strong> An intermediate verification language (IVL) is a small language of procedures, contracts and invariants, from which a tool generates proof obligations. Boole is such a language, and <a href="https://github.com/leanprover/cslib" target="_blank" rel="noreferrer">CSLib</a>, the Lean library for computer science, plans to build on it.</li>
+</ol>
+<p>Figure F1 presents the world view. An arrow that points toward Lean carries the program there, and an arrow that points toward Rust is what returns.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 634" role="img" aria-labelledby="l13gv2-title l13gv2-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+<title id="l13gv2-title">Lean and Rust: four approaches, what reaches Lean and what returns to Rust</title>
+<desc id="l13gv2-desc">Four approaches connect Lean and Rust. The first is the one that Cedar uses: differential random testing against its Lean specification, and authorizer-verification work that combines Verus, Charon and Aeneas at the LLBC layer. The three others meet the program at the layer of MLIR-style IR, at the LLVM IR layer and at the layer of the intermediate verification language. A program reaches Lean at three layers, and PhASAR's facts have no route into Lean yet.</desc>
+<defs>
+<marker id="l13gv2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+<marker id="l13gv2-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c44a37"/></marker>
+<marker id="l13gv2-arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b8860b"/></marker>
+<marker id="l13gv2-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4f9d69"/></marker>
+<marker id="l13gv2-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+<marker id="l13gv2-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#8b6fc0"/></marker>
+<style>
+.l13gv2k { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
+.l13gv2h { font-size: 14px; font-weight: 750; letter-spacing: 0.03em; }
+.l13gv2s { font-size: 12.5px; font-weight: 650; }
+.l13gv2r { font-size: 12px; opacity: 0.84; }
+.l13gv2c { font-size: 12px; opacity: 0.84; text-anchor: middle; }
+.l13gv2m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; }
+.l13gv2mc { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; text-anchor: middle; }
+.l13gv2e { font-size: 11px; opacity: 0.66; text-anchor: middle; font-style: italic; }
+.l13gv2ax { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; opacity: 0.7; }
+.l13gv2leg { font-size: 11.5px; opacity: 0.75; }
+.l13gv2box { fill: rgba(128,128,128,0.07); stroke-width: 1.3; stroke: currentColor; }
+.l13gv2sep { stroke-width: 1; opacity: 0.4; }
+.l13gv2link { stroke: currentColor; stroke-width: 1.4; opacity: 0.62; fill: none; }
+.l13gv2thin { stroke: currentColor; stroke-width: 1; opacity: 0.35; fill: none; }
+.l13gv2opt { stroke: currentColor; stroke-width: 1.2; opacity: 0.5; stroke-dasharray: 5 4; fill: none; }
+.l13gv2red { stroke: #c44a37; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l13gv2redsolid { stroke: #c44a37; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l13gv2gold { stroke: #b8860b; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.l13gv2goldsolid { stroke: #b8860b; stroke-width: 1.8; fill: none; }
+.l13gv2green { stroke: #4f9d69; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l13gv2blue { stroke: #1fa8d6; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l13gv2bluefat { stroke: #1fa8d6; stroke-width: 5; fill: none; opacity: 0.28; stroke-linecap: round; }
+.l13gv2purple { stroke: #8b6fc0; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l13gv2node { fill: rgba(128,128,128,0.10); stroke: currentColor; stroke-width: 1.2; }
+.l13gv2dot { fill: currentColor; opacity: 0.75; }
+
+.l13gv2xgreen { stroke: #4f9d69; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l13gv2xblue { stroke: #1fa8d6; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l13gv2xpurple { stroke: #8b6fc0; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l13gv2vblue { stroke: #1fa8d6; stroke-width: 2.5; stroke-dasharray: 0.1 5.4; stroke-linecap: round; fill: none; }
+.l13gv2vpurple { stroke: #8b6fc0; stroke-width: 2.5; stroke-dasharray: 0.1 5.4; stroke-linecap: round; fill: none; }
+.l13gv2kline { stroke: currentColor; stroke-width: 1.5; fill: none; opacity: 0.8; }
+.l13gv2hl { stroke: #8b6fc0; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; fill: none; opacity: 0.2; }
+.l13gv2tr { fill: #0b6a8c; opacity: 1; }
+.l13gv2tl { fill: #5e44a0; opacity: 1; }
+.l13gv2tg { fill: #2b7a4b; opacity: 1; }
+.l13gv2tf { fill: #b23a27; opacity: 1; }
+.l13gv2tk { fill: #8a6100; opacity: 1; }
+.l13gv2to { fill: #a8500a; opacity: 1; }
+.l13gv2k { fill: #8a6100; }
+.l13gv2po { fill: rgba(232,117,26,0.10); stroke: #e8751a; stroke-width: 1.3; }
+.l13gv2pp { fill: rgba(79,157,105,0.10); stroke: #2b7a4b; stroke-width: 1.3; }
+[data-theme="dark"] .l13gv2tr { fill: #6fd0f5; }
+[data-theme="dark"] .l13gv2tl { fill: #b8a2e6; }
+[data-theme="dark"] .l13gv2tg { fill: #7ccf98; }
+[data-theme="dark"] .l13gv2tf { fill: #f2917f; }
+[data-theme="dark"] .l13gv2tk { fill: #e3b341; }
+[data-theme="dark"] .l13gv2to { fill: #ffab5e; }
+[data-theme="dark"] .l13gv2k { fill: #e3b341; }
+[data-theme="dark"] .l13gv2po { fill: rgba(232,117,26,0.16); stroke: #ffab5e; }
+[data-theme="dark"] .l13gv2pp { fill: rgba(79,157,105,0.16); stroke: #7ccf98; }
+</style>
+</defs>
+<text class="l13gv2k" x="430.0" y="22.0" xml:space="preserve">LEAN ON ONE SIDE, RUST ON THE OTHER, AND FOUR APPROACHES BETWEEN THEM</text>
+<rect x="14" y="74" width="128" height="396" rx="6" fill="rgba(128,128,128,0.05)" stroke="#8b6fc0" stroke-width="1.3"/>
+<rect x="718" y="74" width="128" height="396" rx="6" fill="rgba(128,128,128,0.05)" stroke="#1fa8d6" stroke-width="1.3"/>
+<text class="l13gv2ax l13gv2tl" x="78.0" y="62.0" style="text-anchor:middle" xml:space="preserve">LEAN SIDE</text>
+<text class="l13gv2ax l13gv2tr" x="782.0" y="62.0" style="text-anchor:middle" xml:space="preserve">RUST SIDE</text>
+<rect class="l13gv2node" x="20.0" y="242.5" width="116.0" height="59.0" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="l13gv2s" x="78.0" y="261.0" style="text-anchor:middle" xml:space="preserve">Lean</text>
+<text class="l13gv2c" x="78.0" y="276.0" style="text-anchor:middle" xml:space="preserve">a language and</text>
+<text class="l13gv2c" x="78.0" y="291.0" style="text-anchor:middle" xml:space="preserve">a theorem prover</text>
+<rect class="l13gv2node" x="724.0" y="242.5" width="116.0" height="59.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l13gv2s" x="782.0" y="261.0" style="text-anchor:middle" xml:space="preserve">Rust</text>
+<text class="l13gv2c" x="782.0" y="276.0" style="text-anchor:middle" xml:space="preserve">source, MIR,</text>
+<text class="l13gv2c" x="782.0" y="291.0" style="text-anchor:middle" xml:space="preserve">LLVM IR</text>
+<text class="l13gv2ax l13gv2tk" x="300.0" y="99.5" xml:space="preserve">LLBC LAYER</text>
+<rect class="l13gv2pp" x="443.2" y="86.5" width="116.8" height="18" rx="9"/>
+<text class="l13gv2ax l13gv2tg" x="501.6" y="99.5" style="text-anchor:middle" xml:space="preserve">USED AT CEDAR</text>
+<rect class="l13gv2node" x="300.0" y="107.5" width="260.0" height="59.0" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
+<text class="l13gv2s" x="430.0" y="126.0" style="text-anchor:middle" xml:space="preserve">1 · Cedar</text>
+<text class="l13gv2c" x="430.0" y="141.0" style="text-anchor:middle" xml:space="preserve">Charon, Aeneas and Verus</text>
+<text class="l13gv2c" x="430.0" y="156.0" style="text-anchor:middle" xml:space="preserve">differential random testing (DRT)</text>
+<path class="l13gv2blue" d="M717.0,126.0 L563.0,126.0" marker-end="url(#l13gv2-arrow-blue)"/>
+<text class="l13gv2e l13gv2tr" x="640.0" y="119.0" style="text-anchor:middle" xml:space="preserve">Charon: MIR to LLBC</text>
+<path class="l13gv2blue" d="M299.0,126.0 L145.0,126.0" marker-end="url(#l13gv2-arrow-blue)"/>
+<text class="l13gv2e l13gv2tr" x="222.0" y="119.0" style="text-anchor:middle" xml:space="preserve">Aeneas: Lean functions</text>
+<path class="l13gv2xpurple" d="M143.0,148.0 L297.0,148.0" marker-end="url(#l13gv2-arrow-purple)"/>
+<text class="l13gv2e l13gv2tl" x="220.0" y="164.0" style="text-anchor:middle" xml:space="preserve">Lean specification, compiled</text>
+<path class="l13gv2xpurple" d="M561.0,148.0 L715.0,148.0" marker-end="url(#l13gv2-arrow-purple)"/>
+<text class="l13gv2e l13gv2tl" x="638.0" y="164.0" style="text-anchor:middle" xml:space="preserve">called from Rust, compared</text>
+<text class="l13gv2ax l13gv2tk" x="300.0" y="210.0" xml:space="preserve">MLIR-STYLE IR LAYER</text>
+<rect class="l13gv2node" x="300.0" y="218.0" width="260.0" height="44.0" rx="5"/>
+<text class="l13gv2s" x="430.0" y="236.5" style="text-anchor:middle" xml:space="preserve">2 · VeIR and Pliron</text>
+<text class="l13gv2c" x="430.0" y="251.5" style="text-anchor:middle" xml:space="preserve">IR frameworks built in Lean and in Rust</text>
+<path class="l13gv2blue" d="M717.0,229.0 L563.0,229.0" marker-end="url(#l13gv2-arrow-blue)"/>
+<text class="l13gv2e l13gv2tr" x="640.0" y="222.0" style="text-anchor:middle" xml:space="preserve">LLVM IR, in MLIR style</text>
+<path class="l13gv2blue" d="M299.0,229.0 L145.0,229.0" marker-end="url(#l13gv2-arrow-blue)"/>
+<text class="l13gv2e l13gv2tr" x="222.0" y="222.0" style="text-anchor:middle" xml:space="preserve">VeIR reads and interprets</text>
+<path class="l13gv2purple" d="M143.0,251.0 L297.0,251.0" marker-end="url(#l13gv2-arrow-purple)"/>
+<text class="l13gv2e l13gv2tl" x="220.0" y="267.0" style="text-anchor:middle" xml:space="preserve">VeIR prints MLIR-style IR</text>
+<path class="l13gv2purple" d="M561.0,251.0 L715.0,251.0" marker-end="url(#l13gv2-arrow-purple)"/>
+<text class="l13gv2e l13gv2tl" x="638.0" y="267.0" style="text-anchor:middle" xml:space="preserve">to Pliron, through LLVM IR</text>
+<text class="l13gv2ax l13gv2tk" x="300.0" y="302.0" xml:space="preserve">LLVM IR LAYER</text>
+<rect class="l13gv2node" x="300.0" y="310.0" width="260.0" height="44.0" rx="5"/>
+<text class="l13gv2s" x="430.0" y="328.5" style="text-anchor:middle" xml:space="preserve">3 · PhASAR</text>
+<text class="l13gv2c" x="430.0" y="343.5" style="text-anchor:middle" xml:space="preserve">dataflow facts on LLVM IR</text>
+<path class="l13gv2blue" d="M717.0,321.0 L563.0,321.0" marker-end="url(#l13gv2-arrow-blue)"/>
+<text class="l13gv2e l13gv2tr" x="640.0" y="314.0" style="text-anchor:middle" xml:space="preserve">rustc: LLVM IR</text>
+<path class="l13gv2red" d="M299.0,321.0 L145.0,321.0"/>
+<text class="l13gv2e l13gv2tf" x="222.0" y="314.0" style="text-anchor:middle" xml:space="preserve">no route for the facts yet</text>
+<path d="M218.0,317.0 L226.0,325.0 M218.0,325.0 L226.0,317.0" stroke="#c44a37" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+<path class="l13gv2red" d="M143.0,343.0 L297.0,343.0"/>
+<path d="M216.0,339.0 L224.0,347.0 M216.0,347.0 L224.0,339.0" stroke="#c44a37" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+<path class="l13gv2red" d="M561.0,343.0 L715.0,343.0"/>
+<text class="l13gv2e l13gv2tf" x="638.0" y="359.0" style="text-anchor:middle" xml:space="preserve">nothing returns yet</text>
+<path d="M634.0,339.0 L642.0,347.0 M634.0,347.0 L642.0,339.0" stroke="#c44a37" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+<text class="l13gv2ax l13gv2tk" x="300.0" y="394.0" xml:space="preserve">IVL LAYER</text>
+<rect class="l13gv2node" x="300.0" y="402.0" width="260.0" height="44.0" rx="5"/>
+<text class="l13gv2s" x="430.0" y="420.5" style="text-anchor:middle" xml:space="preserve">4 · Boole, Strata Core, CSLib</text>
+<text class="l13gv2c" x="430.0" y="435.5" style="text-anchor:middle" xml:space="preserve">an intermediate verification language</text>
+<path class="l13gv2vblue" d="M717.0,413.0 L563.0,413.0" marker-end="url(#l13gv2-arrow-blue)"/>
+<text class="l13gv2e l13gv2tr" x="640.0" y="406.0" style="text-anchor:middle" xml:space="preserve">Boole, specified by hand</text>
+<path class="l13gv2blue" d="M299.0,413.0 L145.0,413.0" marker-end="url(#l13gv2-arrow-blue)"/>
+<text class="l13gv2e l13gv2tr" x="222.0" y="406.0" style="text-anchor:middle" xml:space="preserve">conditions as Lean goals</text>
+<path class="l13gv2purple" d="M143.0,435.0 L297.0,435.0" marker-end="url(#l13gv2-arrow-purple)"/>
+<text class="l13gv2e l13gv2tl" x="220.0" y="451.0" style="text-anchor:middle" xml:space="preserve">a verdict per condition</text>
+<path class="l13gv2vpurple" d="M561.0,435.0 L715.0,435.0" marker-end="url(#l13gv2-arrow-purple)"/>
+<text class="l13gv2e l13gv2tl" x="638.0" y="451.0" style="text-anchor:middle" xml:space="preserve">read by the programmer</text>
+<line class="l13gv2sep" x1="14" y1="488" x2="846" y2="488" stroke="currentColor"/>
+<text class="l13gv2e" x="20.0" y="510.0" style="text-anchor:start" xml:space="preserve">Arrows toward Lean carry the program there, and arrows toward Rust show what returns.</text>
+<text class="l13gv2e" x="20.0" y="526.0" style="text-anchor:start" xml:space="preserve">Cedar uses differential testing against its Lean specification, and its authorizer-verification work combines Verus, Charon and Aeneas.</text>
+<text class="l13gv2e" x="20.0" y="542.0" style="text-anchor:start" xml:space="preserve">We ran Charon and Aeneas on our three programs. Cedar's test and Cedar's proof were read in its source and not run by us.</text>
+<text class="l13gv2e" x="20.0" y="558.0" style="text-anchor:start" xml:space="preserve">Every translation toward Lean is assumed. The stock Rust compiler is not built on MLIR: Pliron is the framework that faces VeIR.</text>
+<path class="l13gv2kline" d="M100.0,586 L122.0,586"/>
+<text class="l13gv2leg" x="129.0" y="590.0" xml:space="preserve">ran by us</text>
+<path class="l13gv2kline" d="M208.0,586 L230.0,586" stroke-dasharray="5 4"/>
+<text class="l13gv2leg" x="237.0" y="590.0" xml:space="preserve">read, not run by us</text>
+<path d="M376.0,586 L398.0,586" stroke="currentColor" fill="none" opacity="0.85" stroke-width="2.5" stroke-dasharray="0.1 5.4" stroke-linecap="round"/>
+<text class="l13gv2leg" x="405.0" y="590.0" xml:space="preserve">assumed: by hand, unchecked</text>
+<path d="M592.0,586 L614.0,586" stroke="#c44a37" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/>
+<path d="M599.0,582.0 L607.0,590.0 M599.0,590.0 L607.0,582.0" stroke="#c44a37" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+<text class="l13gv2leg" x="621.0" y="590.0" xml:space="preserve">missing: no route today</text>
+<rect x="333.0" y="604" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#1fa8d6" stroke-width="1.7"/>
+<text class="l13gv2leg" x="361.0" y="613.0" xml:space="preserve">Rust side</text>
+<rect x="439.0" y="604" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#8b6fc0" stroke-width="1.7"/>
+<text class="l13gv2leg" x="467.0" y="613.0" xml:space="preserve">Lean side</text>
+</svg>
+<figcaption><strong>F1</strong> Four approaches between Lean and Rust. Each works at one layer of the compiler, and the first, the one that Cedar uses, adds Verus and differential random testing. The approach marked in green is used at Cedar. A program reaches Lean at three layers, and PhASAR&#x27;s facts have no route into Lean yet.</figcaption>
+</figure>
+<p>Figure F1 summarizes our main observations. Three approaches carry a program into Lean, and less returns to Rust than reaches Lean. IR text returns at the MLIR layer and a verdict at the IVL layer, whereas no tool carries a result back at the LLBC and LLVM layers. In the first row, the lower lane is Cedar's test: the Lean specification is compiled and called from Rust.</p>
+<p>The first approach contains two complementary workflows. Cedar uses differential testing against its Lean specification and has authorizer-verification work combining Verus, Charon and Aeneas to reason about its production Rust implementation.</p>
+<p>Three features of Rust determine what a translation can carry, and we selected one small program for each.</p>
+<div class="essay-code"><pre><code class="language-rust">// Program 1. A branch and a call.
+pub fn g(x: i32) -&gt; i32 { x * 2 }
+pub fn f(a: i32) -&gt; i32 {
+    let x = a + 1;
+    let y;
+    if x &gt; 0 { y = g(x); } else { y = 0; }
+    y
+}
+// Program 2. A loop.
+pub fn sum_below(n: u32) -&gt; u32 {
+    let mut s: u32 = 0;
+    let mut i: u32 = 0;
+    while i &lt; n { s += i; i += 1; }
+    s
+}
+// Program 3. A mutable borrow.
+pub fn choose&lt;'a&gt;(b: bool, x: &amp;'a mut u32, y: &amp;'a mut u32) -&gt; &amp;'a mut u32 {
+    if b { x } else { y }
+}
+pub fn zero_one(b: bool, x: u32, y: u32) -&gt; (u32, u32) {
+    let mut x = x; let mut y = y;
+    let z = choose(b, &amp;mut x, &amp;mut y);
+    *z = 0;
+    (x, y)
+}
+</code></pre></div>
+<p><strong>Arithmetic.</strong> The function <code>f</code> is the function of <a href="/blog/graphs/programs-as-graphs/"><em>Programs as Graphs</em></a>, restated over 32-bit integers, on which both <code>a + 1</code> and <code>x * 2</code> can overflow.</p>
+<p><strong>A loop.</strong> The function <code>sum_below</code> adds the numbers below <code>n</code>, and no tool that we ran reasons about its loop without a bound, an invariant or a measure from a person.</p>
+<p><strong>Ownership.</strong> The function <code>choose</code> returns one of two mutable borrows, which the compiler guarantees to be distinct, and we record which later form of the program still states this guarantee.</p>
+<p>Section 2 follows the first program from a test to a theorem, Sections 3 to 6 examine one approach each, and Section 7 compares them.</p>
+<h2 id="2-the-evolution-from-a-test-to-a-theorem">2. The evolution from a test to a theorem</h2>
+<p>This section explains why such a connection is needed, using one property of <code>f</code>: its result is never negative. Figure F2 shows three ways of establishing this property, each on a different object.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 506" role="img" aria-labelledby="l26a-title l26a-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+<title id="l26a-title">From a test to a theorem: the examined object moves away from the program</title>
+<desc id="l26a-desc">A test executes the compiled program on one input. A solver-based verifier decides a property for every input of the function, on a model of the compiler's representation. A theorem prover checks a proof for every input, about a function in another language. From one to the next the examined object stands further from the compiled program, and the result depends on the translation between the two.</desc>
+<defs>
+<marker id="l26a-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+<marker id="l26a-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c44a37"/></marker>
+<marker id="l26a-arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b8860b"/></marker>
+<marker id="l26a-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4f9d69"/></marker>
+<marker id="l26a-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+<marker id="l26a-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#8b6fc0"/></marker>
+<style>
+.l26ak { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
+.l26ah { font-size: 14px; font-weight: 750; letter-spacing: 0.03em; }
+.l26as { font-size: 12.5px; font-weight: 650; }
+.l26ar { font-size: 12px; opacity: 0.84; }
+.l26ac { font-size: 12px; opacity: 0.84; text-anchor: middle; }
+.l26am { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; }
+.l26amc { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; text-anchor: middle; }
+.l26ae { font-size: 11px; opacity: 0.66; text-anchor: middle; font-style: italic; }
+.l26aax { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; opacity: 0.7; }
+.l26aleg { font-size: 11.5px; opacity: 0.75; }
+.l26abox { fill: rgba(128,128,128,0.07); stroke-width: 1.3; stroke: currentColor; }
+.l26asep { stroke-width: 1; opacity: 0.4; }
+.l26alink { stroke: currentColor; stroke-width: 1.4; opacity: 0.62; fill: none; }
+.l26athin { stroke: currentColor; stroke-width: 1; opacity: 0.35; fill: none; }
+.l26aopt { stroke: currentColor; stroke-width: 1.2; opacity: 0.5; stroke-dasharray: 5 4; fill: none; }
+.l26ared { stroke: #c44a37; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l26aredsolid { stroke: #c44a37; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l26agold { stroke: #b8860b; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.l26agoldsolid { stroke: #b8860b; stroke-width: 1.8; fill: none; }
+.l26agreen { stroke: #4f9d69; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l26ablue { stroke: #1fa8d6; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l26abluefat { stroke: #1fa8d6; stroke-width: 5; fill: none; opacity: 0.28; stroke-linecap: round; }
+.l26apurple { stroke: #8b6fc0; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l26anode { fill: rgba(128,128,128,0.10); stroke: currentColor; stroke-width: 1.2; }
+.l26adot { fill: currentColor; opacity: 0.75; }
+
+.l26axgreen { stroke: #4f9d69; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l26axblue { stroke: #1fa8d6; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l26axpurple { stroke: #8b6fc0; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l26avblue { stroke: #1fa8d6; stroke-width: 2.5; stroke-dasharray: 0.1 5.4; stroke-linecap: round; fill: none; }
+.l26avpurple { stroke: #8b6fc0; stroke-width: 2.5; stroke-dasharray: 0.1 5.4; stroke-linecap: round; fill: none; }
+.l26akline { stroke: currentColor; stroke-width: 1.5; fill: none; opacity: 0.8; }
+.l26ahl { stroke: #8b6fc0; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; fill: none; opacity: 0.2; }
+.l26atr { fill: #0b6a8c; opacity: 1; }
+.l26atl { fill: #5e44a0; opacity: 1; }
+.l26atg { fill: #2b7a4b; opacity: 1; }
+.l26atf { fill: #b23a27; opacity: 1; }
+.l26atk { fill: #8a6100; opacity: 1; }
+.l26ak { fill: #8a6100; }
+.l26ape { fill: rgba(196,74,55,0.10); stroke: #b23a27; stroke-width: 1.3; }
+.l26app { fill: rgba(79,157,105,0.10); stroke: #2b7a4b; stroke-width: 1.3; }
+[data-theme="dark"] .l26atr { fill: #6fd0f5; }
+[data-theme="dark"] .l26atl { fill: #b8a2e6; }
+[data-theme="dark"] .l26atg { fill: #7ccf98; }
+[data-theme="dark"] .l26atf { fill: #f2917f; }
+[data-theme="dark"] .l26atk { fill: #e3b341; }
+[data-theme="dark"] .l26ak { fill: #e3b341; }
+[data-theme="dark"] .l26ape { fill: rgba(196,74,55,0.16); stroke: #f2917f; }
+[data-theme="dark"] .l26app { fill: rgba(79,157,105,0.16); stroke: #7ccf98; }
+</style>
+</defs>
+<text class="l26ak" x="430.0" y="22.0" xml:space="preserve">FROM A TEST TO A THEOREM: THE EXAMINED OBJECT MOVES AWAY FROM THE PROGRAM</text>
+<text class="l26aax l26atr" x="95.0" y="66.0" style="text-anchor:middle" xml:space="preserve">THE PROGRAM</text>
+<text class="l26aax l26atk" x="410.0" y="66.0" style="text-anchor:middle" xml:space="preserve">WHAT IS EXAMINED</text>
+<text class="l26aax l26atg" x="744.0" y="66.0" style="text-anchor:middle" xml:space="preserve">THE RESULT</text>
+<rect class="l26anode" x="20.0" y="103.0" width="150.0" height="262.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l26as" x="95.0" y="223.0" style="text-anchor:middle" xml:space="preserve">the function f</text>
+<text class="l26ac" x="95.0" y="238.0" style="text-anchor:middle" xml:space="preserve">compiled</text>
+<text class="l26ac" x="95.0" y="253.0" style="text-anchor:middle" xml:space="preserve">from Rust</text>
+<text class="l26aax" x="186.0" y="99.0" style="text-anchor:start" xml:space="preserve">A TEST</text>
+<rect class="l26anode" x="650.0" y="108.0" width="188.0" height="44.0" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
+<text class="l26as" x="744.0" y="126.5" style="text-anchor:middle" xml:space="preserve">one input</text>
+<text class="l26ac" x="744.0" y="141.5" style="text-anchor:middle" xml:space="preserve">f(5) returns 12</text>
+<path class="l26ablue" d="M171.0,130.0 L647.0,130.0" marker-end="url(#l26a-arrow-blue)"/>
+<text class="l26ae l26atr" x="409.0" y="123.0" style="text-anchor:middle" xml:space="preserve">the program itself, executed on one input</text>
+<text class="l26ae" x="186.0" y="167.0" style="text-anchor:start" xml:space="preserve">no translation: the run is the evidence, for this input alone</text>
+<line x1="186" y1="185" x2="838" y2="185" stroke="currentColor" stroke-width="1" opacity="0.16"/>
+<text class="l26aax" x="186.0" y="203.0" style="text-anchor:start" xml:space="preserve">A SOLVER-BASED VERIFIER</text>
+<rect class="l26anode" x="650.0" y="212.0" width="188.0" height="44.0" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
+<text class="l26as" x="744.0" y="230.5" style="text-anchor:middle" xml:space="preserve">every input of f</text>
+<text class="l26ac" x="744.0" y="245.5" style="text-anchor:middle" xml:space="preserve">a solver's verdict</text>
+<rect class="l26anode" x="280.0" y="212.0" width="170.0" height="44.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l26as" x="365.0" y="230.5" style="text-anchor:middle" xml:space="preserve">a model of the MIR</text>
+<text class="l26ac" x="365.0" y="245.5" style="text-anchor:middle" xml:space="preserve">as a formula</text>
+<path class="l26ablue" d="M171.0,234.0 L277.0,234.0" marker-end="url(#l26a-arrow-blue)"/>
+<text class="l26ae l26atr" x="224.0" y="227.0" style="text-anchor:middle" xml:space="preserve">encoded</text>
+<path class="l26ablue" d="M451.0,234.0 L647.0,234.0" marker-end="url(#l26a-arrow-blue)"/>
+<text class="l26ae l26atr" x="549.0" y="227.0" style="text-anchor:middle" xml:space="preserve">decided by a solver</text>
+<text class="l26ae" x="186.0" y="271.0" style="text-anchor:start" xml:space="preserve">assumed: the encoding of the MIR as a formula, and the solver</text>
+<line x1="186" y1="289" x2="838" y2="289" stroke="currentColor" stroke-width="1" opacity="0.16"/>
+<text class="l26aax" x="186.0" y="307.0" style="text-anchor:start" xml:space="preserve">A THEOREM PROVER</text>
+<rect class="l26anode" x="650.0" y="316.0" width="188.0" height="44.0" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
+<text class="l26as" x="744.0" y="334.5" style="text-anchor:middle" xml:space="preserve">every input of f</text>
+<text class="l26ac" x="744.0" y="349.5" style="text-anchor:middle" xml:space="preserve">a kernel-checked theorem</text>
+<rect class="l26anode" x="420.0" y="316.0" width="170.0" height="44.0" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="l26as" x="505.0" y="334.5" style="text-anchor:middle" xml:space="preserve">a Lean function</text>
+<text class="l26ac" x="505.0" y="349.5" style="text-anchor:middle" xml:space="preserve">generated from f</text>
+<path class="l26ablue" d="M171.0,338.0 L417.0,338.0" marker-end="url(#l26a-arrow-blue)"/>
+<text class="l26ae l26atr" x="294.0" y="331.0" style="text-anchor:middle" xml:space="preserve">translated into Lean</text>
+<path class="l26apurple" d="M591.0,338.0 L647.0,338.0" marker-end="url(#l26a-arrow-purple)"/>
+<text class="l26ae l26atl" x="619.0" y="331.0" style="text-anchor:middle" xml:space="preserve">proved</text>
+<text class="l26ae" x="186.0" y="375.0" style="text-anchor:start" xml:space="preserve">assumed: the translation into Lean. Lean's kernel checks the proof itself.</text>
+<path class="l26alink" d="M186.0,404.0 L638.0,404.0" marker-end="url(#l26a-arrow)"/>
+<text class="l26aax" x="412.0" y="423.0" style="text-anchor:middle" xml:space="preserve">THE EXAMINED OBJECT IS FURTHER FROM THE COMPILED PROGRAM</text>
+<line class="l26asep" x1="14" y1="440" x2="846" y2="440" stroke="currentColor"/>
+<path class="l26akline" d="M388.0,460 L410.0,460"/>
+<text class="l26aleg" x="417.0" y="464.0" xml:space="preserve">ran by us</text>
+<rect x="283.0" y="478" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#1fa8d6" stroke-width="1.7"/>
+<text class="l26aleg" x="311.0" y="487.0" xml:space="preserve">Rust side</text>
+<rect x="389.0" y="478" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#8b6fc0" stroke-width="1.7"/>
+<text class="l26aleg" x="417.0" y="487.0" xml:space="preserve">Lean side</text>
+<rect x="495.0" y="478" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#4f9d69" stroke-width="1.7"/>
+<text class="l26aleg" x="523.0" y="487.0" xml:space="preserve">a result</text>
+</svg>
+<figcaption><strong>F2</strong> From a test to a theorem. A test observes one input, whereas a solver-based verifier and a theorem prover each cover every input of the function f. From lane to lane the examined object stands further from the compiled program, and the result depends on the translation between the two.</figcaption>
+</figure>
+<p>A test executes the compiled program on one input: <code>f(5)</code> returns 12, and the run establishes nothing about the next input. A solver-based verifier examines every input of <code>f</code> instead. It encodes a model of the program as a formula, asks a solver for a violating input, and reports the two overflows until the input is bounded. A theorem prover goes one step further, because the property becomes a statement about a Lean function, whose proof Lean's kernel checks. For the function that Aeneas generates from <code>f</code>, we proved that it returns a value exactly when <code>a</code> is at most 1073741822, and that this value is never negative.</p>
+<p>Coverage therefore grows from one input to every admissible input. However, the examined object moves away from the compiled program at the same time: first to a model of the compiler's representation, and then to a function in another language. As such, each step adds a translation on which the result depends. Each of our four approaches contains such a translation, and the first also contains a test of the deployed code. The appendix reports the runs of the verifiers, <a href="https://github.com/model-checking/kani" target="_blank" rel="noreferrer">Kani</a> with CBMC and <a href="https://github.com/verus-lang/verus" target="_blank" rel="noreferrer">Verus</a> with Z3 [3].</p>
+<h2 id="3-approach-1-cedar-with-charon-aeneas-verus-and-differential-random-testing-drt">3. Approach 1: Cedar, with Charon, Aeneas, Verus and differential random testing (DRT)</h2>
+<p class="bp-status">Used at Cedar: differential testing against its Lean specification, and verification work on its authorizer that combines Verus, Charon and Aeneas.</p>
+
+<p><strong>With this approach, a Rust program is connected to Lean by two complementary workflows: a proof that follows a translation, and a test that requires none.</strong> We ran the translation on our three programs, and we inspected Cedar's proof and Cedar's test in its source.</p>
+<h3>The proof workflow: Charon, Aeneas and Verus</h3>
+<p><strong>In this workflow, unmodified Rust becomes pure Lean functions, and Lean's kernel checks theorems about them.</strong> Figure F3 shows its country view. The upper part is the translation that we ran on our three programs, and the lower part is Cedar's verification of its authorizer, which we inspected on an unmerged branch. As the legend records, the style of a line states how we know the step.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 750" role="img" aria-labelledby="l14dv2-title l14dv2-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+<title id="l14dv2-title">Approach 1, the proof workflow: Charon and Aeneas at the LLBC layer, and their use with Verus in Cedar's verification work</title>
+<desc id="l14dv2-desc">Charon and Aeneas translated our three unmodified programs into pure Lean functions, and Lean's kernel checked the theorems that we proved about them. Cedar's verification of its authorizer, on an unmerged branch, composes the same translation with Lean proofs and Verus: Verus relates the production code to a smaller Rust model, Charon and Aeneas carry that model into Lean, a Lean proof equates it with the specification, and eleven theorem statements return to Verus by hand. We read that branch and did not build it.</desc>
+<defs>
+<marker id="l14dv2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+<marker id="l14dv2-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c44a37"/></marker>
+<marker id="l14dv2-arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b8860b"/></marker>
+<marker id="l14dv2-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4f9d69"/></marker>
+<marker id="l14dv2-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+<marker id="l14dv2-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#8b6fc0"/></marker>
+<style>
+.l14dv2k { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
+.l14dv2h { font-size: 14px; font-weight: 750; letter-spacing: 0.03em; }
+.l14dv2s { font-size: 12.5px; font-weight: 650; }
+.l14dv2r { font-size: 12px; opacity: 0.84; }
+.l14dv2c { font-size: 12px; opacity: 0.84; text-anchor: middle; }
+.l14dv2m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; }
+.l14dv2mc { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; text-anchor: middle; }
+.l14dv2e { font-size: 11px; opacity: 0.66; text-anchor: middle; font-style: italic; }
+.l14dv2ax { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; opacity: 0.7; }
+.l14dv2leg { font-size: 11.5px; opacity: 0.75; }
+.l14dv2box { fill: rgba(128,128,128,0.07); stroke-width: 1.3; stroke: currentColor; }
+.l14dv2sep { stroke-width: 1; opacity: 0.4; }
+.l14dv2link { stroke: currentColor; stroke-width: 1.4; opacity: 0.62; fill: none; }
+.l14dv2thin { stroke: currentColor; stroke-width: 1; opacity: 0.35; fill: none; }
+.l14dv2opt { stroke: currentColor; stroke-width: 1.2; opacity: 0.5; stroke-dasharray: 5 4; fill: none; }
+.l14dv2red { stroke: #c44a37; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l14dv2redsolid { stroke: #c44a37; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l14dv2gold { stroke: #b8860b; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.l14dv2goldsolid { stroke: #b8860b; stroke-width: 1.8; fill: none; }
+.l14dv2green { stroke: #4f9d69; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l14dv2blue { stroke: #1fa8d6; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l14dv2bluefat { stroke: #1fa8d6; stroke-width: 5; fill: none; opacity: 0.28; stroke-linecap: round; }
+.l14dv2purple { stroke: #8b6fc0; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l14dv2node { fill: rgba(128,128,128,0.10); stroke: currentColor; stroke-width: 1.2; }
+.l14dv2dot { fill: currentColor; opacity: 0.75; }
+
+.l14dv2xgreen { stroke: #4f9d69; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l14dv2xblue { stroke: #1fa8d6; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l14dv2xpurple { stroke: #8b6fc0; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l14dv2vblue { stroke: #1fa8d6; stroke-width: 2.5; stroke-dasharray: 0.1 5.4; stroke-linecap: round; fill: none; }
+.l14dv2vpurple { stroke: #8b6fc0; stroke-width: 2.5; stroke-dasharray: 0.1 5.4; stroke-linecap: round; fill: none; }
+.l14dv2kline { stroke: currentColor; stroke-width: 1.5; fill: none; opacity: 0.8; }
+.l14dv2hl { stroke: #8b6fc0; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; fill: none; opacity: 0.2; }
+.l14dv2tr { fill: #0b6a8c; opacity: 1; }
+.l14dv2tl { fill: #5e44a0; opacity: 1; }
+.l14dv2tg { fill: #2b7a4b; opacity: 1; }
+.l14dv2tf { fill: #b23a27; opacity: 1; }
+.l14dv2tk { fill: #8a6100; opacity: 1; }
+.l14dv2to { fill: #a8500a; opacity: 1; }
+.l14dv2k { fill: #8a6100; }
+.l14dv2po { fill: rgba(232,117,26,0.10); stroke: #e8751a; stroke-width: 1.3; }
+.l14dv2pp { fill: rgba(79,157,105,0.10); stroke: #2b7a4b; stroke-width: 1.3; }
+[data-theme="dark"] .l14dv2tr { fill: #6fd0f5; }
+[data-theme="dark"] .l14dv2tl { fill: #b8a2e6; }
+[data-theme="dark"] .l14dv2tg { fill: #7ccf98; }
+[data-theme="dark"] .l14dv2tf { fill: #f2917f; }
+[data-theme="dark"] .l14dv2tk { fill: #e3b341; }
+[data-theme="dark"] .l14dv2to { fill: #ffab5e; }
+[data-theme="dark"] .l14dv2k { fill: #e3b341; }
+[data-theme="dark"] .l14dv2po { fill: rgba(232,117,26,0.16); stroke: #ffab5e; }
+[data-theme="dark"] .l14dv2pp { fill: rgba(79,157,105,0.16); stroke: #7ccf98; }
+</style>
+</defs>
+<text class="l14dv2k" x="430.0" y="22.0" xml:space="preserve">COUNTRY VIEW · APPROACH 1, THE PROOF · CHARON, AENEAS AND VERUS, AT THE LLBC LAYER</text>
+<rect x="241.8" y="35.0" width="88.4" height="19" rx="9.5" fill="none" stroke="#b8860b" stroke-width="1.4"/>
+<text class="l14dv2ax l14dv2tk" x="286.0" y="48.5" style="text-anchor:middle" xml:space="preserve">1 · CEDAR</text>
+<text class="l14dv2ax" x="382.0" y="48.5" style="text-anchor:middle;opacity:0.4">2 · MLIR</text>
+<text class="l14dv2ax" x="478.0" y="48.5" style="text-anchor:middle;opacity:0.4">3 · LLVM</text>
+<text class="l14dv2ax" x="574.0" y="48.5" style="text-anchor:middle;opacity:0.4">4 · IVL</text>
+<rect class="l14dv2pp" x="723.2" y="35.5" width="116.8" height="18" rx="9"/>
+<text class="l14dv2ax l14dv2tg" x="781.6" y="48.5" style="text-anchor:middle" xml:space="preserve">USED AT CEDAR</text>
+<text class="l14dv2ax l14dv2tl" x="158.0" y="81.0" style="text-anchor:middle" xml:space="preserve">LEAN SIDE</text>
+<text class="l14dv2ax l14dv2tr" x="702.0" y="81.0" style="text-anchor:middle" xml:space="preserve">RUST SIDE</text>
+<text class="l14dv2ax l14dv2tk" x="430.0" y="81.0" style="text-anchor:middle" xml:space="preserve">WHAT CROSSES</text>
+<line x1="20" y1="390" x2="840" y2="390" stroke="currentColor" stroke-width="1" opacity="0.16"/>
+<text class="l14dv2ax" x="20.0" y="104.0" style="text-anchor:start" xml:space="preserve">WHAT WE RAN, ON OUR THREE PROGRAMS</text>
+<text class="l14dv2ax" x="20.0" y="414.0" style="text-anchor:start" xml:space="preserve">WHAT WE READ AT CEDAR: THE VERIFICATION OF ITS AUTHORIZER, ON AN UNMERGED BRANCH</text>
+<rect class="l14dv2node" x="24.0" y="214.0" width="268.0" height="44.0" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="l14dv2s" x="158.0" y="232.5" style="text-anchor:middle" xml:space="preserve">Lean functions</text>
+<text class="l14dv2c" x="158.0" y="247.5" style="text-anchor:middle" xml:space="preserve">generated by Aeneas; pure</text>
+<rect class="l14dv2node" x="24.0" y="308.0" width="268.0" height="44.0" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
+<text class="l14dv2s" x="158.0" y="326.5" style="text-anchor:middle" xml:space="preserve">our theorems</text>
+<text class="l14dv2c" x="158.0" y="341.5" style="text-anchor:middle" xml:space="preserve">checked by Lean's kernel</text>
+<rect class="l14dv2node" x="24.0" y="446.0" width="268.0" height="44.0" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="l14dv2s" x="158.0" y="464.5" style="text-anchor:middle" xml:space="preserve">Cedar's Lean specification</text>
+<text class="l14dv2c" x="158.0" y="479.5" style="text-anchor:middle" xml:space="preserve">with its authorization theorems</text>
+<rect class="l14dv2node" x="24.0" y="540.0" width="268.0" height="44.0" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="l14dv2s" x="158.0" y="558.5" style="text-anchor:middle" xml:space="preserve">the model as Lean functions</text>
+<text class="l14dv2c" x="158.0" y="573.5" style="text-anchor:middle" xml:space="preserve">generated by Aeneas</text>
+<rect class="l14dv2node" x="568.0" y="120.0" width="268.0" height="44.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l14dv2s" x="702.0" y="138.5" style="text-anchor:middle" xml:space="preserve">Rust source</text>
+<text class="l14dv2c" x="702.0" y="153.5" style="text-anchor:middle" xml:space="preserve">our three programs, unmodified</text>
+<rect class="l14dv2node" x="568.0" y="214.0" width="268.0" height="44.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l14dv2s" x="702.0" y="232.5" style="text-anchor:middle" xml:space="preserve">LLBC</text>
+<text class="l14dv2c" x="702.0" y="247.5" style="text-anchor:middle" xml:space="preserve">extracted by Charon, from MIR</text>
+<rect class="l14dv2node" x="568.0" y="446.0" width="268.0" height="44.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l14dv2s" x="702.0" y="464.5" style="text-anchor:middle" xml:space="preserve">Cedar's Rust authorizer</text>
+<text class="l14dv2c" x="702.0" y="479.5" style="text-anchor:middle" xml:space="preserve">the production code, with Verus contracts</text>
+<rect class="l14dv2node" x="568.0" y="540.0" width="268.0" height="44.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l14dv2s" x="702.0" y="558.5" style="text-anchor:middle" xml:space="preserve">a Rust model of the authorizer</text>
+<text class="l14dv2c" x="702.0" y="573.5" style="text-anchor:middle" xml:space="preserve">smaller, and built for this proof</text>
+<path class="l14dv2blue" d="M702.0,165.0 L702.0,211.0" marker-end="url(#l14dv2-arrow-blue)"/>
+<text class="l14dv2e l14dv2tr" x="711.0" y="193.0" style="text-anchor:start" xml:space="preserve">rustc, then Charon</text>
+<path class="l14dv2purple" d="M158.0,259.0 L158.0,305.0" marker-end="url(#l14dv2-arrow-purple)"/>
+<text class="l14dv2e l14dv2tl" x="167.0" y="287.0" style="text-anchor:start" xml:space="preserve">we state and prove</text>
+<path class="l14dv2xblue" d="M702.0,491.0 L702.0,537.0" marker-end="url(#l14dv2-arrow-blue)"/>
+<text class="l14dv2e l14dv2tr" x="711.0" y="512.0" style="text-anchor:start" xml:space="preserve">Verus: the code</text>
+<text class="l14dv2e l14dv2tr" x="711.0" y="526.0" style="text-anchor:start" xml:space="preserve">equals the model</text>
+<path class="l14dv2xpurple" d="M158.0,539.0 L158.0,493.0" marker-end="url(#l14dv2-arrow-purple)"/>
+<text class="l14dv2e l14dv2tl" x="167.0" y="512.0" style="text-anchor:start" xml:space="preserve">a Lean proof:</text>
+<text class="l14dv2e l14dv2tl" x="167.0" y="526.0" style="text-anchor:start" xml:space="preserve">equal to the specification</text>
+<path class="l14dv2blue" d="M567.0,225.0 L295.0,225.0" marker-end="url(#l14dv2-arrow-blue)"/>
+<text class="l14dv2e l14dv2tr" x="431.0" y="204.0" style="text-anchor:middle" xml:space="preserve">Aeneas: LLBC to pure Lean functions</text>
+<text class="l14dv2e l14dv2tr" x="431.0" y="218.0" style="text-anchor:middle" xml:space="preserve">all three programs cross</text>
+<path class="l14dv2vpurple" d="M293.0,479.0 L565.0,479.0" marker-end="url(#l14dv2-arrow-purple)"/>
+<text class="l14dv2e l14dv2tl" x="429.0" y="495.0" style="text-anchor:middle" xml:space="preserve">11 theorem statements, by hand</text>
+<text class="l14dv2e l14dv2tl" x="429.0" y="509.0" style="text-anchor:middle" xml:space="preserve">restated as Verus axioms</text>
+<path class="l14dv2xblue" d="M567.0,551.0 L295.0,551.0" marker-end="url(#l14dv2-arrow-blue)"/>
+<text class="l14dv2e l14dv2tr" x="431.0" y="530.0" style="text-anchor:middle" xml:space="preserve">Charon and Aeneas, on the model</text>
+<text class="l14dv2e l14dv2tr" x="431.0" y="544.0" style="text-anchor:middle" xml:space="preserve">the same translation</text>
+<line class="l14dv2sep" x1="14" y1="624.0" x2="846" y2="624.0" stroke="currentColor"/>
+<text class="l14dv2e" x="20.0" y="644.0" style="text-anchor:start" xml:space="preserve">No theorem relates a Lean function to its Rust source: the translation by Charon and Aeneas is assumed, in our run and at Cedar.</text>
+<text class="l14dv2e" x="20.0" y="660.0" style="text-anchor:start" xml:space="preserve">Cedar's branch lists what it assumes: Aeneas, the Verus toolchain, 70 specifications of library functions, and the 11 statements.</text>
+<text class="l14dv2e" x="20.0" y="676.0" style="text-anchor:start" xml:space="preserve">We read the branch and did not build it. Cedar's main branch uses neither Charon nor Aeneas.</text>
+<path class="l14dv2kline" d="M100.0,702.0 L122.0,702.0"/>
+<text class="l14dv2leg" x="129.0" y="706.0" xml:space="preserve">ran by us</text>
+<path class="l14dv2kline" d="M208.0,702.0 L230.0,702.0" stroke-dasharray="5 4"/>
+<text class="l14dv2leg" x="237.0" y="706.0" xml:space="preserve">read, not run by us</text>
+<path d="M376.0,702.0 L398.0,702.0" stroke="currentColor" fill="none" opacity="0.85" stroke-width="2.5" stroke-dasharray="0.1 5.4" stroke-linecap="round"/>
+<text class="l14dv2leg" x="405.0" y="706.0" xml:space="preserve">assumed: by hand, unchecked</text>
+<path d="M592.0,702.0 L614.0,702.0" stroke="#c44a37" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/>
+<path d="M599.0,698.0 L607.0,706.0 M599.0,706.0 L607.0,698.0" stroke="#c44a37" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+<text class="l14dv2leg" x="621.0" y="706.0" xml:space="preserve">missing: no route today</text>
+<rect x="220.0" y="720.0" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#1fa8d6" stroke-width="1.7"/>
+<text class="l14dv2leg" x="248.0" y="729.0" xml:space="preserve">Rust side</text>
+<rect x="326.0" y="720.0" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#8b6fc0" stroke-width="1.7"/>
+<text class="l14dv2leg" x="354.0" y="729.0" xml:space="preserve">Lean side</text>
+<rect x="432.0" y="720.0" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#4f9d69" stroke-width="1.7"/>
+<text class="l14dv2leg" x="460.0" y="729.0" xml:space="preserve">a result: checked or compared</text>
+</svg>
+<figcaption><strong>F3</strong> Approach 1, the proof workflow: Charon, Aeneas and Verus at the LLBC layer. Charon and Aeneas translated our three unmodified programs into pure Lean functions, and Lean&#x27;s kernel checked the theorems that we proved about them. On an unmerged branch, Cedar composes the same translation with Lean proofs and Verus to verify its authorizer, and eleven theorem statements return to Rust by hand.</figcaption>
+</figure>
+<p>At the city level, this workflow consists of four passes.</p>
+<ul>
+<li><strong>The compiler</strong> lowers the source to MIR, in which lifetimes are already erased from function bodies.</li>
+<li><strong>Charon</strong> runs inside the compiler and extracts LLBC, in which structured <code>loop</code> and <code>if</code> constructs replace jumps and signatures retain their lifetimes [4].</li>
+<li><strong>Aeneas</strong> executes the LLBC symbolically, tracks borrows, and generates pure Lean functions without memory or addresses [5].</li>
+<li><strong>A person</strong> states and proves theorems about these functions, and Lean's kernel checks every proof.</li>
+</ul>
+<p>We descend to the street view once. The listing shows <code>g</code>, the smallest of our functions, in four forms, without the declarations and storage markers of its LLBC.</p>
+<div class="essay-code"><pre><code class="language-text">Rust             pub fn g(x: i32) -&gt; i32 { x * 2 }
+LLBC (Charon)    _2 = copy x
+                 _3 = copy _2 panic.* const 2i32
+                 _0 = move _3
+                 return
+Lean (Aeneas)    def g (x : Std.I32) : Result Std.I32 := do
+                   x * 2#i32
+Lean (ours)      theorem g_spec (x : I32)
+                     (h0 : -1073741824 ≤ x.val) (h1 : x.val ≤ 1073741823) :
+                     g x ⦃ r =&gt; r.val = 2 * x.val ⦄
+</code></pre></div>
+<p>In MIR the overflow check is a multiplication followed by an assertion. Charon folds the two into one operation, <code>panic.*</code>, and Aeneas generates a multiplication that returns a <code>Result</code>, which is either a value or a failure. A Rust function that can panic therefore becomes a Lean function that can fail, and <code>g_spec</code> states that within the displayed bounds it succeeds and returns twice its argument.</p>
+<p><strong>Benefits.</strong> We proved the bound of <code>f</code> and, given an invariant and a measure, the closed form of <code>sum_below</code>, without modifying the Rust text. In Lean, <code>choose</code> returns the chosen value with a function that carries a later update back, and we proved that <code>zero_one</code> sets exactly the chosen variable to zero.</p>
+<p><strong>Challenges.</strong> Aeneas translates a subset of Rust. Its README lists unsafe code and concurrency as outside this subset for now, and our probe with a raw pointer stopped in Aeneas at the creation of the pointer. We did not test async code.</p>
+<p><strong>The return to Rust is performed by hand.</strong> In our run, the theorems remain in Lean, and Cedar's verification work shows one way back. An unmerged branch holds a second, smaller Rust model of the authorizer, which Charon and Aeneas translate to Lean, with a proof that the result equals Cedar's Lean specification [6]. Verus then relates the production code to this model. Eleven Lean theorem statements are transcribed by hand as Verus axioms, and their correspondence is assumed. We inspected this branch and did not build it.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Approach 1, the proof</th>
+<th>ends in a theorem, checked by Lean's kernel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Benefits</strong></td>
+<td>Pure Lean functions from unmodified Rust, and theorems for every input that satisfies their hypotheses.</td>
+</tr>
+<tr>
+<td><strong>Challenges</strong></td>
+<td>Memory, addresses, the panic message and the kind of abort are not carried. Unsafe code and concurrency are outside the supported subset, and async code is untested.</td>
+</tr>
+<tr>
+<td><strong>Assumptions</strong></td>
+<td>The translation by Charon and Aeneas, whose correctness its authors leave to future work [7], and the build configuration.</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td><strong class="bp-status">Used at Cedar</strong> in the verification work on its authorizer, on a branch that is not merged.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>The test workflow: differential random testing</h3>
+<p><strong>In this workflow, no program is translated: a Lean specification runs beside the Rust implementation, and a test compares their answers.</strong> Figure F4 shows the country view. Every line in it is dashed, because we inspected the test and the specification in Cedar's source and ran neither.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 612" role="img" aria-labelledby="l27av2-title l27av2-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+<title id="l27av2-title">Approach 1, the test workflow: differential random testing at Cedar</title>
+<desc id="l27av2-desc">Cedar's differential random testing translates no program. The Lean specification, about which Lean's kernel checks theorems, is compiled and linked into a test harness built in Rust. The harness sends each generated input to both sides and compares the two answers. The test establishes agreement on the generated inputs alone. We read the harness and did not run it.</desc>
+<defs>
+<marker id="l27av2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+<marker id="l27av2-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c44a37"/></marker>
+<marker id="l27av2-arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b8860b"/></marker>
+<marker id="l27av2-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4f9d69"/></marker>
+<marker id="l27av2-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+<marker id="l27av2-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#8b6fc0"/></marker>
+<style>
+.l27av2k { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
+.l27av2h { font-size: 14px; font-weight: 750; letter-spacing: 0.03em; }
+.l27av2s { font-size: 12.5px; font-weight: 650; }
+.l27av2r { font-size: 12px; opacity: 0.84; }
+.l27av2c { font-size: 12px; opacity: 0.84; text-anchor: middle; }
+.l27av2m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; }
+.l27av2mc { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; text-anchor: middle; }
+.l27av2e { font-size: 11px; opacity: 0.66; text-anchor: middle; font-style: italic; }
+.l27av2ax { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; opacity: 0.7; }
+.l27av2leg { font-size: 11.5px; opacity: 0.75; }
+.l27av2box { fill: rgba(128,128,128,0.07); stroke-width: 1.3; stroke: currentColor; }
+.l27av2sep { stroke-width: 1; opacity: 0.4; }
+.l27av2link { stroke: currentColor; stroke-width: 1.4; opacity: 0.62; fill: none; }
+.l27av2thin { stroke: currentColor; stroke-width: 1; opacity: 0.35; fill: none; }
+.l27av2opt { stroke: currentColor; stroke-width: 1.2; opacity: 0.5; stroke-dasharray: 5 4; fill: none; }
+.l27av2red { stroke: #c44a37; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l27av2redsolid { stroke: #c44a37; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l27av2gold { stroke: #b8860b; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.l27av2goldsolid { stroke: #b8860b; stroke-width: 1.8; fill: none; }
+.l27av2green { stroke: #4f9d69; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l27av2blue { stroke: #1fa8d6; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l27av2bluefat { stroke: #1fa8d6; stroke-width: 5; fill: none; opacity: 0.28; stroke-linecap: round; }
+.l27av2purple { stroke: #8b6fc0; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l27av2node { fill: rgba(128,128,128,0.10); stroke: currentColor; stroke-width: 1.2; }
+.l27av2dot { fill: currentColor; opacity: 0.75; }
+
+.l27av2xgreen { stroke: #4f9d69; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l27av2xblue { stroke: #1fa8d6; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l27av2xpurple { stroke: #8b6fc0; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l27av2vblue { stroke: #1fa8d6; stroke-width: 2.5; stroke-dasharray: 0.1 5.4; stroke-linecap: round; fill: none; }
+.l27av2vpurple { stroke: #8b6fc0; stroke-width: 2.5; stroke-dasharray: 0.1 5.4; stroke-linecap: round; fill: none; }
+.l27av2kline { stroke: currentColor; stroke-width: 1.5; fill: none; opacity: 0.8; }
+.l27av2hl { stroke: #8b6fc0; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; fill: none; opacity: 0.2; }
+.l27av2tr { fill: #0b6a8c; opacity: 1; }
+.l27av2tl { fill: #5e44a0; opacity: 1; }
+.l27av2tg { fill: #2b7a4b; opacity: 1; }
+.l27av2tf { fill: #b23a27; opacity: 1; }
+.l27av2tk { fill: #8a6100; opacity: 1; }
+.l27av2to { fill: #a8500a; opacity: 1; }
+.l27av2k { fill: #8a6100; }
+.l27av2po { fill: rgba(232,117,26,0.10); stroke: #e8751a; stroke-width: 1.3; }
+.l27av2pp { fill: rgba(79,157,105,0.10); stroke: #2b7a4b; stroke-width: 1.3; }
+[data-theme="dark"] .l27av2tr { fill: #6fd0f5; }
+[data-theme="dark"] .l27av2tl { fill: #b8a2e6; }
+[data-theme="dark"] .l27av2tg { fill: #7ccf98; }
+[data-theme="dark"] .l27av2tf { fill: #f2917f; }
+[data-theme="dark"] .l27av2tk { fill: #e3b341; }
+[data-theme="dark"] .l27av2to { fill: #ffab5e; }
+[data-theme="dark"] .l27av2k { fill: #e3b341; }
+[data-theme="dark"] .l27av2po { fill: rgba(232,117,26,0.16); stroke: #ffab5e; }
+[data-theme="dark"] .l27av2pp { fill: rgba(79,157,105,0.16); stroke: #7ccf98; }
+</style>
+</defs>
+<text class="l27av2k" x="430.0" y="22.0" xml:space="preserve">COUNTRY VIEW · APPROACH 1, THE TEST · DIFFERENTIAL RANDOM TESTING AT CEDAR</text>
+<rect x="241.8" y="35.0" width="88.4" height="19" rx="9.5" fill="none" stroke="#b8860b" stroke-width="1.4"/>
+<text class="l27av2ax l27av2tk" x="286.0" y="48.5" style="text-anchor:middle" xml:space="preserve">1 · CEDAR</text>
+<text class="l27av2ax" x="382.0" y="48.5" style="text-anchor:middle;opacity:0.4">2 · MLIR</text>
+<text class="l27av2ax" x="478.0" y="48.5" style="text-anchor:middle;opacity:0.4">3 · LLVM</text>
+<text class="l27av2ax" x="574.0" y="48.5" style="text-anchor:middle;opacity:0.4">4 · IVL</text>
+<rect class="l27av2pp" x="723.2" y="35.5" width="116.8" height="18" rx="9"/>
+<text class="l27av2ax l27av2tg" x="781.6" y="48.5" style="text-anchor:middle" xml:space="preserve">USED AT CEDAR</text>
+<text class="l27av2ax l27av2tl" x="158.0" y="81.0" style="text-anchor:middle" xml:space="preserve">LEAN SIDE</text>
+<text class="l27av2ax l27av2tr" x="702.0" y="81.0" style="text-anchor:middle" xml:space="preserve">RUST SIDE</text>
+<text class="l27av2ax l27av2tk" x="430.0" y="81.0" style="text-anchor:middle" xml:space="preserve">WHAT CROSSES</text>
+<rect class="l27av2node" x="24.0" y="120.0" width="268.0" height="44.0" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="l27av2s" x="158.0" y="138.5" style="text-anchor:middle" xml:space="preserve">Cedar's Lean specification</text>
+<text class="l27av2c" x="158.0" y="153.5" style="text-anchor:middle" xml:space="preserve">its theorems are checked by Lean's kernel</text>
+<rect class="l27av2node" x="24.0" y="214.0" width="268.0" height="232.0" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="l27av2s" x="158.0" y="319.0" style="text-anchor:middle" xml:space="preserve">the specification, compiled</text>
+<text class="l27av2c" x="158.0" y="334.0" style="text-anchor:middle" xml:space="preserve">native code from Lean's compiler,</text>
+<text class="l27av2c" x="158.0" y="349.0" style="text-anchor:middle" xml:space="preserve">linked into the Rust test</text>
+<rect class="l27av2node" x="568.0" y="120.0" width="268.0" height="44.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l27av2s" x="702.0" y="138.5" style="text-anchor:middle" xml:space="preserve">a fuzzer and generators</text>
+<text class="l27av2c" x="702.0" y="153.5" style="text-anchor:middle" xml:space="preserve">random policies, entities and requests</text>
+<rect class="l27av2node" x="568.0" y="214.0" width="268.0" height="44.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l27av2s" x="702.0" y="232.5" style="text-anchor:middle" xml:space="preserve">the test harness, built in Rust</text>
+<text class="l27av2c" x="702.0" y="247.5" style="text-anchor:middle" xml:space="preserve">sends each input to both sides</text>
+<rect class="l27av2node" x="568.0" y="308.0" width="268.0" height="44.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l27av2s" x="702.0" y="326.5" style="text-anchor:middle" xml:space="preserve">Cedar's Rust implementation</text>
+<text class="l27av2c" x="702.0" y="341.5" style="text-anchor:middle" xml:space="preserve">the authorizer in production</text>
+<rect class="l27av2node" x="568.0" y="402.0" width="268.0" height="44.0" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
+<text class="l27av2s" x="702.0" y="420.5" style="text-anchor:middle" xml:space="preserve">the two answers, compared</text>
+<text class="l27av2c" x="702.0" y="435.5" style="text-anchor:middle" xml:space="preserve">equal on each generated input</text>
+<path class="l27av2xblue" d="M702.0,165.0 L702.0,211.0" marker-end="url(#l27av2-arrow-blue)"/>
+<text class="l27av2e l27av2tr" x="711.0" y="193.0" style="text-anchor:start" xml:space="preserve">each generated input</text>
+<path class="l27av2xblue" d="M702.0,259.0 L702.0,305.0" marker-end="url(#l27av2-arrow-blue)"/>
+<text class="l27av2e l27av2tr" x="711.0" y="287.0" style="text-anchor:start" xml:space="preserve">a call in Rust</text>
+<path class="l27av2xblue" d="M702.0,353.0 L702.0,399.0" marker-end="url(#l27av2-arrow-blue)"/>
+<text class="l27av2e l27av2tr" x="711.0" y="381.0" style="text-anchor:start" xml:space="preserve">its answer</text>
+<path class="l27av2xpurple" d="M158.0,165.0 L158.0,211.0" marker-end="url(#l27av2-arrow-purple)"/>
+<text class="l27av2e l27av2tl" x="167.0" y="193.0" style="text-anchor:start" xml:space="preserve">Lean's compiler, through C</text>
+<path class="l27av2xblue" d="M567.0,225.0 L295.0,225.0" marker-end="url(#l27av2-arrow-blue)"/>
+<text class="l27av2e l27av2tr" x="431.0" y="204.0" style="text-anchor:middle" xml:space="preserve">the same input, over a C interface</text>
+<text class="l27av2e l27av2tr" x="431.0" y="218.0" style="text-anchor:middle" xml:space="preserve">as a Protocol Buffers message</text>
+<path class="l27av2xpurple" d="M293.0,435.0 L565.0,435.0" marker-end="url(#l27av2-arrow-purple)"/>
+<text class="l27av2e l27av2tl" x="429.0" y="451.0" style="text-anchor:middle" xml:space="preserve">its answer, as JSON</text>
+<text class="l27av2e l27av2tl" x="429.0" y="465.0" style="text-anchor:middle" xml:space="preserve">decision and policy ids</text>
+<line class="l27av2sep" x1="14" y1="486.0" x2="846" y2="486.0" stroke="currentColor"/>
+<text class="l27av2e" x="20.0" y="506.0" style="text-anchor:start" xml:space="preserve">No program is translated. The specification is developed separately in Lean, and the test compares two answers on each input.</text>
+<text class="l27av2e" x="20.0" y="522.0" style="text-anchor:start" xml:space="preserve">The harness compares the decision and the ids of the determining and the erroring policies. 38 of Cedar's 111 fuzz targets compare Rust with Lean.</text>
+<text class="l27av2e" x="20.0" y="538.0" style="text-anchor:start" xml:space="preserve">We read the harness on Cedar's main branch and did not run it. No theorem relates the compiled specification to the term that the kernel checks.</text>
+<path class="l27av2kline" d="M100.0,564.0 L122.0,564.0"/>
+<text class="l27av2leg" x="129.0" y="568.0" xml:space="preserve">ran by us</text>
+<path class="l27av2kline" d="M208.0,564.0 L230.0,564.0" stroke-dasharray="5 4"/>
+<text class="l27av2leg" x="237.0" y="568.0" xml:space="preserve">read, not run by us</text>
+<path d="M376.0,564.0 L398.0,564.0" stroke="currentColor" fill="none" opacity="0.85" stroke-width="2.5" stroke-dasharray="0.1 5.4" stroke-linecap="round"/>
+<text class="l27av2leg" x="405.0" y="568.0" xml:space="preserve">assumed: by hand, unchecked</text>
+<path d="M592.0,564.0 L614.0,564.0" stroke="#c44a37" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/>
+<path d="M599.0,560.0 L607.0,568.0 M599.0,568.0 L607.0,560.0" stroke="#c44a37" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+<text class="l27av2leg" x="621.0" y="568.0" xml:space="preserve">missing: no route today</text>
+<rect x="220.0" y="582.0" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#1fa8d6" stroke-width="1.7"/>
+<text class="l27av2leg" x="248.0" y="591.0" xml:space="preserve">Rust side</text>
+<rect x="326.0" y="582.0" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#8b6fc0" stroke-width="1.7"/>
+<text class="l27av2leg" x="354.0" y="591.0" xml:space="preserve">Lean side</text>
+<rect x="432.0" y="582.0" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#4f9d69" stroke-width="1.7"/>
+<text class="l27av2leg" x="460.0" y="591.0" xml:space="preserve">a result: checked or compared</text>
+</svg>
+<figcaption><strong>F4</strong> Approach 1, the test workflow: differential random testing at Cedar. The Lean specification is compiled and linked into a test harness built in Rust, which sends each generated input to both sides and compares the two answers. The test establishes agreement on the generated inputs alone.</figcaption>
+</figure>
+<p>This workflow consists of four passes.</p>
+<ul>
+<li><strong>Lean's compiler</strong> lowers the specification to C and then to native code, which is linked into a test harness built in Rust.</li>
+<li><strong>A fuzzer and generators</strong> produce random policies, entities and requests.</li>
+<li><strong>The harness</strong> sends each input to the Rust implementation and, over a C interface, to the compiled specification.</li>
+<li><strong>An assertion</strong> compares the two answers: the decision and the identifiers of the determining and the erroring policies.</li>
+</ul>
+<p><strong>Benefits.</strong> The test exercises the production code as it is, and it requires neither a translation nor a change to the Rust. Lean's kernel checks theorems about the same specification, one of which states that a satisfied forbid policy always yields a denial. Cedar's authors report that proofs exposed 4 bugs and that differential and property testing exposed 21 more [8].</p>
+<p><strong>Challenges.</strong> A test establishes agreement on the generated inputs alone, which is the limit that the epigraph states. The harness also compares less than the whole answer: it does not compare which error occurred, and it skips the comparison when the specification reports an unknown extension function. Cedar's authors also record a non-termination bug that the testing did not discover and that a termination proof exposed [8]. On the main branch, nothing proves that the Rust code computes the function of the specification.</p>
+<p><strong>What reaches Rust is compiled code.</strong> The kernel checks the theorems on Lean terms, whereas the test calls native code that Lean's compiler and a C compiler produce, and no theorem relates the two. Of Cedar's 111 fuzz targets, 38 compare the Rust code with the specification in this way [6].</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Approach 1, the test</th>
+<th>ends in agreement on the generated inputs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Benefits</strong></td>
+<td>The production Rust code, tested against a Lean specification whose theorems the kernel checks. No translation, and no change to the Rust.</td>
+</tr>
+<tr>
+<td><strong>Challenges</strong></td>
+<td>Inputs that were never generated. The kind of an error is not compared, and the comparison is skipped for an unknown extension function.</td>
+</tr>
+<tr>
+<td><strong>Assumptions</strong></td>
+<td>The coverage of the generators, the C interface with its serialization, and Lean's compiler for the specification.</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td><strong class="bp-status">Used at Cedar.</strong> Its maintainers report that a new version is not released unless its model, proofs and differential tests are up to date [8]. The test uses neither Charon nor Aeneas.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Section 4 moves one layer down, to a compiler IR inside Lean.</p>
+<h2 id="4-approach-2-veir-and-pliron-at-the-mlir-layer">4. Approach 2: VeIR and Pliron, at the MLIR layer</h2>
+<p><strong>With this approach, the object in Lean is a compiler IR, and the result is a value that agrees with native Rust on the tested inputs.</strong> Figure F5 shows the country view, with VeIR on the Lean side [9] and Pliron on the Rust side [10]. The appendix presents the <a href="/blog/babel/rust-and-lean-appendix/#4-the-pliron-and-mlir-map">MLIR to Pliron mapping</a>.</p>
+<p>Rust is not built on MLIR. The stock Rust compiler lowers MIR to LLVM IR, and a search of its source finds no mention of MLIR [11]. On the stock route, a Rust program therefore reaches MLIR text only after it has become LLVM IR.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 612" role="img" aria-labelledby="l15cv3-title l15cv3-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+<title id="l15cv3-title">The layer of MLIR-style IR: VeIR and Pliron</title>
+<desc id="l15cv3-desc">Rust reaches VeIR as LLVM IR that is re-expressed as MLIR text, by LLVM's own importer or through Pliron, and VeIR's interpreter returned the values of native Rust on the tested inputs. VeIR's text returns to Pliron through LLVM IR, on the scalar programs tested, and no reader takes MLIR text into Pliron directly. An experimental driver of ours constructs Pliron IR in Rust and prints MLIR text without any C++ library.</desc>
+<defs>
+<marker id="l15cv3-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+<marker id="l15cv3-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c44a37"/></marker>
+<marker id="l15cv3-arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b8860b"/></marker>
+<marker id="l15cv3-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4f9d69"/></marker>
+<marker id="l15cv3-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+<marker id="l15cv3-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#8b6fc0"/></marker>
+<style>
+.l15cv3k { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
+.l15cv3h { font-size: 14px; font-weight: 750; letter-spacing: 0.03em; }
+.l15cv3s { font-size: 12.5px; font-weight: 650; }
+.l15cv3r { font-size: 12px; opacity: 0.84; }
+.l15cv3c { font-size: 12px; opacity: 0.84; text-anchor: middle; }
+.l15cv3m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; }
+.l15cv3mc { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; text-anchor: middle; }
+.l15cv3e { font-size: 11px; opacity: 0.66; text-anchor: middle; font-style: italic; }
+.l15cv3ax { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; opacity: 0.7; }
+.l15cv3leg { font-size: 11.5px; opacity: 0.75; }
+.l15cv3box { fill: rgba(128,128,128,0.07); stroke-width: 1.3; stroke: currentColor; }
+.l15cv3sep { stroke-width: 1; opacity: 0.4; }
+.l15cv3link { stroke: currentColor; stroke-width: 1.4; opacity: 0.62; fill: none; }
+.l15cv3thin { stroke: currentColor; stroke-width: 1; opacity: 0.35; fill: none; }
+.l15cv3opt { stroke: currentColor; stroke-width: 1.2; opacity: 0.5; stroke-dasharray: 5 4; fill: none; }
+.l15cv3red { stroke: #c44a37; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l15cv3redsolid { stroke: #c44a37; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l15cv3gold { stroke: #b8860b; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.l15cv3goldsolid { stroke: #b8860b; stroke-width: 1.8; fill: none; }
+.l15cv3green { stroke: #4f9d69; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l15cv3blue { stroke: #1fa8d6; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l15cv3bluefat { stroke: #1fa8d6; stroke-width: 5; fill: none; opacity: 0.28; stroke-linecap: round; }
+.l15cv3purple { stroke: #8b6fc0; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l15cv3node { fill: rgba(128,128,128,0.10); stroke: currentColor; stroke-width: 1.2; }
+.l15cv3dot { fill: currentColor; opacity: 0.75; }
+
+.l15cv3xgreen { stroke: #4f9d69; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l15cv3xblue { stroke: #1fa8d6; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l15cv3xpurple { stroke: #8b6fc0; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l15cv3vblue { stroke: #1fa8d6; stroke-width: 2.5; stroke-dasharray: 0.1 5.4; stroke-linecap: round; fill: none; }
+.l15cv3vpurple { stroke: #8b6fc0; stroke-width: 2.5; stroke-dasharray: 0.1 5.4; stroke-linecap: round; fill: none; }
+.l15cv3kline { stroke: currentColor; stroke-width: 1.5; fill: none; opacity: 0.8; }
+.l15cv3hl { stroke: #8b6fc0; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; fill: none; opacity: 0.2; }
+.l15cv3tr { fill: #0b6a8c; opacity: 1; }
+.l15cv3tl { fill: #5e44a0; opacity: 1; }
+.l15cv3tg { fill: #2b7a4b; opacity: 1; }
+.l15cv3tf { fill: #b23a27; opacity: 1; }
+.l15cv3tk { fill: #8a6100; opacity: 1; }
+.l15cv3to { fill: #a8500a; opacity: 1; }
+.l15cv3k { fill: #8a6100; }
+.l15cv3po { fill: rgba(232,117,26,0.10); stroke: #e8751a; stroke-width: 1.3; }
+.l15cv3pp { fill: rgba(79,157,105,0.10); stroke: #2b7a4b; stroke-width: 1.3; }
+[data-theme="dark"] .l15cv3tr { fill: #6fd0f5; }
+[data-theme="dark"] .l15cv3tl { fill: #b8a2e6; }
+[data-theme="dark"] .l15cv3tg { fill: #7ccf98; }
+[data-theme="dark"] .l15cv3tf { fill: #f2917f; }
+[data-theme="dark"] .l15cv3tk { fill: #e3b341; }
+[data-theme="dark"] .l15cv3to { fill: #ffab5e; }
+[data-theme="dark"] .l15cv3k { fill: #e3b341; }
+[data-theme="dark"] .l15cv3po { fill: rgba(232,117,26,0.16); stroke: #ffab5e; }
+[data-theme="dark"] .l15cv3pp { fill: rgba(79,157,105,0.16); stroke: #7ccf98; }
+</style>
+</defs>
+<text class="l15cv3k" x="430.0" y="22.0" xml:space="preserve">COUNTRY VIEW · APPROACH 2 · VeIR AND PLIRON, AT THE LAYER OF MLIR-STYLE IR</text>
+<text class="l15cv3ax" x="286.0" y="48.5" style="text-anchor:middle;opacity:0.4">1 · CEDAR</text>
+<rect x="341.6" y="35.0" width="80.8" height="19" rx="9.5" fill="none" stroke="#b8860b" stroke-width="1.4"/>
+<text class="l15cv3ax l15cv3tk" x="382.0" y="48.5" style="text-anchor:middle" xml:space="preserve">2 · MLIR</text>
+<text class="l15cv3ax" x="478.0" y="48.5" style="text-anchor:middle;opacity:0.4">3 · LLVM</text>
+<text class="l15cv3ax" x="574.0" y="48.5" style="text-anchor:middle;opacity:0.4">4 · IVL</text>
+<rect class="l15cv3po" x="730.8" y="35.5" width="109.2" height="18" rx="9"/>
+<text class="l15cv3ax l15cv3to" x="785.4" y="48.5" style="text-anchor:middle" xml:space="preserve">EXPERIMENTAL</text>
+<text class="l15cv3ax l15cv3tl" x="158.0" y="81.0" style="text-anchor:middle" xml:space="preserve">LEAN SIDE</text>
+<text class="l15cv3ax l15cv3tr" x="702.0" y="81.0" style="text-anchor:middle" xml:space="preserve">RUST SIDE</text>
+<text class="l15cv3ax l15cv3tk" x="430.0" y="81.0" style="text-anchor:middle" xml:space="preserve">WHAT CROSSES</text>
+<rect class="l15cv3node" x="24.0" y="214.0" width="268.0" height="138.0" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="l15cv3s" x="158.0" y="272.0" style="text-anchor:middle" xml:space="preserve">VeIR</text>
+<text class="l15cv3c" x="158.0" y="287.0" style="text-anchor:middle" xml:space="preserve">an MLIR-style IR framework built in Lean:</text>
+<text class="l15cv3c" x="158.0" y="302.0" style="text-anchor:middle" xml:space="preserve">parser, run-time checks, interpreter</text>
+<rect class="l15cv3node" x="24.0" y="402.0" width="268.0" height="44.0" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
+<text class="l15cv3s" x="158.0" y="420.5" style="text-anchor:middle" xml:space="preserve">interpreted values</text>
+<text class="l15cv3c" x="158.0" y="435.5" style="text-anchor:middle" xml:space="preserve">equal to native Rust; not a proof</text>
+<rect class="l15cv3node" x="568.0" y="120.0" width="268.0" height="44.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l15cv3s" x="702.0" y="138.5" style="text-anchor:middle" xml:space="preserve">Rust source</text>
+<text class="l15cv3c" x="702.0" y="153.5" style="text-anchor:middle" xml:space="preserve">our library, in four configurations</text>
+<rect class="l15cv3node" x="568.0" y="214.0" width="268.0" height="44.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l15cv3s" x="702.0" y="232.5" style="text-anchor:middle" xml:space="preserve">LLVM IR</text>
+<text class="l15cv3c" x="702.0" y="247.5" style="text-anchor:middle" xml:space="preserve">generated by rustc</text>
+<rect class="l15cv3node" x="568.0" y="308.0" width="268.0" height="44.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l15cv3s" x="702.0" y="326.5" style="text-anchor:middle" xml:space="preserve">Pliron</text>
+<text class="l15cv3c" x="702.0" y="341.5" style="text-anchor:middle" xml:space="preserve">an MLIR-style IR framework built in Rust</text>
+<rect class="l15cv3node" x="568.0" y="402.0" width="268.0" height="44.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l15cv3s" x="702.0" y="420.5" style="text-anchor:middle" xml:space="preserve">our experimental driver</text>
+<text class="l15cv3c" x="702.0" y="435.5" style="text-anchor:middle" xml:space="preserve">constructs Pliron IR in Rust, with no C++</text>
+<path class="l15cv3blue" d="M702.0,165.0 L702.0,211.0" marker-end="url(#l15cv3-arrow-blue)"/>
+<text class="l15cv3e l15cv3tr" x="711.0" y="193.0" style="text-anchor:start" xml:space="preserve">rustc</text>
+<path class="l15cv3blue" d="M702.0,259.0 L702.0,305.0" marker-end="url(#l15cv3-arrow-blue)"/>
+<text class="l15cv3e l15cv3tr" x="711.0" y="287.0" style="text-anchor:start" xml:space="preserve">Pliron's LLVM importer</text>
+<path class="l15cv3purple" d="M158.0,353.0 L158.0,399.0" marker-end="url(#l15cv3-arrow-purple)"/>
+<text class="l15cv3e l15cv3tl" x="167.0" y="381.0" style="text-anchor:start" xml:space="preserve">VeIR's interpreter</text>
+<path class="l15cv3blue" d="M702.0,401.0 L702.0,355.0" marker-end="url(#l15cv3-arrow-blue)"/>
+<text class="l15cv3e l15cv3tr" x="711.0" y="381.0" style="text-anchor:start" xml:space="preserve">Pliron's Rust API</text>
+<path class="l15cv3blue" d="M567.0,225.0 L295.0,225.0" marker-end="url(#l15cv3-arrow-blue)"/>
+<text class="l15cv3e l15cv3tr" x="431.0" y="218.0" style="text-anchor:middle" xml:space="preserve">mlir-translate: LLVM IR as MLIR text</text>
+<path class="l15cv3purple" d="M293.0,247.0 L565.0,247.0" marker-end="url(#l15cv3-arrow-purple)"/>
+<text class="l15cv3e l15cv3tl" x="429.0" y="263.0" style="text-anchor:middle" xml:space="preserve">VeIR prints MLIR text, back to LLVM IR</text>
+<text class="l15cv3e l15cv3tl" x="429.0" y="277.0" style="text-anchor:middle" xml:space="preserve">agrees on the scalar programs tested</text>
+<path class="l15cv3blue" d="M567.0,319.0 L295.0,319.0" marker-end="url(#l15cv3-arrow-blue)"/>
+<text class="l15cv3e l15cv3tr" x="431.0" y="298.0" style="text-anchor:middle" xml:space="preserve">pliron-mlir-interop prints MLIR text</text>
+<text class="l15cv3e l15cv3tr" x="431.0" y="312.0" style="text-anchor:middle" xml:space="preserve">all parts read, one attribute respelled</text>
+<path class="l15cv3red" d="M293.0,341.0 L565.0,341.0"/>
+<path d="M425.0,337.0 L433.0,345.0 M425.0,345.0 L433.0,337.0" stroke="#c44a37" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+<text class="l15cv3e l15cv3tf" x="429.0" y="357.0" style="text-anchor:middle" xml:space="preserve">no direct reader of MLIR text in Pliron</text>
+<line class="l15cv3sep" x1="14" y1="486.0" x2="846" y2="486.0" stroke="currentColor"/>
+<text class="l15cv3e" x="20.0" y="506.0" style="text-anchor:start" xml:space="preserve">The stock Rust compiler is not built on MLIR: on the stock route, Rust meets MLIR text only after it is LLVM IR.</text>
+<text class="l15cv3e" x="20.0" y="522.0" style="text-anchor:start" xml:space="preserve">The return was tested on scalar programs. The data layout, byval and sret are where it stops agreeing.</text>
+<text class="l15cv3e" x="20.0" y="538.0" style="text-anchor:start" xml:space="preserve">The driver uses no LLVM importer and no C++ library. It does not compile Rust source: it connects the two frameworks.</text>
+<path class="l15cv3kline" d="M100.0,564.0 L122.0,564.0"/>
+<text class="l15cv3leg" x="129.0" y="568.0" xml:space="preserve">ran by us</text>
+<path class="l15cv3kline" d="M208.0,564.0 L230.0,564.0" stroke-dasharray="5 4"/>
+<text class="l15cv3leg" x="237.0" y="568.0" xml:space="preserve">read, not run by us</text>
+<path d="M376.0,564.0 L398.0,564.0" stroke="currentColor" fill="none" opacity="0.85" stroke-width="2.5" stroke-dasharray="0.1 5.4" stroke-linecap="round"/>
+<text class="l15cv3leg" x="405.0" y="568.0" xml:space="preserve">assumed: by hand, unchecked</text>
+<path d="M592.0,564.0 L614.0,564.0" stroke="#c44a37" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/>
+<path d="M599.0,560.0 L607.0,568.0 M599.0,568.0 L607.0,560.0" stroke="#c44a37" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+<text class="l15cv3leg" x="621.0" y="568.0" xml:space="preserve">missing: no route today</text>
+<rect x="220.0" y="582.0" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#1fa8d6" stroke-width="1.7"/>
+<text class="l15cv3leg" x="248.0" y="591.0" xml:space="preserve">Rust side</text>
+<rect x="326.0" y="582.0" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#8b6fc0" stroke-width="1.7"/>
+<text class="l15cv3leg" x="354.0" y="591.0" xml:space="preserve">Lean side</text>
+<rect x="432.0" y="582.0" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#4f9d69" stroke-width="1.7"/>
+<text class="l15cv3leg" x="460.0" y="591.0" xml:space="preserve">a result: checked or compared</text>
+</svg>
+<figcaption><strong>F5</strong> Approach 2: VeIR and Pliron at the MLIR layer. Rust reaches VeIR as LLVM IR that is re-expressed as MLIR text, by LLVM&#x27;s own tools or through Pliron, and VeIR&#x27;s interpreter returned the values of native Rust on the tested inputs. VeIR&#x27;s text returns to Pliron through LLVM IR, and no reader takes MLIR text into Pliron directly.</figcaption>
+</figure>
+<p>At the city level, this approach consists of four passes.</p>
+<ul>
+<li><strong>The compiler</strong> generates LLVM IR, in which a reference is a pointer and signedness resides in the choice of instruction.</li>
+<li><strong>The importer <code>mlir-translate</code></strong> re-expresses that LLVM IR as MLIR text, one operation per line.</li>
+<li><strong>VeIR</strong> parses the text, checks its structure at run time and interprets it, with a model of LLVM's poison values.</li>
+<li><strong>Pliron</strong> imports the same LLVM IR, and the published crate <a href="https://crates.io/crates/pliron-mlir-interop" target="_blank" rel="noreferrer"><code>pliron-mlir-interop</code></a> prints Pliron's IR as MLIR text for VeIR.</li>
+</ul>
+<p><strong>Benefits.</strong> On both routes into VeIR, the interpreter agreed with native Rust on every value that it returned. Through Pliron, VeIR read every part of our library once the spelling of one attribute was adjusted. We also built an experimental driver on Pliron with no C++: a Rust program constructs Pliron IR and prints it as MLIR text, without the libraries of LLVM or MLIR. VeIR's interpreters returned the expected value on its three scalar modules, two of them after the same adjustment.</p>
+<p><strong>Challenges.</strong> An interpreted value is not a proof, and VeIR admits the proof that its input is well formed without constructing it. With overflow checks on, the interpreter stops at the overflow intrinsic. Moreover, the driver does not compile Rust source: it demonstrates only the connection between the two frameworks.</p>
+<p><strong>The return to Rust is IR text.</strong> VeIR also prints MLIR text, which returns to Pliron through LLVM IR, because Pliron has no direct reader of MLIR text. We ran this return, and a second, independent run repeated it on every part of the library. The returned programs agreed with the originals on the scalar programs that we tested. Agreement ends where the data layout or a calling-convention attribute matters: in one test, a structure passed <code>byval</code> returns 99 where the original returns 7.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Approach 2</th>
+<th>ends in a value, interpreted and compared</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Benefits</strong></td>
+<td>An IR object in Lean, whose interpreted values equal those of native Rust on the tested inputs. IR text returns to a framework built in Rust.</td>
+</tr>
+<tr>
+<td><strong>Challenges</strong></td>
+<td>Lifetimes, borrows and signed integer types no longer exist at this layer. Through Pliron, parameter attributes and the data layout are not carried.</td>
+</tr>
+<tr>
+<td><strong>Assumptions</strong></td>
+<td>The importer <code>mlir-translate</code>, VeIR's reader, and an admitted proof about its input. No pass of VeIR has a correctness theorem yet.</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td><strong class="bp-exp">Experimental.</strong> The return ends in an IR framework and not in Rust source.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Section 5 asks a different question of the same LLVM IR.</p>
+<h2 id="5-approach-3-phasar-at-the-llvm-layer">5. Approach 3: PhASAR, at the LLVM layer</h2>
+<p><strong>With this approach, the result is a dataflow fact, and it remains outside Lean.</strong> Figure F6 shows the country view, in which the crossed lines mark the two routes that are missing today. PhASAR solves dataflow problems over LLVM IR, among them the IFDS problems of <em>Programs as Graphs</em> [12].</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 596" role="img" aria-labelledby="l16cv4-title l16cv4-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+<title id="l16cv4-title">The LLVM IR layer: PhASAR</title>
+<desc id="l16cv4-desc">PhASAR computes dataflow facts on the LLVM IR that the Rust compiler generates. The program itself reaches Lean at the layer of MLIR-style IR, but the facts have no route into Lean and nothing returns to Rust.</desc>
+<defs>
+<marker id="l16cv4-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+<marker id="l16cv4-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c44a37"/></marker>
+<marker id="l16cv4-arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b8860b"/></marker>
+<marker id="l16cv4-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4f9d69"/></marker>
+<marker id="l16cv4-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+<marker id="l16cv4-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#8b6fc0"/></marker>
+<style>
+.l16cv4k { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
+.l16cv4h { font-size: 14px; font-weight: 750; letter-spacing: 0.03em; }
+.l16cv4s { font-size: 12.5px; font-weight: 650; }
+.l16cv4r { font-size: 12px; opacity: 0.84; }
+.l16cv4c { font-size: 12px; opacity: 0.84; text-anchor: middle; }
+.l16cv4m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; }
+.l16cv4mc { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; text-anchor: middle; }
+.l16cv4e { font-size: 11px; opacity: 0.66; text-anchor: middle; font-style: italic; }
+.l16cv4ax { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; opacity: 0.7; }
+.l16cv4leg { font-size: 11.5px; opacity: 0.75; }
+.l16cv4box { fill: rgba(128,128,128,0.07); stroke-width: 1.3; stroke: currentColor; }
+.l16cv4sep { stroke-width: 1; opacity: 0.4; }
+.l16cv4link { stroke: currentColor; stroke-width: 1.4; opacity: 0.62; fill: none; }
+.l16cv4thin { stroke: currentColor; stroke-width: 1; opacity: 0.35; fill: none; }
+.l16cv4opt { stroke: currentColor; stroke-width: 1.2; opacity: 0.5; stroke-dasharray: 5 4; fill: none; }
+.l16cv4red { stroke: #c44a37; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l16cv4redsolid { stroke: #c44a37; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l16cv4gold { stroke: #b8860b; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.l16cv4goldsolid { stroke: #b8860b; stroke-width: 1.8; fill: none; }
+.l16cv4green { stroke: #4f9d69; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l16cv4blue { stroke: #1fa8d6; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l16cv4bluefat { stroke: #1fa8d6; stroke-width: 5; fill: none; opacity: 0.28; stroke-linecap: round; }
+.l16cv4purple { stroke: #8b6fc0; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l16cv4node { fill: rgba(128,128,128,0.10); stroke: currentColor; stroke-width: 1.2; }
+.l16cv4dot { fill: currentColor; opacity: 0.75; }
+
+.l16cv4xgreen { stroke: #4f9d69; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l16cv4xblue { stroke: #1fa8d6; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l16cv4xpurple { stroke: #8b6fc0; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l16cv4vblue { stroke: #1fa8d6; stroke-width: 2.5; stroke-dasharray: 0.1 5.4; stroke-linecap: round; fill: none; }
+.l16cv4vpurple { stroke: #8b6fc0; stroke-width: 2.5; stroke-dasharray: 0.1 5.4; stroke-linecap: round; fill: none; }
+.l16cv4kline { stroke: currentColor; stroke-width: 1.5; fill: none; opacity: 0.8; }
+.l16cv4hl { stroke: #8b6fc0; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; fill: none; opacity: 0.2; }
+.l16cv4tr { fill: #0b6a8c; opacity: 1; }
+.l16cv4tl { fill: #5e44a0; opacity: 1; }
+.l16cv4tg { fill: #2b7a4b; opacity: 1; }
+.l16cv4tf { fill: #b23a27; opacity: 1; }
+.l16cv4tk { fill: #8a6100; opacity: 1; }
+.l16cv4to { fill: #a8500a; opacity: 1; }
+.l16cv4k { fill: #8a6100; }
+.l16cv4po { fill: rgba(232,117,26,0.10); stroke: #e8751a; stroke-width: 1.3; }
+.l16cv4pp { fill: rgba(79,157,105,0.10); stroke: #2b7a4b; stroke-width: 1.3; }
+[data-theme="dark"] .l16cv4tr { fill: #6fd0f5; }
+[data-theme="dark"] .l16cv4tl { fill: #b8a2e6; }
+[data-theme="dark"] .l16cv4tg { fill: #7ccf98; }
+[data-theme="dark"] .l16cv4tf { fill: #f2917f; }
+[data-theme="dark"] .l16cv4tk { fill: #e3b341; }
+[data-theme="dark"] .l16cv4to { fill: #ffab5e; }
+[data-theme="dark"] .l16cv4k { fill: #e3b341; }
+[data-theme="dark"] .l16cv4po { fill: rgba(232,117,26,0.16); stroke: #ffab5e; }
+[data-theme="dark"] .l16cv4pp { fill: rgba(79,157,105,0.16); stroke: #7ccf98; }
+</style>
+</defs>
+<text class="l16cv4k" x="430.0" y="22.0" xml:space="preserve">COUNTRY VIEW · APPROACH 3 · PhASAR, AT THE LLVM IR LAYER</text>
+<text class="l16cv4ax" x="286.0" y="48.5" style="text-anchor:middle;opacity:0.4">1 · CEDAR</text>
+<text class="l16cv4ax" x="382.0" y="48.5" style="text-anchor:middle;opacity:0.4">2 · MLIR</text>
+<rect x="437.6" y="35.0" width="80.8" height="19" rx="9.5" fill="none" stroke="#b8860b" stroke-width="1.4"/>
+<text class="l16cv4ax l16cv4tk" x="478.0" y="48.5" style="text-anchor:middle" xml:space="preserve">3 · LLVM</text>
+<text class="l16cv4ax" x="574.0" y="48.5" style="text-anchor:middle;opacity:0.4">4 · IVL</text>
+<rect class="l16cv4po" x="730.8" y="35.5" width="109.2" height="18" rx="9"/>
+<text class="l16cv4ax l16cv4to" x="785.4" y="48.5" style="text-anchor:middle" xml:space="preserve">EXPERIMENTAL</text>
+<text class="l16cv4ax l16cv4tl" x="158.0" y="81.0" style="text-anchor:middle" xml:space="preserve">LEAN SIDE</text>
+<text class="l16cv4ax l16cv4tr" x="702.0" y="81.0" style="text-anchor:middle" xml:space="preserve">RUST SIDE</text>
+<text class="l16cv4ax l16cv4tk" x="430.0" y="81.0" style="text-anchor:middle" xml:space="preserve">WHAT CROSSES</text>
+<rect class="l16cv4node" x="24.0" y="214.0" width="268.0" height="44.0" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="l16cv4s" x="158.0" y="232.5" style="text-anchor:middle" xml:space="preserve">VeIR</text>
+<text class="l16cv4c" x="158.0" y="247.5" style="text-anchor:middle" xml:space="preserve">the same file as an IR object in Lean</text>
+<rect class="l16cv4node" x="24.0" y="402.0" width="268.0" height="44.0" rx="5" style="stroke:#c44a37;stroke-width:1.7" stroke-dasharray="2 3"/>
+<text class="l16cv4s" x="158.0" y="420.5" style="text-anchor:middle" xml:space="preserve">no Lean object</text>
+<text class="l16cv4c" x="158.0" y="435.5" style="text-anchor:middle" xml:space="preserve">for a dataflow fact</text>
+<rect class="l16cv4node" x="568.0" y="120.0" width="268.0" height="44.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l16cv4s" x="702.0" y="138.5" style="text-anchor:middle" xml:space="preserve">Rust source</text>
+<text class="l16cv4c" x="702.0" y="153.5" style="text-anchor:middle" xml:space="preserve">our library</text>
+<rect class="l16cv4node" x="568.0" y="214.0" width="268.0" height="44.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l16cv4s" x="702.0" y="232.5" style="text-anchor:middle" xml:space="preserve">LLVM IR</text>
+<text class="l16cv4c" x="702.0" y="247.5" style="text-anchor:middle" xml:space="preserve">from rustc; a reference is a pointer</text>
+<rect class="l16cv4node" x="568.0" y="308.0" width="268.0" height="44.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l16cv4s" x="702.0" y="326.5" style="text-anchor:middle" xml:space="preserve">call graph, points-to sets</text>
+<text class="l16cv4c" x="702.0" y="341.5" style="text-anchor:middle" xml:space="preserve">x, y and the result share one set</text>
+<rect class="l16cv4node" x="568.0" y="402.0" width="268.0" height="44.0" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
+<text class="l16cv4s" x="702.0" y="420.5" style="text-anchor:middle" xml:space="preserve">taint and constant facts</text>
+<text class="l16cv4c" x="702.0" y="435.5" style="text-anchor:middle" xml:space="preserve">computed and compared, not proved</text>
+<path class="l16cv4blue" d="M702.0,165.0 L702.0,211.0" marker-end="url(#l16cv4-arrow-blue)"/>
+<text class="l16cv4e l16cv4tr" x="711.0" y="193.0" style="text-anchor:start" xml:space="preserve">rustc</text>
+<path class="l16cv4blue" d="M702.0,259.0 L702.0,305.0" marker-end="url(#l16cv4-arrow-blue)"/>
+<text class="l16cv4e l16cv4tr" x="711.0" y="287.0" style="text-anchor:start" xml:space="preserve">PhASAR</text>
+<path class="l16cv4blue" d="M702.0,353.0 L702.0,399.0" marker-end="url(#l16cv4-arrow-blue)"/>
+<text class="l16cv4e l16cv4tr" x="711.0" y="381.0" style="text-anchor:start" xml:space="preserve">IFDS and IDE solvers</text>
+<path class="l16cv4blue" d="M567.0,225.0 L295.0,225.0" marker-end="url(#l16cv4-arrow-blue)"/>
+<text class="l16cv4e l16cv4tr" x="431.0" y="204.0" style="text-anchor:middle" xml:space="preserve">the program crosses, as MLIR text</text>
+<text class="l16cv4e l16cv4tr" x="431.0" y="218.0" style="text-anchor:middle" xml:space="preserve">see the layer of MLIR-style IR</text>
+<path class="l16cv4red" d="M567.0,413.0 L295.0,413.0"/>
+<path d="M427.0,409.0 L435.0,417.0 M427.0,417.0 L435.0,409.0" stroke="#c44a37" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+<text class="l16cv4e l16cv4tf" x="431.0" y="406.0" style="text-anchor:middle" xml:space="preserve">no route for the facts into Lean</text>
+<path class="l16cv4red" d="M293.0,435.0 L565.0,435.0"/>
+<path d="M425.0,431.0 L433.0,439.0 M425.0,439.0 L433.0,431.0" stroke="#c44a37" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+<text class="l16cv4e l16cv4tf" x="429.0" y="451.0" style="text-anchor:middle" xml:space="preserve">nothing returns to Rust</text>
+<line class="l16cv4sep" x1="14" y1="486.0" x2="846" y2="486.0" stroke="currentColor"/>
+<text class="l16cv4e" x="20.0" y="506.0" style="text-anchor:start" xml:space="preserve">The stock back end lowers Rust to LLVM IR, so this layer is also an entry point for code with unsafe. Our runs did not cover such code.</text>
+<text class="l16cv4e" x="20.0" y="522.0" style="text-anchor:start" xml:space="preserve">PhASAR does not support the LLVM on which the current Rust compiler is built: we ran it on IR from an earlier Rust compiler.</text>
+<path class="l16cv4kline" d="M100.0,548.0 L122.0,548.0"/>
+<text class="l16cv4leg" x="129.0" y="552.0" xml:space="preserve">ran by us</text>
+<path class="l16cv4kline" d="M208.0,548.0 L230.0,548.0" stroke-dasharray="5 4"/>
+<text class="l16cv4leg" x="237.0" y="552.0" xml:space="preserve">read, not run by us</text>
+<path d="M376.0,548.0 L398.0,548.0" stroke="currentColor" fill="none" opacity="0.85" stroke-width="2.5" stroke-dasharray="0.1 5.4" stroke-linecap="round"/>
+<text class="l16cv4leg" x="405.0" y="552.0" xml:space="preserve">assumed: by hand, unchecked</text>
+<path d="M592.0,548.0 L614.0,548.0" stroke="#c44a37" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/>
+<path d="M599.0,544.0 L607.0,552.0 M599.0,552.0 L607.0,544.0" stroke="#c44a37" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+<text class="l16cv4leg" x="621.0" y="552.0" xml:space="preserve">missing: no route today</text>
+<rect x="220.0" y="566.0" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#1fa8d6" stroke-width="1.7"/>
+<text class="l16cv4leg" x="248.0" y="575.0" xml:space="preserve">Rust side</text>
+<rect x="326.0" y="566.0" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#8b6fc0" stroke-width="1.7"/>
+<text class="l16cv4leg" x="354.0" y="575.0" xml:space="preserve">Lean side</text>
+<rect x="432.0" y="566.0" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#4f9d69" stroke-width="1.7"/>
+<text class="l16cv4leg" x="460.0" y="575.0" xml:space="preserve">a result: checked or compared</text>
+</svg>
+<figcaption><strong>F6</strong> Approach 3: PhASAR at the LLVM layer. PhASAR computes dataflow facts on the LLVM IR that the Rust compiler generates. The program itself reaches Lean at the MLIR layer, but the facts have no route into Lean, and nothing returns to Rust.</figcaption>
+</figure>
+<p>At the city level, this approach consists of three passes.</p>
+<ul>
+<li><strong>The compiler</strong> generates LLVM IR through its stock back end, so this layer is also available for code with <code>unsafe</code>, which our runs did not cover.</li>
+<li><strong>PhASAR</strong> builds a call graph and points-to sets from that file.</li>
+<li><strong>Its IFDS and IDE solvers</strong> compute taint and constant facts over the graph.</li>
+</ul>
+<p><strong>Benefits.</strong> PhASAR ran on the LLVM IR of our programs without any change to the Rust text. With overflow checks off, its taint analysis followed the argument of <code>f</code> to its result.</p>
+<p><strong>Challenges.</strong> The facts are computed on a form that no longer contains the borrows. PhASAR was developed on C and C++ programs, and it placed <code>x</code>, <code>y</code> and the reference that <code>choose</code> returns in one points-to set. With overflow checks on, the taint flow ends at the overflow intrinsic, the operation at which VeIR's interpreter also stops.</p>
+<p><strong>Nothing returns to Rust, and nothing reaches Lean.</strong> PhASAR yields facts about an LLVM IR file, and VeIR yields a semantics for part of the same file. However, no tool that we inspected connects the two. We therefore propose a small checker in Lean that validates such facts against a Lean semantics of the IR.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Approach 3</th>
+<th>ends in a dataflow fact, outside Lean</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Benefits</strong></td>
+<td>Taint facts, constant facts, points-to sets and a call graph, with no change to the Rust text.</td>
+</tr>
+<tr>
+<td><strong>Challenges</strong></td>
+<td>Borrows are absent: two distinct references share one points-to set. With overflow checks on, the taint flow ends at the overflow intrinsic.</td>
+</tr>
+<tr>
+<td><strong>Assumptions</strong></td>
+<td>PhASAR itself, and its model of dispatch, which was designed for C++.</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td><strong class="bp-exp">Experimental</strong> on Rust. The facts have no route into Lean, and nothing returns to Rust.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Section 6 turns to the approach that retains the most structure.</p>
+<h2 id="6-approach-4-boole-strata-core-and-cslib-at-the-ivl-layer">6. Approach 4: Boole, Strata Core and CSLib, at the IVL layer</h2>
+<p><strong>With this approach, the program remains imperative inside Lean, and a person specifies it there by hand.</strong> Figure F7 shows the country view. Its two dotted lines are the steps that a person performs on our route: specifying the Boole program, and reading the verdicts.</p>
+<p><a href="https://github.com/strata-org/Strata" target="_blank" rel="noreferrer">Strata</a> is an open-source Lean framework from Amazon, in which a language is declared as a dialect and lowered to a common dialect named Core [13]. Core is modelled on <a href="https://github.com/boogie-org/boogie" target="_blank" rel="noreferrer">Boogie</a>: procedures with contracts, loops with invariants, and <code>assert</code> and <code>assume</code> statements. Boole is such a dialect, developed in the <a href="https://github.com/strata-org/Strata-Boole" target="_blank" rel="noreferrer">Strata-Boole</a> repository.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 612" role="img" aria-labelledby="l17cv3-title l17cv3-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+<title id="l17cv3-title">The IVL layer: Boole, Strata Core and CSLib</title>
+<desc id="l17cv3-desc">A person specifies the Boole program from the Rust, and this step is assumed. Inside Lean, Strata lowers Boole to Core and generates conditions that cvc5 decides or that Lean's kernel checks as goals. A verdict returns, read by a person, with neither code nor a proof.</desc>
+<defs>
+<marker id="l17cv3-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+<marker id="l17cv3-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c44a37"/></marker>
+<marker id="l17cv3-arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b8860b"/></marker>
+<marker id="l17cv3-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4f9d69"/></marker>
+<marker id="l17cv3-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+<marker id="l17cv3-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#8b6fc0"/></marker>
+<style>
+.l17cv3k { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
+.l17cv3h { font-size: 14px; font-weight: 750; letter-spacing: 0.03em; }
+.l17cv3s { font-size: 12.5px; font-weight: 650; }
+.l17cv3r { font-size: 12px; opacity: 0.84; }
+.l17cv3c { font-size: 12px; opacity: 0.84; text-anchor: middle; }
+.l17cv3m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; }
+.l17cv3mc { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; text-anchor: middle; }
+.l17cv3e { font-size: 11px; opacity: 0.66; text-anchor: middle; font-style: italic; }
+.l17cv3ax { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; opacity: 0.7; }
+.l17cv3leg { font-size: 11.5px; opacity: 0.75; }
+.l17cv3box { fill: rgba(128,128,128,0.07); stroke-width: 1.3; stroke: currentColor; }
+.l17cv3sep { stroke-width: 1; opacity: 0.4; }
+.l17cv3link { stroke: currentColor; stroke-width: 1.4; opacity: 0.62; fill: none; }
+.l17cv3thin { stroke: currentColor; stroke-width: 1; opacity: 0.35; fill: none; }
+.l17cv3opt { stroke: currentColor; stroke-width: 1.2; opacity: 0.5; stroke-dasharray: 5 4; fill: none; }
+.l17cv3red { stroke: #c44a37; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l17cv3redsolid { stroke: #c44a37; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l17cv3gold { stroke: #b8860b; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.l17cv3goldsolid { stroke: #b8860b; stroke-width: 1.8; fill: none; }
+.l17cv3green { stroke: #4f9d69; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l17cv3blue { stroke: #1fa8d6; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l17cv3bluefat { stroke: #1fa8d6; stroke-width: 5; fill: none; opacity: 0.28; stroke-linecap: round; }
+.l17cv3purple { stroke: #8b6fc0; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l17cv3node { fill: rgba(128,128,128,0.10); stroke: currentColor; stroke-width: 1.2; }
+.l17cv3dot { fill: currentColor; opacity: 0.75; }
+
+.l17cv3xgreen { stroke: #4f9d69; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l17cv3xblue { stroke: #1fa8d6; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l17cv3xpurple { stroke: #8b6fc0; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l17cv3vblue { stroke: #1fa8d6; stroke-width: 2.5; stroke-dasharray: 0.1 5.4; stroke-linecap: round; fill: none; }
+.l17cv3vpurple { stroke: #8b6fc0; stroke-width: 2.5; stroke-dasharray: 0.1 5.4; stroke-linecap: round; fill: none; }
+.l17cv3kline { stroke: currentColor; stroke-width: 1.5; fill: none; opacity: 0.8; }
+.l17cv3hl { stroke: #8b6fc0; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; fill: none; opacity: 0.2; }
+.l17cv3tr { fill: #0b6a8c; opacity: 1; }
+.l17cv3tl { fill: #5e44a0; opacity: 1; }
+.l17cv3tg { fill: #2b7a4b; opacity: 1; }
+.l17cv3tf { fill: #b23a27; opacity: 1; }
+.l17cv3tk { fill: #8a6100; opacity: 1; }
+.l17cv3to { fill: #a8500a; opacity: 1; }
+.l17cv3k { fill: #8a6100; }
+.l17cv3po { fill: rgba(232,117,26,0.10); stroke: #e8751a; stroke-width: 1.3; }
+.l17cv3pp { fill: rgba(79,157,105,0.10); stroke: #2b7a4b; stroke-width: 1.3; }
+[data-theme="dark"] .l17cv3tr { fill: #6fd0f5; }
+[data-theme="dark"] .l17cv3tl { fill: #b8a2e6; }
+[data-theme="dark"] .l17cv3tg { fill: #7ccf98; }
+[data-theme="dark"] .l17cv3tf { fill: #f2917f; }
+[data-theme="dark"] .l17cv3tk { fill: #e3b341; }
+[data-theme="dark"] .l17cv3to { fill: #ffab5e; }
+[data-theme="dark"] .l17cv3k { fill: #e3b341; }
+[data-theme="dark"] .l17cv3po { fill: rgba(232,117,26,0.16); stroke: #ffab5e; }
+[data-theme="dark"] .l17cv3pp { fill: rgba(79,157,105,0.16); stroke: #7ccf98; }
+</style>
+</defs>
+<text class="l17cv3k" x="430.0" y="22.0" xml:space="preserve">COUNTRY VIEW · APPROACH 4 · BOOLE, STRATA CORE AND CSLIB, AT THE IVL LAYER</text>
+<text class="l17cv3ax" x="286.0" y="48.5" style="text-anchor:middle;opacity:0.4">1 · CEDAR</text>
+<text class="l17cv3ax" x="382.0" y="48.5" style="text-anchor:middle;opacity:0.4">2 · MLIR</text>
+<text class="l17cv3ax" x="478.0" y="48.5" style="text-anchor:middle;opacity:0.4">3 · LLVM</text>
+<rect x="537.4" y="35.0" width="73.2" height="19" rx="9.5" fill="none" stroke="#b8860b" stroke-width="1.4"/>
+<text class="l17cv3ax l17cv3tk" x="574.0" y="48.5" style="text-anchor:middle" xml:space="preserve">4 · IVL</text>
+<rect class="l17cv3po" x="730.8" y="35.5" width="109.2" height="18" rx="9"/>
+<text class="l17cv3ax l17cv3to" x="785.4" y="48.5" style="text-anchor:middle" xml:space="preserve">EXPERIMENTAL</text>
+<text class="l17cv3ax l17cv3tl" x="158.0" y="81.0" style="text-anchor:middle" xml:space="preserve">LEAN SIDE</text>
+<text class="l17cv3ax l17cv3tr" x="702.0" y="81.0" style="text-anchor:middle" xml:space="preserve">RUST SIDE</text>
+<text class="l17cv3ax l17cv3tk" x="430.0" y="81.0" style="text-anchor:middle" xml:space="preserve">WHAT CROSSES</text>
+<rect class="l17cv3node" x="24.0" y="120.0" width="268.0" height="44.0" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="l17cv3s" x="158.0" y="138.5" style="text-anchor:middle" xml:space="preserve">a Boole program</text>
+<text class="l17cv3c" x="158.0" y="153.5" style="text-anchor:middle" xml:space="preserve">an intermediate verification language</text>
+<rect class="l17cv3node" x="24.0" y="214.0" width="268.0" height="44.0" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="l17cv3s" x="158.0" y="232.5" style="text-anchor:middle" xml:space="preserve">Strata Core</text>
+<text class="l17cv3c" x="158.0" y="247.5" style="text-anchor:middle" xml:space="preserve">Lean data with a semantics</text>
+<rect class="l17cv3node" x="24.0" y="308.0" width="268.0" height="44.0" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="l17cv3s" x="158.0" y="326.5" style="text-anchor:middle" xml:space="preserve">verification conditions</text>
+<text class="l17cv3c" x="158.0" y="341.5" style="text-anchor:middle" xml:space="preserve">loops cut, calls replaced by contracts</text>
+<rect class="l17cv3node" x="24.0" y="402.0" width="268.0" height="44.0" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
+<text class="l17cv3s" x="158.0" y="420.5" style="text-anchor:middle" xml:space="preserve">a verdict per condition</text>
+<text class="l17cv3c" x="158.0" y="435.5" style="text-anchor:middle" xml:space="preserve">from cvc5, or from Lean's kernel</text>
+<rect class="l17cv3node" x="568.0" y="120.0" width="268.0" height="44.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l17cv3s" x="702.0" y="138.5" style="text-anchor:middle" xml:space="preserve">Rust source</text>
+<text class="l17cv3c" x="702.0" y="153.5" style="text-anchor:middle" xml:space="preserve">our three programs</text>
+<rect class="l17cv3node" x="568.0" y="402.0" width="268.0" height="44.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l17cv3s" x="702.0" y="420.5" style="text-anchor:middle" xml:space="preserve">the Rust programmer</text>
+<text class="l17cv3c" x="702.0" y="435.5" style="text-anchor:middle" xml:space="preserve">reads the verdicts</text>
+<path class="l17cv3purple" d="M158.0,165.0 L158.0,211.0" marker-end="url(#l17cv3-arrow-purple)"/>
+<text class="l17cv3e l17cv3tl" x="167.0" y="193.0" style="text-anchor:start" xml:space="preserve">Strata lowers Boole</text>
+<path class="l17cv3purple" d="M158.0,259.0 L158.0,305.0" marker-end="url(#l17cv3-arrow-purple)"/>
+<text class="l17cv3e l17cv3tl" x="167.0" y="287.0" style="text-anchor:start" xml:space="preserve">Strata's verifier</text>
+<path class="l17cv3purple" d="M158.0,353.0 L158.0,399.0" marker-end="url(#l17cv3-arrow-purple)"/>
+<text class="l17cv3e l17cv3tl" x="167.0" y="381.0" style="text-anchor:start" xml:space="preserve">cvc5, or a Lean goal</text>
+<path class="l17cv3vblue" d="M567.0,131.0 L295.0,131.0" marker-end="url(#l17cv3-arrow-blue)"/>
+<text class="l17cv3e l17cv3tr" x="431.0" y="110.0" style="text-anchor:middle" xml:space="preserve">specified by a person, from the Rust</text>
+<text class="l17cv3e l17cv3tr" x="431.0" y="124.0" style="text-anchor:middle" xml:space="preserve">contracts and invariants added</text>
+<path class="l17cv3vpurple" d="M293.0,435.0 L565.0,435.0" marker-end="url(#l17cv3-arrow-purple)"/>
+<text class="l17cv3e l17cv3tl" x="429.0" y="451.0" style="text-anchor:middle" xml:space="preserve">holds, fails or unknown: read by a person</text>
+<text class="l17cv3e l17cv3tl" x="429.0" y="465.0" style="text-anchor:middle" xml:space="preserve">no code and no proof return</text>
+<line class="l17cv3sep" x1="14" y1="486.0" x2="846" y2="486.0" stroke="currentColor"/>
+<text class="l17cv3e" x="20.0" y="506.0" style="text-anchor:start" xml:space="preserve">No tool reads the Rust on this route. A front end through a fork of Verus exists, and the appendix follows it.</text>
+<text class="l17cv3e" x="20.0" y="522.0" style="text-anchor:start" xml:space="preserve">Boole has no references: a borrow becomes an address in a map, with non-aliasing assumed.</text>
+<text class="l17cv3e" x="20.0" y="538.0" style="text-anchor:start" xml:space="preserve">On the Lean route the goals rest on a tactic axiom and on Lean's compiled evaluation, and the solver is not assumed.</text>
+<path class="l17cv3kline" d="M100.0,564.0 L122.0,564.0"/>
+<text class="l17cv3leg" x="129.0" y="568.0" xml:space="preserve">ran by us</text>
+<path class="l17cv3kline" d="M208.0,564.0 L230.0,564.0" stroke-dasharray="5 4"/>
+<text class="l17cv3leg" x="237.0" y="568.0" xml:space="preserve">read, not run by us</text>
+<path d="M376.0,564.0 L398.0,564.0" stroke="currentColor" fill="none" opacity="0.85" stroke-width="2.5" stroke-dasharray="0.1 5.4" stroke-linecap="round"/>
+<text class="l17cv3leg" x="405.0" y="568.0" xml:space="preserve">assumed: by hand, unchecked</text>
+<path d="M592.0,564.0 L614.0,564.0" stroke="#c44a37" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/>
+<path d="M599.0,560.0 L607.0,568.0 M599.0,568.0 L607.0,560.0" stroke="#c44a37" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+<text class="l17cv3leg" x="621.0" y="568.0" xml:space="preserve">missing: no route today</text>
+<rect x="220.0" y="582.0" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#1fa8d6" stroke-width="1.7"/>
+<text class="l17cv3leg" x="248.0" y="591.0" xml:space="preserve">Rust side</text>
+<rect x="326.0" y="582.0" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#8b6fc0" stroke-width="1.7"/>
+<text class="l17cv3leg" x="354.0" y="591.0" xml:space="preserve">Lean side</text>
+<rect x="432.0" y="582.0" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#4f9d69" stroke-width="1.7"/>
+<text class="l17cv3leg" x="460.0" y="591.0" xml:space="preserve">a result: checked or compared</text>
+</svg>
+<figcaption><strong>F7</strong> Approach 4: Boole, Strata Core and CSLib at the IVL layer. A person specifies the Boole program from the Rust, and this step is assumed. Inside Lean, Strata lowers Boole to Core and generates conditions that cvc5 decides or that Lean&#x27;s kernel checks as goals, and only a verdict returns to the programmer.</figcaption>
+</figure>
+<p>At the city level, this approach consists of four passes.</p>
+<ul>
+<li><strong>A person</strong> specifies the Boole program from the Rust, adding a contract and the invariants that the Rust text lacks.</li>
+<li><strong>Strata</strong> lowers Boole to Core, a Lean data structure whose meaning is an operational semantics defined in Lean.</li>
+<li><strong>Strata's verifier</strong> cuts each loop at its invariant, replaces each call by the callee's contract, and generates verification conditions.</li>
+<li><strong>The solver <a href="https://github.com/cvc5/cvc5" target="_blank" rel="noreferrer">cvc5</a></strong> decides each condition, or the condition becomes a Lean goal that a tactic or a person closes.</li>
+</ul>
+<p><strong>Benefits.</strong> We specified the three programs in Boole by hand, and all three verified on the solver route and on the Lean route.</p>
+<p><strong>Challenges.</strong> Each program required something that the Rust compiler had carried. The arithmetic required a choice between unbounded integers with a range condition and bit-vectors that wrap, and the loop required two invariants. Because Boole has no references, the borrow required a memory map and one line that assumes that the two addresses differ. Without that line, the solver could not establish the condition and presented a candidate in which the addresses coincide.</p>
+<p>Boole is one dialect of a larger design. Figure F8 redraws the overview slide of Shilpi Goel's talk, <a href="https://www.youtube.com/watch?v=EaMayjJtoL4&amp;t=1446s" target="_blank" rel="noreferrer"><em>Strata: A Unified Foundation for Code Reasoning Tools</em></a>. Python and Java reach Core through Laurel, Strata's verification language for those languages, and Rust reaches Core through Boole.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 512" role="img" aria-labelledby="l18av2-title l18av2-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+<title id="l18av2-title">Strata: front ends, dialects and analyses</title>
+<desc id="l18av2-desc">Strata takes several languages into dialects that are data in Lean. Python and Java reach Core through Laurel, and Rust reaches it through Boole. Core feeds SMT solvers, model checkers and Lean proofs. We ran the route from Boole through Core to an SMT solver and to Lean goals.</desc>
+<defs>
+<marker id="l18av2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+<marker id="l18av2-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c44a37"/></marker>
+<marker id="l18av2-arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b8860b"/></marker>
+<marker id="l18av2-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4f9d69"/></marker>
+<marker id="l18av2-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+<marker id="l18av2-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#8b6fc0"/></marker>
+<style>
+.l18av2k { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
+.l18av2h { font-size: 14px; font-weight: 750; letter-spacing: 0.03em; }
+.l18av2s { font-size: 12.5px; font-weight: 650; }
+.l18av2r { font-size: 12px; opacity: 0.84; }
+.l18av2c { font-size: 12px; opacity: 0.84; text-anchor: middle; }
+.l18av2m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; }
+.l18av2mc { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; text-anchor: middle; }
+.l18av2e { font-size: 11px; opacity: 0.66; text-anchor: middle; font-style: italic; }
+.l18av2ax { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; opacity: 0.7; }
+.l18av2leg { font-size: 11.5px; opacity: 0.75; }
+.l18av2box { fill: rgba(128,128,128,0.07); stroke-width: 1.3; stroke: currentColor; }
+.l18av2sep { stroke-width: 1; opacity: 0.4; }
+.l18av2link { stroke: currentColor; stroke-width: 1.4; opacity: 0.62; fill: none; }
+.l18av2thin { stroke: currentColor; stroke-width: 1; opacity: 0.35; fill: none; }
+.l18av2opt { stroke: currentColor; stroke-width: 1.2; opacity: 0.5; stroke-dasharray: 5 4; fill: none; }
+.l18av2red { stroke: #c44a37; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l18av2redsolid { stroke: #c44a37; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l18av2gold { stroke: #b8860b; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.l18av2goldsolid { stroke: #b8860b; stroke-width: 1.8; fill: none; }
+.l18av2green { stroke: #4f9d69; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l18av2blue { stroke: #1fa8d6; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l18av2bluefat { stroke: #1fa8d6; stroke-width: 5; fill: none; opacity: 0.28; stroke-linecap: round; }
+.l18av2purple { stroke: #8b6fc0; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l18av2node { fill: rgba(128,128,128,0.10); stroke: currentColor; stroke-width: 1.2; }
+.l18av2dot { fill: currentColor; opacity: 0.75; }
+
+.l18av2xgreen { stroke: #4f9d69; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l18av2xblue { stroke: #1fa8d6; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l18av2xpurple { stroke: #8b6fc0; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l18av2vblue { stroke: #1fa8d6; stroke-width: 2.5; stroke-dasharray: 0.1 5.4; stroke-linecap: round; fill: none; }
+.l18av2vpurple { stroke: #8b6fc0; stroke-width: 2.5; stroke-dasharray: 0.1 5.4; stroke-linecap: round; fill: none; }
+.l18av2kline { stroke: currentColor; stroke-width: 1.5; fill: none; opacity: 0.8; }
+.l18av2hl { stroke: #8b6fc0; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; fill: none; opacity: 0.2; }
+.l18av2tr { fill: #0b6a8c; opacity: 1; }
+.l18av2tl { fill: #5e44a0; opacity: 1; }
+.l18av2tg { fill: #2b7a4b; opacity: 1; }
+.l18av2tf { fill: #b23a27; opacity: 1; }
+.l18av2tk { fill: #8a6100; opacity: 1; }
+.l18av2k { fill: #8a6100; }
+.l18av2pe { fill: rgba(196,74,55,0.10); stroke: #b23a27; stroke-width: 1.3; }
+.l18av2pp { fill: rgba(79,157,105,0.10); stroke: #2b7a4b; stroke-width: 1.3; }
+[data-theme="dark"] .l18av2tr { fill: #6fd0f5; }
+[data-theme="dark"] .l18av2tl { fill: #b8a2e6; }
+[data-theme="dark"] .l18av2tg { fill: #7ccf98; }
+[data-theme="dark"] .l18av2tf { fill: #f2917f; }
+[data-theme="dark"] .l18av2tk { fill: #e3b341; }
+[data-theme="dark"] .l18av2k { fill: #e3b341; }
+[data-theme="dark"] .l18av2pe { fill: rgba(196,74,55,0.16); stroke: #f2917f; }
+[data-theme="dark"] .l18av2pp { fill: rgba(79,157,105,0.16); stroke: #7ccf98; }
+</style>
+</defs>
+<text class="l18av2k" x="430.0" y="22.0" xml:space="preserve">STRATA: FRONT ENDS, DIALECTS AND ANALYSES, WITH THE STEPS WE RAN</text>
+<text class="l18av2ax" x="98.0" y="62.0" style="text-anchor:middle" xml:space="preserve">FRONT ENDS</text>
+<text class="l18av2ax l18av2tl" x="432.0" y="62.0" style="text-anchor:middle" xml:space="preserve">STRATA DIALECTS: DATA IN LEAN</text>
+<text class="l18av2ax l18av2tg" x="762.0" y="62.0" style="text-anchor:middle" xml:space="preserve">ANALYSES</text>
+<rect x="184" y="76" width="496" height="322" rx="6" fill="rgba(128,128,128,0.05)" stroke="#8b6fc0" stroke-width="1.3"/>
+<rect class="l18av2node" x="28.0" y="93.5" width="140.0" height="29" rx="5"/>
+<text class="l18av2c" x="98.0" y="112.0" xml:space="preserve">Python</text>
+<rect class="l18av2node" x="28.0" y="149.5" width="140.0" height="29" rx="5"/>
+<text class="l18av2c" x="98.0" y="168.0" xml:space="preserve">others</text>
+<rect class="l18av2node" x="28.0" y="205.5" width="140.0" height="29" rx="5"/>
+<text class="l18av2c" x="98.0" y="224.0" xml:space="preserve">Java</text>
+<rect class="l18av2node" x="28.0" y="261.5" width="140.0" height="29" rx="5"/>
+<text class="l18av2c" x="98.0" y="280.0" xml:space="preserve">Specifications</text>
+<rect class="l18av2node" x="28.0" y="337.5" width="140.0" height="29" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l18av2c" x="98.0" y="356.0" xml:space="preserve">Rust</text>
+<rect class="l18av2node" x="200.0" y="93.5" width="124.0" height="29" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="l18av2c" x="262.0" y="112.0" xml:space="preserve">Python dialect</text>
+<rect class="l18av2node" x="200.0" y="205.5" width="124.0" height="29" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="l18av2c" x="262.0" y="224.0" xml:space="preserve">Java dialect</text>
+<rect class="l18av2node" x="200.0" y="337.5" width="124.0" height="29" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="l18av2c" x="262.0" y="356.0" xml:space="preserve">Boole</text>
+<rect class="l18av2node" x="356.0" y="149.5" width="104.0" height="29" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="l18av2c" x="408.0" y="168.0" xml:space="preserve">Laurel</text>
+<rect class="l18av2node" x="456.0" y="253.5" width="104.0" height="29" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="l18av2c" x="508.0" y="272.0" xml:space="preserve">Core</text>
+<rect class="l18av2node" x="558.0" y="93.5" width="96.0" height="29" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="l18av2c" x="606.0" y="112.0" xml:space="preserve">SMT</text>
+<rect class="l18av2node" x="558.0" y="173.5" width="96.0" height="29" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="l18av2c" x="606.0" y="192.0" xml:space="preserve">GOTO</text>
+<rect class="l18av2node" x="687.0" y="93.5" width="150.0" height="29" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
+<text class="l18av2c" x="762.0" y="112.0" xml:space="preserve">SMT solvers</text>
+<rect class="l18av2node" x="687.0" y="173.5" width="150.0" height="29" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
+<text class="l18av2c" x="762.0" y="192.0" xml:space="preserve">Model checkers</text>
+<rect class="l18av2node" x="687.0" y="253.5" width="150.0" height="29" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
+<text class="l18av2c" x="762.0" y="272.0" xml:space="preserve">Lean proofs</text>
+<rect class="l18av2node" x="687.0" y="337.5" width="150.0" height="29" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
+<text class="l18av2c" x="762.0" y="356.0" xml:space="preserve">others</text>
+<path class="l18av2hl" d="M325,352 C 430,352 500,332 507,287"/>
+<path class="l18av2hl" d="M508,252 C 508,160 515,108 555,108"/>
+<path class="l18av2hl" d="M655,108 L684,108"/>
+<path class="l18av2hl" d="M561,268 L684,268"/>
+<path class="l18av2link" d="M169.0,108.0 L197.0,108.0" marker-end="url(#l18av2-arrow)"/>
+<path class="l18av2link" d="M169.0,164.0 L198.0,164.0" marker-end="url(#l18av2-arrow)"/>
+<path class="l18av2link" d="M169.0,220.0 L197.0,220.0" marker-end="url(#l18av2-arrow)"/>
+<path class="l18av2link" d="M169.0,352.0 L197.0,352.0" marker-end="url(#l18av2-arrow)"/>
+<path class="l18av2link" d="M169,276 C 300,276 398,262 407,183" marker-end="url(#l18av2-arrow)"/>
+<path class="l18av2link" d="M655.0,108.0 L684.0,108.0" marker-end="url(#l18av2-arrow)"/>
+<path class="l18av2link" d="M655.0,188.0 L684.0,188.0" marker-end="url(#l18av2-arrow)"/>
+<path class="l18av2link" d="M561.0,268.0 L684.0,268.0" marker-end="url(#l18av2-arrow)"/>
+<path class="l18av2opt" d="M325.0,110.0 L353.0,157.0" marker-end="url(#l18av2-arrow)"/>
+<path class="l18av2opt" d="M325.0,218.0 L353.0,171.0" marker-end="url(#l18av2-arrow)"/>
+<path class="l18av2opt" d="M436.0,180.0 L490.0,250.0" marker-end="url(#l18av2-arrow)"/>
+<path class="l18av2opt" d="M325,352 C 430,352 500,332 507,287" marker-end="url(#l18av2-arrow)"/>
+<path class="l18av2opt" d="M508,252 C 508,160 515,108 555,108" marker-end="url(#l18av2-arrow)"/>
+<path class="l18av2opt" d="M548,252 C 548,226 606,236 606,206" marker-end="url(#l18av2-arrow)"/>
+<text class="l18av2e l18av2tr" x="300.0" y="388.0" style="text-anchor:middle" xml:space="preserve">we specified the Boole programs by hand</text>
+<text class="l18av2e" x="20.0" y="424.0" style="text-anchor:start" xml:space="preserve">Redrawn from the overview slide of the talk. The line styles are the slide's: a solid arrow enters or leaves Strata,</text>
+<text class="l18av2e" x="20.0" y="440.0" style="text-anchor:start" xml:space="preserve">and a dashed arrow joins two dialects. The repository also holds a dialect named Cortex between Laurel and Core.</text>
+<text class="l18av2e" x="20.0" y="456.0" style="text-anchor:start" xml:space="preserve">We did not run the Python, Java or GOTO routes.</text>
+<path class="l18av2kline" d="M152.0,488 L174.0,488"/>
+<text class="l18av2leg" x="181.0" y="492.0" xml:space="preserve">solid, as on the slide</text>
+<path class="l18av2kline" d="M340.0,488 L362.0,488" stroke-dasharray="5 4"/>
+<text class="l18av2leg" x="369.0" y="492.0" xml:space="preserve">dashed, as on the slide</text>
+<path class="l18av2hl" d="M534.0,488 L556.0,488"/>
+<path class="l18av2kline" d="M534.0,488 L556.0,488"/>
+<text class="l18av2leg" x="563.0" y="492.0" xml:space="preserve">ran by us, November 2026</text>
+</svg>
+<figcaption><strong>F8</strong> Strata, redrawn from the overview slide of the talk: Python and Java reach Core through Laurel, Rust reaches it through Boole, and Core feeds SMT solvers, model checkers and Lean proofs. The shaded route, from Boole through Core to a solver and to Lean goals, is the one that we ran.</figcaption>
+</figure>
+<p>CSLib plans to build on this approach. Figure F9, taken from the introduction to this series, adapts Figure 5 of the <a href="https://arxiv.org/abs/2602.04846" target="_blank" rel="noreferrer">CSLib white paper</a> [14]. The paper names two pillars: reusable theories built on <a href="https://github.com/leanprover-community/mathlib4" target="_blank" rel="noreferrer">Mathlib</a>, Lean's library of mathematics, and reasoning about code through Boole. At present, CSLib's main branch holds a placeholder for Boole, and the code resides in Strata-Boole.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 628" role="img" aria-labelledby="gics-title gics-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+  <title id="gics-title">CSLib and Boole IVL: theories, prototype and proposed Mojo connection</title>
+  <desc id="gics-desc">Adapted from Figure 5 of the CSLib white paper, with a uniform row for the front-end languages in the paper’s vision. Separate status notes use repository documentation checked on 3 November 2026. The left pillar shows reusable computer-science theories built on Mathlib. The right pillar shows the envisioned route from source programs to Boole: intermediate verification language, then verification conditions and Lean proofs. A documented Rust/Verus prototype uses trusted translation for one function. Boole compiles to Strata Core; its SMT-level route still trusts verification-condition generation, SMT encoding and the lifting into Lean. The shallow route through Loom and Velvet is envisioned integration, although those projects exist independently. The paper lists five prover families; this does not assert that all five are connected to Boole. Mojo is the author-proposed connection, not a language named by the paper or an implementation supplied by this work. Generated-condition proofs must not be confused with a proof of source-program correctness.</desc>
+  <defs>
+    <marker id="gics-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor" /></marker>
+    <marker id="gics-arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b8860b" /></marker>
+    <style>
+      .gics-t  { font-size: 18px; font-weight: 600; }
+      .gics-s  { font-size: 13px; font-weight: 600; fill: #c44a37; }
+      .gics-h  { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; opacity: 0.66; }
+      .gics-r  { font-size: 12.5px; opacity: 0.8; }
+      .gics-c  { font-size: 12.5px; opacity: 0.85; text-anchor: middle; }
+      .gics-o  { font-size: 11px; opacity: 0.7; font-style: italic; text-anchor: middle; }
+      .gics-g  { font-size: 11.5px; font-style: italic; fill: #b8860b; text-anchor: middle; }
+      .gics-leg { font-size: 11.5px; opacity: 0.75; }
+      .gics-band { fill: rgba(128,128,128,0.08); stroke: currentColor; stroke-opacity: 0.4; stroke-width: 1.2; }
+      .gics-box { fill: rgba(128,128,128,0.10); stroke: currentColor; stroke-opacity: 0.6; stroke-width: 1.1; }
+      .gics-lean { fill: rgba(196,74,55,0.08); stroke: #c44a37; stroke-width: 1.3; }
+      .gics-env { fill: none; stroke: currentColor; stroke-opacity: 0.55; stroke-width: 1.1; stroke-dasharray: 2 3; }
+      .gics-prop { fill: none; stroke: #b8860b; stroke-width: 1.4; stroke-dasharray: 6 4; }
+      .gics-link { stroke: currentColor; stroke-width: 1.2; opacity: 0.65; fill: none; }
+      .gics-elink { stroke: currentColor; stroke-width: 1.2; opacity: 0.5; stroke-dasharray: 2 3; fill: none; }
+    </style>
+  </defs>
+
+  <text class="gics-t" x="12" y="25">CSLib and Boole IVL: theories and the route from code to proofs</text>
+
+  
+  <text class="gics-h" x="12" y="54">PILLAR 1 · REUSABLE THEORIES</text>
+  <rect class="gics-band" x="12" y="62" width="236" height="424" rx="6" />
+  <text class="gics-s" x="24" y="84">CSLib, on Mathlib</text>
+  <text class="gics-r" x="24" y="104">examples in the repository:</text>
+  <rect class="gics-box" x="24" y="114" width="104" height="26" rx="6" /><text class="gics-c" x="76" y="131">algorithms</text>
+  <rect class="gics-box" x="134" y="114" width="104" height="26" rx="6" /><text class="gics-c" x="186" y="131">computability</text>
+  <rect class="gics-box" x="24" y="146" width="104" height="26" rx="6" /><text class="gics-c" x="76" y="163">cryptography</text>
+  <rect class="gics-box" x="134" y="146" width="104" height="26" rx="6" /><text class="gics-c" x="186" y="163">foundations</text>
+  <rect class="gics-box" x="24" y="178" width="104" height="26" rx="6" /><text class="gics-c" x="76" y="195">languages</text>
+  <rect class="gics-box" x="134" y="178" width="104" height="26" rx="6" /><text class="gics-c" x="186" y="195">logics</text>
+  <rect class="gics-box" x="24" y="210" width="104" height="26" rx="6" /><text class="gics-c" x="76" y="227">machine learning</text>
+  <rect class="gics-box" x="134" y="210" width="104" height="26" rx="6" /><text class="gics-c" x="186" y="227">probability</text>
+  <line class="gics-link" x1="130" y1="246" x2="130" y2="270" marker-end="url(#gics-arrow)" />
+  <rect class="gics-lean" x="24" y="272" width="214" height="62" rx="6" />
+  <text class="gics-s" x="36" y="292">Mathlib</text>
+  <text class="gics-r" x="36" y="310">mathematical definitions</text>
+  <text class="gics-r" x="36" y="326">and reusable theorems</text>
+  <text class="gics-r" x="24" y="362">Lean checks theorem proofs;</text>
+  <text class="gics-r" x="24" y="378">a statement about code in the</text>
+  <text class="gics-r" x="24" y="394">other three can reuse these</text>
+  <text class="gics-r" x="24" y="410">abstractions or define its own</text>
+
+  
+  <text class="gics-h" x="270" y="54">PILLAR 2 · CODE REASONING · THE WHITE PAPER'S VISION</text>
+  <rect class="gics-band" x="270" y="62" width="478" height="424" rx="6" />
+
+  
+  <rect class="gics-env" x="282" y="72" width="70" height="26" rx="6" /><text class="gics-c" x="317" y="89">Rust</text>
+  <rect class="gics-env" x="358" y="72" width="70" height="26" rx="6" /><text class="gics-c" x="393" y="89">Python</text>
+  <rect class="gics-env" x="434" y="72" width="70" height="26" rx="6" /><text class="gics-c" x="469" y="89">C, C++</text>
+  <rect class="gics-env" x="510" y="72" width="70" height="26" rx="6" /><text class="gics-c" x="545" y="89">Java</text>
+  <text class="gics-o" x="620" y="89">+ Lean specs</text>
+  <rect class="gics-prop" x="668" y="72" width="70" height="26" rx="6" /><text class="gics-g" x="703" y="89">Mojo</text>
+  
+  <line class="gics-elink" x1="317" y1="98" x2="440" y2="130" marker-end="url(#gics-arrow)" />
+  <line class="gics-elink" x1="393" y1="98" x2="450" y2="130" marker-end="url(#gics-arrow)" />
+  <line class="gics-elink" x1="469" y1="98" x2="460" y2="130" marker-end="url(#gics-arrow)" />
+  <line class="gics-elink" x1="545" y1="98" x2="470" y2="130" marker-end="url(#gics-arrow)" />
+  <path class="gics-prop" d="M703,98 L703,116 L560,116 L510,130" marker-end="url(#gics-arrow-gold)" />
+
+  
+  <rect class="gics-lean" x="372" y="132" width="170" height="54" rx="6" />
+  <text class="gics-c" x="457" y="151">Boole: intermediate</text>
+  <text class="gics-o" x="640" y="146">a prototype, in its own package;</text>
+  <text class="gics-o" x="640" y="160">compiles to Strata's Core dialect</text>
+  <text class="gics-c" x="457" y="174">verification language</text>
+
+  
+  <line class="gics-elink" x1="412" y1="186" x2="412" y2="212" marker-end="url(#gics-arrow)" />
+  <line class="gics-link" x1="502" y1="186" x2="502" y2="212" marker-end="url(#gics-arrow)" />
+  <rect class="gics-env" x="320" y="214" width="164" height="40" rx="6" />
+  <text class="gics-c" x="405" y="231">shallow embedding: Loom</text><text class="gics-c" x="405" y="246">and Velvet; path envisioned</text>
+  <rect class="gics-box" x="490" y="214" width="150" height="40" rx="6" />
+  <text class="gics-c" x="565" y="231">deep embedding: Strata;</text><text class="gics-c" x="565" y="246">prototype path exists</text>
+
+  
+  <line class="gics-elink" x1="405" y1="254" x2="405" y2="282" marker-end="url(#gics-arrow)" />
+  <line class="gics-link" x1="565" y1="254" x2="565" y2="282" marker-end="url(#gics-arrow)" />
+  <rect class="gics-lean" x="330" y="284" width="310" height="30" rx="6" />
+  <text class="gics-c" x="485" y="303">verification conditions, as Lean goals</text>
+  <text class="gics-o" x="512" y="333">Generated conditions are not yet linked to source correctness by a full proof.</text>
+
+  
+  <line class="gics-link" x1="485" y1="340" x2="485" y2="364" marker-end="url(#gics-arrow)" />
+  <rect class="gics-box" x="282" y="366" width="80" height="36" rx="6" /><text class="gics-c" x="322" y="388">Grind</text>
+  <rect class="gics-box" x="370" y="366" width="80" height="36" rx="6" /><text class="gics-c" x="410" y="388">Lean SMT</text>
+  <rect class="gics-box" x="458" y="366" width="92" height="36" rx="6" /><text class="gics-c" x="504" y="388">Lean Hammer</text>
+  <rect class="gics-env" x="558" y="366" width="86" height="36" rx="6" /><text class="gics-c" x="601" y="379">LLM-based</text><text class="gics-c" x="601" y="396">provers</text>
+  <rect class="gics-env" x="652" y="366" width="86" height="36" rx="6" /><text class="gics-c" x="695" y="379">other AI-based</text><text class="gics-c" x="695" y="396">provers</text>
+  <text class="gics-r" x="282" y="424">Prototype trust: source translation, VC generation, SMT encoding</text>
+  <text class="gics-r" x="282" y="440">and the lifting of SMT terms into Lean, alongside the Lean kernel.</text>
+  <text class="gics-r" x="282" y="456">The intended route proves the translations and VC generation</text>
+  <text class="gics-r" x="282" y="472">correct relative to the chosen source semantics and specification.</text>
+
+  
+  <rect class="gics-box" x="12" y="502" width="22" height="14" rx="3" /><text class="gics-leg" x="40" y="513">component or prototype exists</text>
+  <rect class="gics-env" x="244" y="502" width="22" height="14" rx="3" /><text class="gics-leg" x="272" y="513">envisioned integration</text>
+  <rect class="gics-prop" x="430" y="502" width="22" height="14" rx="3" /><text class="gics-leg" x="458" y="513">Mojo: proposed here; not implemented by this work</text>
+  <text class="gics-r" x="12" y="548">Rust/Verus: a documented one-function prototype; its source translation remains trusted.</text>
+  <text class="gics-r" x="12" y="568">Loom and Velvet exist independently; their Boole integration is envisioned.</text>
+  <text class="gics-r" x="12" y="588">The five prover families follow the paper; their inclusion does not claim five working Boole back ends.</text>
+  <text class="gics-leg" x="12" y="612">Sources: <a href="https://arxiv.org/html/2602.04846v1#S2.F5" target="_blank" rel="noreferrer" style="text-decoration: underline">CSLib white paper, Figure 5</a>; <a href="https://github.com/leanprover/cslib" target="_blank" rel="noreferrer" style="text-decoration: underline">CSLib</a>; <a href="https://github.com/strata-org/Strata-Boole" target="_blank" rel="noreferrer" style="text-decoration: underline">Strata-Boole</a>. Checked 3 Nov 2026.</text></svg>
+<figcaption><strong>F9</strong> CSLib and Boole IVL, adapted from Figure 5 of the CSLib white paper. Rust, Python, C/C++ and Java share one styling as languages in its code-reasoning vision. Mojo is our addition and is not named in that paper.</figcaption>
+</figure>
+<p><strong>The return to Rust is a verdict.</strong> Each condition holds, fails, or remains undecided, and the programmer reads this outcome. The solver route assumes cvc5. The Lean route does not: it assumes the generator of the conditions, an axiom that the tactic adds, and Lean's compiled evaluation. Strata proves in Lean that many phases of its verifier are sound, and it states the soundness of the whole as a theorem that is yet to be proved.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Approach 4</th>
+<th>ends in a verdict, or in a goal that Lean's kernel checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Benefits</strong></td>
+<td>An imperative program inside Lean, with a semantics defined in Lean, and conditions that a solver decides or that the kernel checks.</td>
+</tr>
+<tr>
+<td><strong>Challenges</strong></td>
+<td>The Rust text is not carried, because a person restates it. References are absent, and machine arithmetic must be modelled by hand.</td>
+</tr>
+<tr>
+<td><strong>Assumptions</strong></td>
+<td>The specification by hand and the generator of conditions, with cvc5 on the solver route, or a tactic axiom and Lean's compiled evaluation on the Lean route.</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td><strong class="bp-exp">Experimental.</strong> Boole is a prototype in its own repository, and a front end through a fork of Verus translated two of our three programs.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Section 7 compares the four approaches.</p>
+<h2 id="7-the-four-approaches-compared-and-the-work-ahead">7. The four approaches compared, and the work ahead</h2>
+<p>This section compares the four approaches and describes the work ahead. Figure F10 collects the benefits and the challenges of each.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 586" role="img" aria-labelledby="l19gv2-title l19gv2-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+<title id="l19gv2-title">The four approaches, by benefits and challenges</title>
+<desc id="l19gv2-desc">The four approaches end in results of different kinds. Approach 1, at Cedar, ends in two: a theorem at the LLBC layer from its proof workflow, and agreement on the generated inputs from its test workflow. Approach 2 ends in an interpreted value at the layer of MLIR-style IR, approach 3 in a dataflow fact outside Lean at the LLVM IR layer, and approach 4 in a verdict or a goal at the layer of the intermediate verification language. Each leaves a different part of the Rust program behind, so the approaches are not ranked.</desc>
+<defs>
+<marker id="l19gv2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+<marker id="l19gv2-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c44a37"/></marker>
+<marker id="l19gv2-arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b8860b"/></marker>
+<marker id="l19gv2-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4f9d69"/></marker>
+<marker id="l19gv2-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+<marker id="l19gv2-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#8b6fc0"/></marker>
+<style>
+.l19gv2k { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
+.l19gv2h { font-size: 14px; font-weight: 750; letter-spacing: 0.03em; }
+.l19gv2s { font-size: 12.5px; font-weight: 650; }
+.l19gv2r { font-size: 12px; opacity: 0.84; }
+.l19gv2c { font-size: 12px; opacity: 0.84; text-anchor: middle; }
+.l19gv2m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; }
+.l19gv2mc { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; text-anchor: middle; }
+.l19gv2e { font-size: 11px; opacity: 0.66; text-anchor: middle; font-style: italic; }
+.l19gv2ax { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; opacity: 0.7; }
+.l19gv2leg { font-size: 11.5px; opacity: 0.75; }
+.l19gv2box { fill: rgba(128,128,128,0.07); stroke-width: 1.3; stroke: currentColor; }
+.l19gv2sep { stroke-width: 1; opacity: 0.4; }
+.l19gv2link { stroke: currentColor; stroke-width: 1.4; opacity: 0.62; fill: none; }
+.l19gv2thin { stroke: currentColor; stroke-width: 1; opacity: 0.35; fill: none; }
+.l19gv2opt { stroke: currentColor; stroke-width: 1.2; opacity: 0.5; stroke-dasharray: 5 4; fill: none; }
+.l19gv2red { stroke: #c44a37; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l19gv2redsolid { stroke: #c44a37; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l19gv2gold { stroke: #b8860b; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.l19gv2goldsolid { stroke: #b8860b; stroke-width: 1.8; fill: none; }
+.l19gv2green { stroke: #4f9d69; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l19gv2blue { stroke: #1fa8d6; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l19gv2bluefat { stroke: #1fa8d6; stroke-width: 5; fill: none; opacity: 0.28; stroke-linecap: round; }
+.l19gv2purple { stroke: #8b6fc0; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l19gv2node { fill: rgba(128,128,128,0.10); stroke: currentColor; stroke-width: 1.2; }
+.l19gv2dot { fill: currentColor; opacity: 0.75; }
+
+.l19gv2xgreen { stroke: #4f9d69; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l19gv2xblue { stroke: #1fa8d6; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l19gv2xpurple { stroke: #8b6fc0; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l19gv2tr { fill: #0b6a8c; opacity: 1; }
+.l19gv2tl { fill: #5e44a0; opacity: 1; }
+.l19gv2tg { fill: #2b7a4b; opacity: 1; }
+.l19gv2tf { fill: #b23a27; opacity: 1; }
+.l19gv2tk { fill: #8a6100; opacity: 1; }
+.l19gv2to { fill: #a8500a; opacity: 1; }
+.l19gv2k { fill: #8a6100; }
+.l19gv2po { fill: rgba(232,117,26,0.10); stroke: #e8751a; stroke-width: 1.3; }
+.l19gv2pp { fill: rgba(79,157,105,0.10); stroke: #2b7a4b; stroke-width: 1.3; }
+[data-theme="dark"] .l19gv2tr { fill: #6fd0f5; }
+[data-theme="dark"] .l19gv2tl { fill: #b8a2e6; }
+[data-theme="dark"] .l19gv2tg { fill: #7ccf98; }
+[data-theme="dark"] .l19gv2tf { fill: #f2917f; }
+[data-theme="dark"] .l19gv2tk { fill: #e3b341; }
+[data-theme="dark"] .l19gv2to { fill: #ffab5e; }
+[data-theme="dark"] .l19gv2k { fill: #e3b341; }
+[data-theme="dark"] .l19gv2po { fill: rgba(232,117,26,0.16); stroke: #ffab5e; }
+[data-theme="dark"] .l19gv2pp { fill: rgba(79,157,105,0.16); stroke: #7ccf98; }
+</style>
+</defs>
+<text class="l19gv2k" x="430.0" y="22.0" xml:space="preserve">BENEFITS AND CHALLENGES OF THE FOUR APPROACHES</text>
+<text class="l19gv2ax l19gv2tk" x="109.0" y="64.0" style="text-anchor:middle" xml:space="preserve">THE APPROACH</text>
+<text class="l19gv2ax l19gv2tg" x="372.0" y="64.0" style="text-anchor:middle" xml:space="preserve">BENEFITS</text>
+<text class="l19gv2ax l19gv2tf" x="692.0" y="64.0" style="text-anchor:middle" xml:space="preserve">CHALLENGES</text>
+<rect class="l19gv2node" x="14.0" y="82.0" width="190.0" height="64.0" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
+<text class="l19gv2s" x="109.0" y="103.0" style="text-anchor:middle" xml:space="preserve">1 · Cedar, the proof</text>
+<text class="l19gv2c" x="109.0" y="118.0" style="text-anchor:middle" xml:space="preserve">Charon, Aeneas, Verus</text>
+<text class="l19gv2c" x="109.0" y="133.0" style="text-anchor:middle" xml:space="preserve">LLBC layer</text>
+<rect class="l19gv2node" x="220.0" y="82.0" width="304.0" height="64.0" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
+<text class="l19gv2s" x="372.0" y="103.0" style="text-anchor:middle" xml:space="preserve">a theorem, checked by Lean's kernel</text>
+<text class="l19gv2c" x="372.0" y="118.0" style="text-anchor:middle" xml:space="preserve">about a pure Lean function generated from</text>
+<text class="l19gv2c" x="372.0" y="133.0" style="text-anchor:middle" xml:space="preserve">unmodified Rust, for every admitted input</text>
+<rect class="l19gv2node" x="540.0" y="82.0" width="304.0" height="64.0" rx="5" style="stroke:#c44a37;stroke-width:1.7"/>
+<text class="l19gv2s" x="692.0" y="103.0" style="text-anchor:middle" xml:space="preserve">memory, addresses, the kind of abort</text>
+<text class="l19gv2c" x="692.0" y="118.0" style="text-anchor:middle" xml:space="preserve">a panic and an overflow become one failure;</text>
+<text class="l19gv2c" x="692.0" y="133.0" style="text-anchor:middle" xml:space="preserve">no unsafe or concurrent code; async untested</text>
+<rect class="l19gv2node" x="14.0" y="166.0" width="190.0" height="64.0" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
+<text class="l19gv2s" x="109.0" y="187.0" style="text-anchor:middle" xml:space="preserve">1 · Cedar, the test</text>
+<text class="l19gv2c" x="109.0" y="202.0" style="text-anchor:middle" xml:space="preserve">differential random</text>
+<text class="l19gv2c" x="109.0" y="217.0" style="text-anchor:middle" xml:space="preserve">testing; no translation</text>
+<rect class="l19gv2node" x="220.0" y="166.0" width="304.0" height="64.0" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
+<text class="l19gv2s" x="372.0" y="187.0" style="text-anchor:middle" xml:space="preserve">agreement on every generated input</text>
+<text class="l19gv2c" x="372.0" y="202.0" style="text-anchor:middle" xml:space="preserve">the production Rust code and a Lean</text>
+<text class="l19gv2c" x="372.0" y="217.0" style="text-anchor:middle" xml:space="preserve">specification give equal answers</text>
+<rect class="l19gv2node" x="540.0" y="166.0" width="304.0" height="64.0" rx="5" style="stroke:#c44a37;stroke-width:1.7"/>
+<text class="l19gv2s" x="692.0" y="187.0" style="text-anchor:middle" xml:space="preserve">every input that was not generated</text>
+<text class="l19gv2c" x="692.0" y="202.0" style="text-anchor:middle" xml:space="preserve">a test shows the presence of bugs, never</text>
+<text class="l19gv2c" x="692.0" y="217.0" style="text-anchor:middle" xml:space="preserve">their absence; error kinds are not compared</text>
+<rect class="l19gv2node" x="14.0" y="250.0" width="190.0" height="64.0" rx="5"/>
+<text class="l19gv2s" x="109.0" y="278.5" style="text-anchor:middle" xml:space="preserve">2 · VeIR and Pliron</text>
+<text class="l19gv2c" x="109.0" y="293.5" style="text-anchor:middle" xml:space="preserve">MLIR-style IR layer</text>
+<rect class="l19gv2node" x="220.0" y="250.0" width="304.0" height="64.0" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
+<text class="l19gv2s" x="372.0" y="271.0" style="text-anchor:middle" xml:space="preserve">a value, equal to native Rust</text>
+<text class="l19gv2c" x="372.0" y="286.0" style="text-anchor:middle" xml:space="preserve">from VeIR's interpreter, on the tested inputs;</text>
+<text class="l19gv2c" x="372.0" y="301.0" style="text-anchor:middle" xml:space="preserve">IR text returns to Pliron on scalar programs</text>
+<rect class="l19gv2node" x="540.0" y="250.0" width="304.0" height="64.0" rx="5" style="stroke:#c44a37;stroke-width:1.7"/>
+<text class="l19gv2s" x="692.0" y="271.0" style="text-anchor:middle" xml:space="preserve">lifetimes, borrows and attributes</text>
+<text class="l19gv2c" x="692.0" y="286.0" style="text-anchor:middle" xml:space="preserve">borrows are gone before LLVM IR; through</text>
+<text class="l19gv2c" x="692.0" y="301.0" style="text-anchor:middle" xml:space="preserve">Pliron, parameter attributes and the layout</text>
+<rect class="l19gv2node" x="14.0" y="334.0" width="190.0" height="64.0" rx="5"/>
+<text class="l19gv2s" x="109.0" y="362.5" style="text-anchor:middle" xml:space="preserve">3 · PhASAR</text>
+<text class="l19gv2c" x="109.0" y="377.5" style="text-anchor:middle" xml:space="preserve">LLVM IR layer</text>
+<rect class="l19gv2node" x="220.0" y="334.0" width="304.0" height="64.0" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
+<text class="l19gv2s" x="372.0" y="355.0" style="text-anchor:middle" xml:space="preserve">a dataflow fact, outside Lean</text>
+<text class="l19gv2c" x="372.0" y="370.0" style="text-anchor:middle" xml:space="preserve">taint, constants and points-to sets on the</text>
+<text class="l19gv2c" x="372.0" y="385.0" style="text-anchor:middle" xml:space="preserve">LLVM IR of our programs; Rust text unchanged</text>
+<rect class="l19gv2node" x="540.0" y="334.0" width="304.0" height="64.0" rx="5" style="stroke:#c44a37;stroke-width:1.7"/>
+<text class="l19gv2s" x="692.0" y="355.0" style="text-anchor:middle" xml:space="preserve">every route into Lean, and back</text>
+<text class="l19gv2c" x="692.0" y="370.0" style="text-anchor:middle" xml:space="preserve">no tool carries a fact into Lean; the taint</text>
+<text class="l19gv2c" x="692.0" y="385.0" style="text-anchor:middle" xml:space="preserve">flow ends at the overflow check</text>
+<rect class="l19gv2node" x="14.0" y="418.0" width="190.0" height="64.0" rx="5"/>
+<text class="l19gv2s" x="109.0" y="439.0" style="text-anchor:middle" xml:space="preserve">4 · Boole, Strata Core</text>
+<text class="l19gv2c" x="109.0" y="454.0" style="text-anchor:middle" xml:space="preserve">and CSLib</text>
+<text class="l19gv2c" x="109.0" y="469.0" style="text-anchor:middle" xml:space="preserve">IVL layer</text>
+<rect class="l19gv2node" x="220.0" y="418.0" width="304.0" height="64.0" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
+<text class="l19gv2s" x="372.0" y="439.0" style="text-anchor:middle" xml:space="preserve">a verdict, or a goal the kernel checks</text>
+<text class="l19gv2c" x="372.0" y="454.0" style="text-anchor:middle" xml:space="preserve">for an imperative program that keeps its</text>
+<text class="l19gv2c" x="372.0" y="469.0" style="text-anchor:middle" xml:space="preserve">loops and has a semantics inside Lean</text>
+<rect class="l19gv2node" x="540.0" y="418.0" width="304.0" height="64.0" rx="5" style="stroke:#c44a37;stroke-width:1.7"/>
+<text class="l19gv2s" x="692.0" y="439.0" style="text-anchor:middle" xml:space="preserve">the Rust text itself</text>
+<text class="l19gv2c" x="692.0" y="454.0" style="text-anchor:middle" xml:space="preserve">a person restates it in Boole; references and</text>
+<text class="l19gv2c" x="692.0" y="469.0" style="text-anchor:middle" xml:space="preserve">machine integers are modelled by hand</text>
+<line x1="109" y1="146.9" x2="109" y2="165.1" stroke="#4f9d69" stroke-width="1.7"/>
+<line class="l19gv2sep" x1="14" y1="502" x2="846" y2="502" stroke="currentColor"/>
+<text class="l19gv2e" x="20.0" y="524.0" style="text-anchor:start" xml:space="preserve">No approach offers a proof that its translation, or its test, covers the meaning of the Rust program, and the approaches end in</text>
+<text class="l19gv2e" x="20.0" y="540.0" style="text-anchor:start" xml:space="preserve">results of different kinds, so we do not rank them. In November 2026, the existing translations and analyses were run on three</text>
+<text class="l19gv2e" x="20.0" y="556.0" style="text-anchor:start" xml:space="preserve">small programs, and the Boole models were specified by hand. Cedar's proof and Cedar's test were read in its source, and not run.</text>
+</svg>
+<figcaption><strong>F10</strong> Benefits and challenges of the four approaches. The first ends in two results, a theorem from its proof workflow and agreement on generated inputs from its test workflow. The others end in an interpreted value, a dataflow fact and a verdict. Each leaves a different part of the Rust program behind, and we therefore do not rank them.</figcaption>
+</figure>
+<p>Both challenges of the introduction remain. We checked examples and intermediate forms of each translation, but none comes with a proof that it preserves the meaning of the program, and the test covers only its generated inputs. Likewise, none of the forms that these tools read records the outcome of the ownership check: Aeneas reconstructs it, Boole assumes it, and the two lower layers proceed without it.</p>
+<p>A test and a proof complement each other. The differential test covers the deployed code on the generated inputs, whereas the proof covers a model on every input. Cedar's unmerged branch is the one design that we inspected that combines both deliberately, and we regard it as the pattern to follow for high-performance code.</p>
+<p>The return to Rust is the less developed half of every translation. We identify three next steps: a direct reader of MLIR text in Pliron, a stated contract for data layout and calling convention, and a checked export of Lean theorems to a Rust verifier.</p>
+<p>The challenging part is building Strata-Boole, which is at an exciting stage for CSLib. We performed the step from Rust into Boole by hand, and extending the prototype front end to carry it is the next task. We look forward to contributing to <a href="https://github.com/strata-org/Strata-Boole" target="_blank" rel="noreferrer">Strata-Boole</a> and <a href="https://github.com/strata-org/Strata" target="_blank" rel="noreferrer">Strata</a>, and to going deeper into Boole IVL. More will follow on building a unified, bidirectional translation and code generation between Rust and Lean.</p>
+<p><strong>Method.</strong> We ran all the experiments in November 2026 on an NVIDIA DGX Spark, with the tools listed in the references.</p>
+<p class="next-in-series">Next in the series: Part 3 on C++, Part 4 on Rust, Part 5 on Lean, Part 6 on Mojo, and Part 7 on the future of verifiable software.</p>
+<section class="references">
+<h2 id="references">References</h2>
+<ol start="1">
+<li>Edsger W. Dijkstra, <em>Notes on Structured Programming</em> (EWD249), T.H. Report 70-WSK-03, second edition, April 1970. The sentence is the corollary that closes its section on the reliability of mechanisms. <a href="https://www.cs.utexas.edu/~EWD/transcriptions/EWD02xx/EWD249/EWD249.html" target="_blank" rel="noreferrer">Transcription</a> and <a href="https://www.cs.utexas.edu/~EWD/ewd02xx/EWD249.PDF" target="_blank" rel="noreferrer">scan</a> in the E. W. Dijkstra Archive.</li>
+<li>Shakthi Bachala, <em>Gang of four: C++, Rust, Lean and Mojo</em>, introduction to this series, <a href="/blog/gang-of-four-introduction/">/blog/gang-of-four-introduction/</a>, and <em>Programs as Graphs</em>, <a href="/blog/graphs/programs-as-graphs/">/blog/graphs/programs-as-graphs/</a>.</li>
+<li><a href="https://github.com/model-checking/kani" target="_blank" rel="noreferrer">Kani</a> with <a href="https://www.cprover.org/cbmc/" target="_blank" rel="noreferrer">CBMC</a>, and Verus with Z3.</li>
+<li><a href="https://github.com/AeneasVerif/charon" target="_blank" rel="noreferrer">Charon</a> and <a href="https://github.com/AeneasVerif/aeneas" target="_blank" rel="noreferrer">Aeneas</a>, with Lean.</li>
+<li>Son Ho and Jonathan Protzenko, <em>Aeneas: Rust Verification by Functional Translation</em>, ICFP 2022. <a href="https://arxiv.org/abs/2206.07185" target="_blank" rel="noreferrer">Paper</a>.</li>
+<li><a href="https://github.com/cedar-policy/cedar-spec" target="_blank" rel="noreferrer">cedar-policy/cedar-spec</a>: branch <code>main</code> and branch <a href="https://github.com/cedar-policy/cedar-spec/tree/verified-authorizer/cedar-rust-model" target="_blank" rel="noreferrer"><code>verified-authorizer</code></a>, read 28 November 2026.</li>
+<li>Son Ho, Aymeric Fromherz and Jonathan Protzenko, <em>Sound Borrow-Checking for Rust via Symbolic Semantics (Long Version)</em>, ICFP 2024. <a href="https://arxiv.org/abs/2404.02680" target="_blank" rel="noreferrer">Paper</a>.</li>
+<li><em>How We Built Cedar: A Verification-Guided Approach</em>, FSE 2024. <a href="https://arxiv.org/html/2407.01688v1" target="_blank" rel="noreferrer">Paper</a>. K. Hietala and E. Torlak, <a href="https://aws.amazon.com/blogs/opensource/lean-into-verified-software-development/" target="_blank" rel="noreferrer"><em>Lean Into Verified Software Development</em></a>, AWS Open Source Blog, 8 April 2024.</li>
+<li><a href="https://github.com/opencompl/veir" target="_blank" rel="noreferrer">opencompl/veir</a>, with the LLVM tools.</li>
+<li><a href="https://github.com/vaivaswatha/pliron" target="_blank" rel="noreferrer">Pliron</a>: the published crates <code>pliron</code> and <code>pliron-llvm</code> with <a href="https://crates.io/crates/pliron-mlir-interop" target="_blank" rel="noreferrer"><code>pliron-mlir-interop</code></a>, for the printing route, for our driver and for the second, independent run of the return with its tests; a build from Pliron's repository, for our first run of the return through LLVM IR.</li>
+<li>The Rust compiler source, <a href="https://github.com/rust-lang/rust" target="_blank" rel="noreferrer">rust-lang/rust</a>, read 28 November 2026.</li>
+<li><a href="https://github.com/secure-software-engineering/phasar" target="_blank" rel="noreferrer">PhASAR</a>.</li>
+<li><a href="https://github.com/strata-org/Strata" target="_blank" rel="noreferrer">strata-org/Strata</a>; <a href="https://github.com/strata-org/Strata-Boole" target="_blank" rel="noreferrer">strata-org/Strata-Boole</a>, with cvc5. Shilpi Goel, <a href="https://www.youtube.com/watch?v=EaMayjJtoL4&amp;t=1446s" target="_blank" rel="noreferrer"><em>Strata: A Unified Foundation for Code Reasoning Tools</em></a>, Texas Systems Seminar, video.</li>
+<li>The <a href="https://arxiv.org/abs/2602.04846" target="_blank" rel="noreferrer">CSLib white paper</a>, arXiv 2602.04846, 4 February 2026; <a href="https://github.com/leanprover/cslib" target="_blank" rel="noreferrer">leanprover/cslib</a>.</li>
+</ol>
+</section>
+      </div></div>
+    </article></main>
+    <footer class="site-footer"><span>Shakthi Bachala</span><span>Babel: Building Verifiable systems in a polyglot world · Part 2</span><span>2026</span></footer>
+  </div>
+  <script>
+    (function () {
+      var heads = [].slice.call(document.querySelectorAll(".article-body h2[id]"));
+      var links = [].slice.call(document.querySelectorAll(".article-rail ol a"));
+      if (!heads.length) { return; }
+      function current() {
+        var y = window.scrollY + 140, i = -1;
+        heads.forEach(function (h, k) { if (h.getBoundingClientRect().top + window.scrollY <= y) { i = k; } });
+        return i;
+      }
+      function mark() {
+        var i = current();
+        links.forEach(function (a, k) { if (k === i) { a.setAttribute("aria-current", "true"); } else { a.removeAttribute("aria-current"); } });
+      }
+      [].slice.call(document.querySelectorAll("[data-rail-move]")).forEach(function (button) {
+        button.addEventListener("click", function () {
+          var i = current() + parseInt(button.getAttribute("data-rail-move"), 10);
+          if (i < 0) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+          if (i >= heads.length) { i = heads.length - 1; }
+          heads[i].scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+      window.addEventListener("scroll", mark, { passive: true });
+      mark();
+    })();
+  </script>
+  <script src="/theme.js?v=20260828a" defer></script>
+</body>
+</html>

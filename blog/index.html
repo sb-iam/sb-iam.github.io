@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Shakthi Bachala's blog on the verification and validation of software, at a time when the creation of software is changing faster than its verification and validation.">
   <meta property="og:title" content="Blog - Shakthi Bachala">
-  <meta property="og:description" content="Four threads of essays: The Goldilocks Zone of the Open Software Ecosystem; Graphs, Graph Compilers and the Verification of High-Performance Kernels; Babel: Building Verifiable systems in a polyglot world; and Abstractions and Compositions for Software Verification and Validation.">
+  <meta property="og:description" content="Four threads of essays: Babel: Building Verifiable systems in a polyglot world; The Goldilocks Zone of the Open Software Ecosystem; Graphs, Graph Compilers and the Verification of High-Performance Kernels; and Abstractions and Compositions for Software Verification and Validation.">
   <title>Blog - Shakthi Bachala</title>
   <script>
     (function () {
@@ -39,20 +39,33 @@
       </header>
 
       <section class="threads-page" aria-label="Threads">
-        <article class="thread-panel" id="goldilocks">
+        <article class="thread-panel" id="babel">
           <p class="eyebrow">Thread 1</p>
+          <h2>Babel: Building Verifiable systems in a polyglot world</h2>
+          <p class="thread-dek">The languages of verifiable software, examined along three axes: linking and loading, metaprogramming, and the ecosystem, from the standpoint of what a verifier can establish.</p>
+          <div class="thread-parts">
+            <ol style="list-style:none;margin:0;padding:0">
+              <li><a href="/blog/gang-of-four-introduction/">Gang of four: C++, Rust, Lean and Mojo</a><span class="part-meta">Nov 4, 2026</span></li>
+              <li><a href="/blog/babel/rust-and-lean/">Rust and Lean: Four Approaches to Program Verification</a><span class="part-meta">Nov 29, 2026</span></li>
+              <li><a href="/blog/babel/rust-and-lean-appendix/">Rust and Lean: Four Approaches to Program Verification - Appendix</a><span class="part-meta">Nov 29, 2026</span><span class="part-meta" style="grid-column:2 / -1;white-space:normal">Appendix to Part 2: the tools on both sides and the program text at each pass (optional read)</span></li>
+            </ol>
+            <p style="margin:0;padding:0.75rem 0 0.75rem 3.3rem;border-top:1px solid var(--line-soft);color:var(--muted);font-size:1rem">Upcoming essays deep dive into how C++, Rust, Lean and Mojo support verifiable software, then consider how their approaches can work together.</p>
+          </div>
+        </article>
+        <article class="thread-panel" id="goldilocks">
+          <p class="eyebrow">Thread 2</p>
           <h2>The Goldilocks Zone of the Open Software Ecosystem</h2>
           <p class="thread-dek">Compilers, protocols, open weights, proof infrastructure, policy semantics, interoperability, portable evidence, and their assembly into an AI-native stack.</p>
           <div class="thread-parts">
             <ol style="list-style:none;margin:0;padding:0">
               <li><a href="/blog/golden-era-open-ecosystem/">Summer 2026: Mojo 1.0, DeepSeek Harness, Lean FRO, and the Open Weights Letter</a><span class="part-meta">Aug 21, 2026</span></li>
               <li><a href="/blog/ose/nvidia-and-the-open-stack/">NVIDIA and the Open Stack</a><span class="part-meta">Nov 23, 2026</span></li>
-              <li><a href="/blog/ose/economy-of-the-open-ecosystem/">The Economy of the Open Ecosystem</a><span class="part-meta">Nov 23, 2026</span><span class="part-meta" style="grid-column:2 / -1;white-space:normal">Appendix to Part 2: the flow of investments and the current ecosystem (optional read)</span></li>
+              <li><a href="/blog/ose/economy-of-the-open-ecosystem/">The Economy of Open Stack</a><span class="part-meta">Nov 23, 2026</span><span class="part-meta" style="grid-column:2 / -1;white-space:normal">Appendix to Part 2: the flow of investments and the current ecosystem (optional read)</span></li>
             </ol>
           </div>
         </article>
         <article class="thread-panel" id="graphs">
-          <p class="eyebrow">Thread 2</p>
+          <p class="eyebrow">Thread 3</p>
           <h2>Graphs, Graph Compilers and the Verification of High-Performance Kernels</h2>
           <p class="thread-dek">What a graph compiler is, how PyTorch, JAX, MAX and the Rust frameworks build and run graphs, and what a verifier can establish about the kernels that inference runs on.</p>
           <div class="thread-parts">
@@ -60,17 +73,6 @@
               <li><a href="/blog/graphs/programs-as-graphs/">Programs as Graphs</a><span class="part-meta">Nov 11, 2026</span></li>
             </ol>
             <p style="margin:0;padding:0.75rem 0 0.75rem 3.3rem;border-top:1px solid var(--line-soft);color:var(--muted);font-size:1rem">The series follows programs from graphs to kernels across PyTorch, JAX, MAX and Rust, examining performance alongside formal verification.</p>
-          </div>
-        </article>
-        <article class="thread-panel" id="babel">
-          <p class="eyebrow">Thread 3</p>
-          <h2>Babel: Building Verifiable systems in a polyglot world</h2>
-          <p class="thread-dek">The languages of verifiable software, examined along three axes: linking and loading, metaprogramming, and the ecosystem, from the standpoint of what a verifier can establish.</p>
-          <div class="thread-parts">
-            <ol style="list-style:none;margin:0;padding:0">
-              <li><a href="/blog/gang-of-four-introduction/">Gang of four: C++, Rust, Lean and Mojo</a><span class="part-meta">Nov 4, 2026</span></li>
-            </ol>
-            <p style="margin:0;padding:0.75rem 0 0.75rem 3.3rem;border-top:1px solid var(--line-soft);color:var(--muted);font-size:1rem">Upcoming essays examine how C++, Rust, Lean and Mojo support verifiable software, then consider how their approaches can work together.</p>
           </div>
         </article>
         <article class="thread-panel" id="composition-and-abstraction">
