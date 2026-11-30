@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="An appendix to Part 2 of the Babel series. It introduces the tools on the Lean side and on the Rust side, and it shows the text of our programs at every pass.">
+  <meta property="og:title" content="Rust and Lean: Four Approaches to Program Verification - Appendix">
+  <meta property="og:description" content="An appendix to Part 2 of the Babel series. It introduces the tools on the Lean side and on the Rust side, and it shows the text of our programs at every pass.">
+  <meta property="og:type" content="article">
+  <title>Rust and Lean: Four Approaches to Program Verification - Appendix - Shakthi Bachala</title>
+  <script>
+    (function () {
+      try { var savedTheme = localStorage.getItem("sb-theme-v2"); document.documentElement.dataset.theme = savedTheme === "dark" ? "dark" : "light"; }
+      catch (error) { document.documentElement.dataset.theme = "light"; }
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../styles.css?v=20261011c">
+</head>
+<body>
+  <a class="skip-link" href="#article">Skip to article</a>
+  <div class="site-shell">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Shakthi Bachala home"><span class="brand-mark">SB</span><span>Shakthi Bachala</span></a>
+      <nav class="site-nav" aria-label="Primary navigation"><a href="/#about">About</a><a href="/research-statement/">Research</a><a href="/blog/" aria-current="page">Blog</a></nav>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" aria-pressed="true"><span class="theme-swatch" aria-hidden="true"></span><span data-theme-label>Dark</span></button>
+    </header>
+    <main id="article"><article>
+      <header class="hero article-hero writing-article-hero"><div class="signal-grid" aria-hidden="true"></div><div class="hero-copy"><div class="article-meta"><span>Babel: Building Verifiable systems in a polyglot world</span><span>Appendix</span><span>Nov 29, 2026</span></div><h1>Rust and Lean: Four Approaches to Program Verification - Appendix</h1><p class="dek">An appendix to Part 2 of the Babel series. It introduces the tools on the Lean side and on the Rust side, and it shows the text of our programs at every pass.</p></div></header>
+      <div class="article-layout"><aside class="article-rail"><nav aria-label="On this page"><p>On this page</p><ol>
+        <li><a href="#1-lean-a-theorem-prover-and-what-its-kernel-checks">Lean: a theorem prover, and what its kernel checks</a></li>
+        <li><a href="#2-the-evolution-with-kani-and-verus">The evolution, with Kani and Verus</a></li>
+        <li><a href="#3-the-rust-tools-and-where-each-reads-the-compiler">The Rust tools, and where each reads the compiler</a></li>
+        <li><a href="#4-the-pliron-and-mlir-map">The Pliron and MLIR map</a></li>
+        <li><a href="#5-street-view-at-the-llbc-layer">Street view at the LLBC layer</a></li>
+        <li><a href="#6-street-view-at-the-mlir-layer">Street view at the MLIR layer</a></li>
+        <li><a href="#7-street-view-at-the-llvm-layer">Street view at the LLVM layer</a></li>
+        <li><a href="#8-street-view-at-the-ivl-layer">Street view at the IVL layer</a></li>
+        <li><a href="#references">References</a></li>
+      </ol><div class="article-rail-movers"><button type="button" data-rail-move="-1" title="Previous section" aria-label="Previous section">&uarr;</button><button type="button" data-rail-move="1" title="Next section" aria-label="Next section">&darr;</button></div></nav></aside><div class="article-body">
+<p class="lead">This appendix supports the main essay, <a href="/blog/babel/rust-and-lean/"><em>Rust and Lean: Four Approaches to Program Verification</em></a>, which remains at the world, country and city views and names several tools without introducing them.</p>
+<p>The appendix has three parts. Part 1 (Section 1) describes Lean as a theorem prover and what its kernel checks. Part 2 (Sections 2 to 4) introduces the tools on the Rust side: the verifiers, the representations that each tool reads, and the map of Pliron and MLIR. Part 3 (Sections 5 to 8) is the street view of the four approaches, one layer each, on the three programs of the main essay. The test workflow of approach 1, the differential testing at Cedar, translates no program and therefore has no street view.</p>
+<h2 id="1-lean-a-theorem-prover-and-what-its-kernel-checks">1. Lean: a theorem prover, and what its kernel checks</h2>
+<p>This section describes what a theorem prover checks, and it identifies the object to which each of our results refers.</p>
+<p>Lean is one language for programs and for proofs: a definition is a program, a theorem is a type, and a proof is a term of that type. A person supplies tactics, the tactics construct the term, and a small type checker, the kernel, accepts or rejects it. The result is therefore independent of how the term was found.</p>
+<div class="essay-code"><pre><code class="language-lean">theorem f_ok_iff (a : I32) : (∃ r, f a = ok r) ↔ a.val ≤ 1073741822
+</code></pre></div>
+<p>This theorem is a statement about a Lean function. Here <code>f</code> is the function that Aeneas generated from the Rust function, and <code>ok r</code> denotes a result without failure. The statement therefore reaches the Rust program only through that translation, which is assumed. The command <code>#print axioms</code> lists the axioms on which a proof depends, and for this theorem it lists the three standard axioms of Lean: <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>.</p>
+<p>The same file has a second reader, and Figure F1 separates the two. The kernel checks the term, whereas the compiler lowers the definition to C and then to native code, and no theorem relates that code to the term. Cedar's differential random testing calls this native code, so it observes the output of Lean's compiler and not the term of the theorems.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 500" role="img" aria-labelledby="l25av2-title l25av2-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+<title id="l25av2-title">Lean: what the kernel checks and what the compiler produces</title>
+<desc id="l25av2-desc">A Lean definition has two readers. The kernel reads it as a term and checks proofs about it. The compiler reads it as a program and lowers it to C. No theorem relates the compiled code to the term, so a test that calls the compiled code observes the compiler's output.</desc>
+<defs>
+<marker id="l25av2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+<marker id="l25av2-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c44a37"/></marker>
+<marker id="l25av2-arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b8860b"/></marker>
+<marker id="l25av2-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4f9d69"/></marker>
+<marker id="l25av2-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+<marker id="l25av2-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#8b6fc0"/></marker>
+<style>
+.l25av2k { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
+.l25av2h { font-size: 14px; font-weight: 750; letter-spacing: 0.03em; }
+.l25av2s { font-size: 12.5px; font-weight: 650; }
+.l25av2r { font-size: 12px; opacity: 0.84; }
+.l25av2c { font-size: 12px; opacity: 0.84; text-anchor: middle; }
+.l25av2m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; }
+.l25av2mc { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; text-anchor: middle; }
+.l25av2e { font-size: 11px; opacity: 0.66; text-anchor: middle; font-style: italic; }
+.l25av2ax { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; opacity: 0.7; }
+.l25av2leg { font-size: 11.5px; opacity: 0.75; }
+.l25av2box { fill: rgba(128,128,128,0.07); stroke-width: 1.3; stroke: currentColor; }
+.l25av2sep { stroke-width: 1; opacity: 0.4; }
+.l25av2link { stroke: currentColor; stroke-width: 1.4; opacity: 0.62; fill: none; }
+.l25av2thin { stroke: currentColor; stroke-width: 1; opacity: 0.35; fill: none; }
+.l25av2opt { stroke: currentColor; stroke-width: 1.2; opacity: 0.5; stroke-dasharray: 5 4; fill: none; }
+.l25av2red { stroke: #c44a37; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l25av2redsolid { stroke: #c44a37; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l25av2gold { stroke: #b8860b; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.l25av2goldsolid { stroke: #b8860b; stroke-width: 1.8; fill: none; }
+.l25av2green { stroke: #4f9d69; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l25av2blue { stroke: #1fa8d6; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l25av2bluefat { stroke: #1fa8d6; stroke-width: 5; fill: none; opacity: 0.28; stroke-linecap: round; }
+.l25av2purple { stroke: #8b6fc0; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l25av2node { fill: rgba(128,128,128,0.10); stroke: currentColor; stroke-width: 1.2; }
+.l25av2dot { fill: currentColor; opacity: 0.75; }
+
+.l25av2xgreen { stroke: #4f9d69; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l25av2xblue { stroke: #1fa8d6; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l25av2xpurple { stroke: #8b6fc0; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l25av2tr { fill: #0b6a8c; opacity: 1; }
+.l25av2tl { fill: #5e44a0; opacity: 1; }
+.l25av2tg { fill: #2b7a4b; opacity: 1; }
+.l25av2tf { fill: #b23a27; opacity: 1; }
+.l25av2tk { fill: #8a6100; opacity: 1; }
+.l25av2k { fill: #8a6100; }
+.l25av2pe { fill: rgba(196,74,55,0.10); stroke: #b23a27; stroke-width: 1.3; }
+.l25av2pp { fill: rgba(79,157,105,0.10); stroke: #2b7a4b; stroke-width: 1.3; }
+[data-theme="dark"] .l25av2tr { fill: #6fd0f5; }
+[data-theme="dark"] .l25av2tl { fill: #b8a2e6; }
+[data-theme="dark"] .l25av2tg { fill: #7ccf98; }
+[data-theme="dark"] .l25av2tf { fill: #f2917f; }
+[data-theme="dark"] .l25av2tk { fill: #e3b341; }
+[data-theme="dark"] .l25av2k { fill: #e3b341; }
+[data-theme="dark"] .l25av2pe { fill: rgba(196,74,55,0.16); stroke: #f2917f; }
+[data-theme="dark"] .l25av2pp { fill: rgba(79,157,105,0.16); stroke: #7ccf98; }
+</style>
+</defs>
+<text class="l25av2k" x="410.0" y="22.0" xml:space="preserve">ONE LEAN FILE, TWO READERS: THE KERNEL CHECKS A TERM, THE COMPILER PRODUCES A PROGRAM</text>
+<rect class="l25av2node" x="250.0" y="74.0" width="320.0" height="44.0" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="l25av2s" x="410.0" y="92.5" style="text-anchor:middle" xml:space="preserve">one Lean file</text>
+<text class="l25av2c" x="410.0" y="107.5" style="text-anchor:middle" xml:space="preserve">a definition and a theorem about it</text>
+<text class="l25av2ax l25av2tg" x="210.0" y="152.0" style="text-anchor:middle" xml:space="preserve">WHAT IS CHECKED</text>
+<text class="l25av2ax" x="610.0" y="152.0" style="text-anchor:middle" xml:space="preserve">WHAT RUNS</text>
+<rect class="l25av2node" x="55.0" y="174.0" width="310.0" height="44.0" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="l25av2s" x="210.0" y="192.5" style="text-anchor:middle" xml:space="preserve">a proof term</text>
+<text class="l25av2c" x="210.0" y="207.5" style="text-anchor:middle" xml:space="preserve">built by tactics, in the elaborator</text>
+<rect class="l25av2node" x="55.0" y="262.0" width="310.0" height="44.0" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="l25av2s" x="210.0" y="280.5" style="text-anchor:middle" xml:space="preserve">Lean's kernel</text>
+<text class="l25av2c" x="210.0" y="295.5" style="text-anchor:middle" xml:space="preserve">implemented in C++; not itself verified</text>
+<rect class="l25av2node" x="55.0" y="350.0" width="310.0" height="44.0" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
+<text class="l25av2s" x="210.0" y="368.5" style="text-anchor:middle" xml:space="preserve">the theorem is accepted</text>
+<text class="l25av2c" x="210.0" y="383.5" style="text-anchor:middle" xml:space="preserve">and its axioms can be listed</text>
+<rect class="l25av2node" x="455.0" y="174.0" width="310.0" height="44.0" rx="5"/>
+<text class="l25av2s" x="610.0" y="192.5" style="text-anchor:middle" xml:space="preserve">the compiler</text>
+<text class="l25av2c" x="610.0" y="207.5" style="text-anchor:middle" xml:space="preserve">fifty passes over its own representation</text>
+<rect class="l25av2node" x="455.0" y="262.0" width="310.0" height="44.0" rx="5"/>
+<text class="l25av2s" x="610.0" y="280.5" style="text-anchor:middle" xml:space="preserve">C code, then a C compiler</text>
+<text class="l25av2c" x="610.0" y="295.5" style="text-anchor:middle" xml:space="preserve">linked with a runtime in C++</text>
+<rect class="l25av2node" x="455.0" y="350.0" width="310.0" height="44.0" rx="5"/>
+<text class="l25av2s" x="610.0" y="368.5" style="text-anchor:middle" xml:space="preserve">native code</text>
+<text class="l25av2c" x="610.0" y="383.5" style="text-anchor:middle" xml:space="preserve">what a differential test calls</text>
+<path class="l25av2purple" d="M330.0,119.0 L250.0,171.0" marker-end="url(#l25av2-arrow-purple)"/>
+<path class="l25av2link" d="M490.0,119.0 L570.0,171.0" marker-end="url(#l25av2-arrow)"/>
+<path class="l25av2purple" d="M210.0,219.0 L210.0,259.0" marker-end="url(#l25av2-arrow-purple)"/>
+<path class="l25av2purple" d="M210.0,307.0 L210.0,347.0" marker-end="url(#l25av2-arrow-purple)"/>
+<path class="l25av2link" d="M610.0,219.0 L610.0,259.0" marker-end="url(#l25av2-arrow)"/>
+<path class="l25av2link" d="M610.0,307.0 L610.0,347.0" marker-end="url(#l25av2-arrow)"/>
+<path class="l25av2red" d="M366.0,372.0 L454.0,372.0"/>
+<path d="M406.0,368.0 L414.0,376.0 M406.0,376.0 L414.0,368.0" stroke="#c44a37" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+<text class="l25av2e l25av2tf" x="410.0" y="408.0" style="text-anchor:middle" xml:space="preserve">no theorem relates the two</text>
+<line class="l25av2sep" x1="14" y1="424" x2="806" y2="424" stroke="currentColor"/>
+<text class="l25av2e" x="20.0" y="444.0" style="text-anchor:start" xml:space="preserve">The release notes of Lean 4.35 report four more kernels in the toolchain, implemented independently, that can check a development again.</text>
+<text class="l25av2e" x="20.0" y="460.0" style="text-anchor:start" xml:space="preserve">A differential test calls the native code: it observes the compiler's output, not the term the theorems are about.</text>
+<path class="l25av2purple" d="M133.0,482 L155.0,482"/>
+<text class="l25av2leg" x="161.0" y="486.0" xml:space="preserve">read as a term, by the kernel</text>
+<path class="l25av2link" d="M359.0,482 L381.0,482"/>
+<text class="l25av2leg" x="387.0" y="486.0" xml:space="preserve">read as a program, by the compiler</text>
+<path class="l25av2red" d="M615.0,482 L637.0,482"/>
+<text class="l25av2leg" x="643.0" y="486.0" xml:space="preserve">missing</text>
+</svg>
+<figcaption><strong>F1</strong> One Lean file, two readers. The kernel checks a proof term and can list its axioms. The compiler produces native code, which is what a differential test calls. No theorem relates the two.</figcaption>
+</figure>
+<p>The word "proved" consequently rests on three items, each of which a reader can inspect.</p>
+<ul>
+<li><strong>The statement.</strong> A person reads it and confirms that it, and every definition in it, expresses what was intended.</li>
+<li><strong>The kernel.</strong> It accepted the term. It is implemented in C++ and is not itself verified.</li>
+<li><strong>The axioms.</strong> They are those that <code>#print axioms</code> lists.</li>
+</ul>
+<p>Lean's release notes report two facts about the kernel [2]. A soundness bug was found in it and fixed in version 4.32.2. Since version 4.35, the toolchain includes four additional kernels, implemented independently, with which a development can be checked again.</p>
+<p>With each approach, the result refers to a different object, which the following table names.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>The object in Lean</th>
+<th>What is established about it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Cedar, the proof: Charon and Aeneas</td>
+<td>a pure function, generated by Aeneas</td>
+<td>theorems, checked by the kernel</td>
+</tr>
+<tr>
+<td>1. Cedar, the test</td>
+<td>Cedar's specification, as compiled code that a Rust test calls</td>
+<td>equal answers on the generated inputs, whereas the theorems are checked on the term</td>
+</tr>
+<tr>
+<td>2. VeIR and Pliron</td>
+<td>an IR module in VeIR, which also reads the text of an experimental driver that we built on Pliron with no C++</td>
+<td>interpreted values that equal those of native Rust on the tested inputs</td>
+</tr>
+<tr>
+<td>3. PhASAR</td>
+<td>none</td>
+<td>nothing, because PhASAR's facts remain outside Lean</td>
+</tr>
+<tr>
+<td>4. Boole and Strata Core</td>
+<td>a Boole program, as Lean data with a semantics</td>
+<td>conditions, decided by a solver or checked by the kernel</td>
+</tr>
+</tbody>
+</table></div>
+<p>Section 2 returns to the function <code>f</code> and introduces the verifiers that the main essay does not name.</p>
+<h2 id="2-the-evolution-with-kani-and-verus">2. The evolution, with Kani and Verus</h2>
+<p>This section completes Section 2 of the main essay, which describes a solver-based verifier without naming one. Figure F2 shows four methods applied to <code>f</code>: a test, Kani with CBMC, Verus with Z3, and Aeneas with Lean.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 470" role="img" aria-labelledby="l1av3-title l1av3-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+<title id="l1av3-title">One Rust function, asked four ways</title>
+<desc id="l1av3-desc">A test observes one input. Kani checks every 32-bit input of a harness. Verus proves a contract with a solver. Lean's kernel checks a theorem about the function Aeneas generated. All three tools reach the bound 1073741822.</desc>
+<defs>
+<marker id="l1av3-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+<marker id="l1av3-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c44a37"/></marker>
+<marker id="l1av3-arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b8860b"/></marker>
+<marker id="l1av3-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4f9d69"/></marker>
+<marker id="l1av3-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+<marker id="l1av3-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#8b6fc0"/></marker>
+<style>
+.l1av3k { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
+.l1av3h { font-size: 14px; font-weight: 750; letter-spacing: 0.03em; }
+.l1av3s { font-size: 12.5px; font-weight: 650; }
+.l1av3r { font-size: 12px; opacity: 0.84; }
+.l1av3c { font-size: 12px; opacity: 0.84; text-anchor: middle; }
+.l1av3m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; }
+.l1av3mc { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; text-anchor: middle; }
+.l1av3e { font-size: 11px; opacity: 0.66; text-anchor: middle; font-style: italic; }
+.l1av3ax { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; opacity: 0.7; }
+.l1av3leg { font-size: 11.5px; opacity: 0.75; }
+.l1av3box { fill: rgba(128,128,128,0.07); stroke-width: 1.3; stroke: currentColor; }
+.l1av3sep { stroke-width: 1; opacity: 0.4; }
+.l1av3link { stroke: currentColor; stroke-width: 1.4; opacity: 0.62; fill: none; }
+.l1av3thin { stroke: currentColor; stroke-width: 1; opacity: 0.35; fill: none; }
+.l1av3opt { stroke: currentColor; stroke-width: 1.2; opacity: 0.5; stroke-dasharray: 5 4; fill: none; }
+.l1av3red { stroke: #c44a37; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l1av3redsolid { stroke: #c44a37; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l1av3gold { stroke: #b8860b; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.l1av3goldsolid { stroke: #b8860b; stroke-width: 1.8; fill: none; }
+.l1av3green { stroke: #4f9d69; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l1av3blue { stroke: #1fa8d6; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l1av3bluefat { stroke: #1fa8d6; stroke-width: 5; fill: none; opacity: 0.28; stroke-linecap: round; }
+.l1av3purple { stroke: #8b6fc0; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l1av3node { fill: rgba(128,128,128,0.10); stroke: currentColor; stroke-width: 1.2; }
+.l1av3dot { fill: currentColor; opacity: 0.75; }
+
+.l1av3xgreen { stroke: #4f9d69; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l1av3xblue { stroke: #1fa8d6; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l1av3xpurple { stroke: #8b6fc0; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l1av3tr { fill: #0b6a8c; opacity: 1; }
+.l1av3tl { fill: #5e44a0; opacity: 1; }
+.l1av3tg { fill: #2b7a4b; opacity: 1; }
+.l1av3tf { fill: #b23a27; opacity: 1; }
+.l1av3tk { fill: #8a6100; opacity: 1; }
+.l1av3k { fill: #8a6100; }
+.l1av3pe { fill: rgba(196,74,55,0.10); stroke: #b23a27; stroke-width: 1.3; }
+.l1av3pp { fill: rgba(79,157,105,0.10); stroke: #2b7a4b; stroke-width: 1.3; }
+[data-theme="dark"] .l1av3tr { fill: #6fd0f5; }
+[data-theme="dark"] .l1av3tl { fill: #b8a2e6; }
+[data-theme="dark"] .l1av3tg { fill: #7ccf98; }
+[data-theme="dark"] .l1av3tf { fill: #f2917f; }
+[data-theme="dark"] .l1av3tk { fill: #e3b341; }
+[data-theme="dark"] .l1av3k { fill: #e3b341; }
+[data-theme="dark"] .l1av3pe { fill: rgba(196,74,55,0.16); stroke: #f2917f; }
+[data-theme="dark"] .l1av3pp { fill: rgba(79,157,105,0.16); stroke: #7ccf98; }
+</style>
+</defs>
+<text class="l1av3k" x="410.0" y="22.0" xml:space="preserve">FROM ONE TEST TO A THEOREM ABOUT EVERY INPUT</text>
+<text class="l1av3m" x="410.0" y="60.0" style="text-anchor:middle" xml:space="preserve">fn f(a: i32) -&gt; i32 { let x = a + 1; if x &gt; 0 { g(x) } else { 0 } }      fn g(x: i32) -&gt; i32 { x * 2 }</text>
+<text class="l1av3ax l1av3tr" x="110.0" y="92.0" style="text-anchor:middle" xml:space="preserve">A TEST</text>
+<rect class="l1av3node" x="16.0" y="110.0" width="188.0" height="44" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l1av3c" x="110.0" y="128.5" xml:space="preserve">one input</text>
+<text class="l1av3c" x="110.0" y="143.5" xml:space="preserve">a = 5</text>
+<rect class="l1av3node" x="16.0" y="206.0" width="188.0" height="44" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l1av3c" x="110.0" y="224.5" xml:space="preserve">the compiled</text>
+<text class="l1av3c" x="110.0" y="239.5" xml:space="preserve">program runs</text>
+<rect class="l1av3node" x="16.0" y="309.5" width="188.0" height="29" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
+<text class="l1av3c" x="110.0" y="328.0" xml:space="preserve">f(5) = 12</text>
+<path class="l1av3blue" d="M110.0,155.0 L110.0,203.0" marker-end="url(#l1av3-arrow-blue)"/>
+<path class="l1av3green" d="M110.0,251.0 L110.0,306.5" marker-end="url(#l1av3-arrow-green)"/>
+<text class="l1av3ax l1av3tr" x="310.0" y="92.0" style="text-anchor:middle" xml:space="preserve">KANI AND CBMC</text>
+<rect class="l1av3node" x="216.0" y="110.0" width="188.0" height="44" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l1av3c" x="310.0" y="128.5" xml:space="preserve">every a: i32,</text>
+<text class="l1av3c" x="310.0" y="143.5" xml:space="preserve">as 32 bits</text>
+<rect class="l1av3node" x="216.0" y="206.0" width="188.0" height="44" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l1av3c" x="310.0" y="224.5" xml:space="preserve">goto-program,</text>
+<text class="l1av3c" x="310.0" y="239.5" xml:space="preserve">then a SAT solver</text>
+<rect class="l1av3node" x="216.0" y="302.0" width="188.0" height="44" rx="5" style="stroke:#c44a37;stroke-width:1.7"/>
+<text class="l1av3c" x="310.0" y="320.5" xml:space="preserve">counterexample</text>
+<text class="l1av3c" x="310.0" y="335.5" xml:space="preserve">a = 2147483647</text>
+<path class="l1av3blue" d="M310.0,155.0 L310.0,203.0" marker-end="url(#l1av3-arrow-blue)"/>
+<path class="l1av3green" d="M310.0,251.0 L310.0,299.0" marker-end="url(#l1av3-arrow-green)"/>
+<text class="l1av3ax l1av3tr" x="510.0" y="92.0" style="text-anchor:middle" xml:space="preserve">VERUS AND Z3</text>
+<rect class="l1av3node" x="416.0" y="110.0" width="188.0" height="44" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l1av3c" x="510.0" y="128.5" xml:space="preserve">every a allowed</text>
+<text class="l1av3c" x="510.0" y="143.5" xml:space="preserve">by the contract</text>
+<rect class="l1av3node" x="416.0" y="206.0" width="188.0" height="44" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l1av3c" x="510.0" y="224.5" xml:space="preserve">formulas over integers,</text>
+<text class="l1av3c" x="510.0" y="239.5" xml:space="preserve">then Z3</text>
+<rect class="l1av3node" x="416.0" y="302.0" width="188.0" height="44" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
+<text class="l1av3c" x="510.0" y="320.5" xml:space="preserve">with the bound:</text>
+<text class="l1av3c" x="510.0" y="335.5" xml:space="preserve">2 verified</text>
+<path class="l1av3blue" d="M510.0,155.0 L510.0,203.0" marker-end="url(#l1av3-arrow-blue)"/>
+<path class="l1av3green" d="M510.0,251.0 L510.0,299.0" marker-end="url(#l1av3-arrow-green)"/>
+<text class="l1av3ax l1av3tl" x="710.0" y="92.0" style="text-anchor:middle" xml:space="preserve">AENEAS AND LEAN</text>
+<rect class="l1av3node" x="616.0" y="110.0" width="188.0" height="44" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l1av3c" x="710.0" y="128.5" xml:space="preserve">every a : I32,</text>
+<text class="l1av3c" x="710.0" y="143.5" xml:space="preserve">as a statement</text>
+<rect class="l1av3node" x="616.0" y="206.0" width="188.0" height="44" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="l1av3c" x="710.0" y="224.5" xml:space="preserve">a Lean function,</text>
+<text class="l1av3c" x="710.0" y="239.5" xml:space="preserve">then a proof by a person</text>
+<rect class="l1av3node" x="616.0" y="302.0" width="188.0" height="44" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
+<text class="l1av3c" x="710.0" y="320.5" xml:space="preserve">theorem f_ok_iff,</text>
+<text class="l1av3c" x="710.0" y="335.5" xml:space="preserve">checked by the kernel</text>
+<path class="l1av3blue" d="M710.0,155.0 L710.0,203.0" marker-end="url(#l1av3-arrow-blue)"/>
+<path class="l1av3green" d="M710.0,251.0 L710.0,299.0" marker-end="url(#l1av3-arrow-green)"/>
+<text class="l1av3r" x="410.0" y="384.0" style="text-anchor:middle" xml:space="preserve">Kani with the bound assumed: SUCCESSFUL. Verus without it: 2 errors.</text>
+<text class="l1av3r" x="410.0" y="401.0" style="text-anchor:middle" xml:space="preserve">Three methods built on the same compiler front end reach the same bound: f succeeds exactly when a is at most 1073741822.</text>
+<path class="l1av3blue" d="M252.0,436 L274.0,436"/>
+<text class="l1av3leg" x="280.0" y="440.0" xml:space="preserve">what the method is given</text>
+<path class="l1av3green" d="M448.0,436 L470.0,436"/>
+<text class="l1av3leg" x="476.0" y="440.0" xml:space="preserve">what comes back</text>
+</svg>
+<figcaption><strong>F2</strong> One Rust function, asked four ways. A test observes one input. Kani checks every 32-bit input of a harness. Verus proves a contract with a solver. Lean&#x27;s kernel checks a theorem about the function that Aeneas generated. All three tools reach the bound 1073741822.</figcaption>
+</figure>
+<p><strong>Kani and CBMC.</strong> <a href="https://github.com/model-checking/kani" target="_blank" rel="noreferrer">Kani</a> is a bit-precise model checker for Rust. It compiles a Rust function and a small harness into a goto-program, the input language of <a href="https://www.cprover.org/cbmc/" target="_blank" rel="noreferrer">CBMC</a>, a bounded model checker developed for C. CBMC unwinds each loop to a bound, encodes the program as a formula over bits, and asks a SAT solver whether any execution violates an assertion [3]. For <code>f</code>, Kani reported two failed checks: <code>a = 2147483647</code> overflows the addition, and <code>a = 1073741824</code> overflows the multiplication. With the bound on <code>a</code> assumed in the harness, it reported success.</p>
+<p><strong>Verus and Z3.</strong> <a href="https://github.com/verus-lang/verus" target="_blank" rel="noreferrer">Verus</a> is a verifier in which the contract is stated in Rust syntax beside the code, as <code>requires</code>, <code>ensures</code> and loop invariants. It translates the function and its contract into formulas over mathematical integers, and it asks the SMT solver <a href="https://github.com/Z3Prover/z3" target="_blank" rel="noreferrer">Z3</a> whether a violation is satisfiable. Only the answer <code>unsat</code> counts as verified [4].</p>
+<div class="essay-code"><pre><code class="language-rust">pub fn f(a: i32) -&gt; (r: i32)
+    requires
+        a &lt;= 1073741822,
+    ensures
+        r &gt;= 0,
+        r == if a + 1 &gt; 0 { 2 * (a + 1) } else { 0 },
+</code></pre></div>
+<p>Without the <code>requires</code> clause, Verus reported two errors, and with it Verus verified both functions, at the bound that Kani and the Lean theorem also give. However, all three tools start from the front end of the Rust compiler, so their agreement is support and not a proof. Moreover, only the Lean result is a proof term that a kernel has checked, whereas the other two are answers of a solver.</p>
+<p><strong>The loop.</strong> For <code>sum_below</code>, each tool required a different contribution from us.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What we supplied</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kani, bounded</td>
+<td>a harness with <code>n ≤ 1000</code></td>
+<td>success for that bound</td>
+</tr>
+<tr>
+<td>Kani, with the unwinding assertions disabled by us</td>
+<td><code>unwind(11)</code>, any <code>n</code></td>
+<td>success, for a property that is false at <code>n = 92683</code></td>
+</tr>
+<tr>
+<td>Kani, loop contract</td>
+<td>one invariant</td>
+<td>success for all <code>n ≤ 92682</code>, 18 s in the SAT solver</td>
+</tr>
+<tr>
+<td>Verus</td>
+<td>an invariant, a <code>decreases</code> clause and a lemma about multiplication</td>
+<td>verified, 8 ms in Z3</td>
+</tr>
+<tr>
+<td>Lean, on the function from Aeneas</td>
+<td>an invariant, a measure and the proof</td>
+<td>a theorem, checked by the kernel</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are single runs on one machine and not a benchmark. The same invariant appears three times, and what differs is who discharges the arithmetic. In Kani it is a SAT solver over 32-bit circuits, in Verus an SMT solver with a lemma supplied by hand, and in Lean a person.</p>
+<p>The second row separates two notions. An unwinding bound restricts the executions that CBMC explores, and an unwinding assertion checks that the restriction excluded none. Without the assertions, success does not establish that the explored depth covers every execution that the harness admits, whereas with them the bound is sufficient for that harness. The loop contract of the third row replaces the unwinding by an invariant.</p>
+<p>Section 3 locates these tools, and the others, on the compiler.</p>
+<h2 id="3-the-rust-tools-and-where-each-reads-the-compiler">3. The Rust tools, and where each reads the compiler</h2>
+<p>This section locates the Rust tools on the compiler. Figure F3 lists six representations of a Rust program and the tool that reads each.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 650" role="img" aria-labelledby="l2av3-title l2av3-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+<title id="l2av3-title">Where each tool reads the Rust compiler</title>
+<desc id="l2av3-desc">Verus reads HIR, Charon reads promoted MIR, Kani reads per-instance bodies, PhASAR reads LLVM IR, and VeIR reads the same LLVM IR through MLIR text. The lower a tool reads, the less of the source's own structure is left.</desc>
+<defs>
+<marker id="l2av3-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+<marker id="l2av3-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c44a37"/></marker>
+<marker id="l2av3-arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b8860b"/></marker>
+<marker id="l2av3-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4f9d69"/></marker>
+<marker id="l2av3-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+<marker id="l2av3-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#8b6fc0"/></marker>
+<style>
+.l2av3k { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
+.l2av3h { font-size: 14px; font-weight: 750; letter-spacing: 0.03em; }
+.l2av3s { font-size: 12.5px; font-weight: 650; }
+.l2av3r { font-size: 12px; opacity: 0.84; }
+.l2av3c { font-size: 12px; opacity: 0.84; text-anchor: middle; }
+.l2av3m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; }
+.l2av3mc { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; text-anchor: middle; }
+.l2av3e { font-size: 11px; opacity: 0.66; text-anchor: middle; font-style: italic; }
+.l2av3ax { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; opacity: 0.7; }
+.l2av3leg { font-size: 11.5px; opacity: 0.75; }
+.l2av3box { fill: rgba(128,128,128,0.07); stroke-width: 1.3; stroke: currentColor; }
+.l2av3sep { stroke-width: 1; opacity: 0.4; }
+.l2av3link { stroke: currentColor; stroke-width: 1.4; opacity: 0.62; fill: none; }
+.l2av3thin { stroke: currentColor; stroke-width: 1; opacity: 0.35; fill: none; }
+.l2av3opt { stroke: currentColor; stroke-width: 1.2; opacity: 0.5; stroke-dasharray: 5 4; fill: none; }
+.l2av3red { stroke: #c44a37; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l2av3redsolid { stroke: #c44a37; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l2av3gold { stroke: #b8860b; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.l2av3goldsolid { stroke: #b8860b; stroke-width: 1.8; fill: none; }
+.l2av3green { stroke: #4f9d69; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l2av3blue { stroke: #1fa8d6; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l2av3bluefat { stroke: #1fa8d6; stroke-width: 5; fill: none; opacity: 0.28; stroke-linecap: round; }
+.l2av3purple { stroke: #8b6fc0; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l2av3node { fill: rgba(128,128,128,0.10); stroke: currentColor; stroke-width: 1.2; }
+.l2av3dot { fill: currentColor; opacity: 0.75; }
+
+.l2av3xgreen { stroke: #4f9d69; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l2av3xblue { stroke: #1fa8d6; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l2av3xpurple { stroke: #8b6fc0; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l2av3tr { fill: #0b6a8c; opacity: 1; }
+.l2av3tl { fill: #5e44a0; opacity: 1; }
+.l2av3tg { fill: #2b7a4b; opacity: 1; }
+.l2av3tf { fill: #b23a27; opacity: 1; }
+.l2av3tk { fill: #8a6100; opacity: 1; }
+.l2av3k { fill: #8a6100; }
+.l2av3pe { fill: rgba(196,74,55,0.10); stroke: #b23a27; stroke-width: 1.3; }
+.l2av3pp { fill: rgba(79,157,105,0.10); stroke: #2b7a4b; stroke-width: 1.3; }
+[data-theme="dark"] .l2av3tr { fill: #6fd0f5; }
+[data-theme="dark"] .l2av3tl { fill: #b8a2e6; }
+[data-theme="dark"] .l2av3tg { fill: #7ccf98; }
+[data-theme="dark"] .l2av3tf { fill: #f2917f; }
+[data-theme="dark"] .l2av3tk { fill: #e3b341; }
+[data-theme="dark"] .l2av3k { fill: #e3b341; }
+[data-theme="dark"] .l2av3pe { fill: rgba(196,74,55,0.16); stroke: #f2917f; }
+[data-theme="dark"] .l2av3pp { fill: rgba(79,157,105,0.16); stroke: #7ccf98; }
+</style>
+</defs>
+<text class="l2av3k" x="410.0" y="22.0" xml:space="preserve">SIX REPRESENTATIONS OF A RUST PROGRAM AND THE TOOL THAT READS EACH</text>
+<text class="l2av3ax l2av3tr" x="196.0" y="58.0" style="text-anchor:middle" xml:space="preserve">INSIDE RUSTC</text>
+<text class="l2av3ax l2av3tk" x="620.0" y="58.0" style="text-anchor:middle" xml:space="preserve">THE TOOL AND WHAT IT PRODUCES NEXT</text>
+<rect class="l2av3node" x="21.0" y="74.0" width="350.0" height="44" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l2av3c" x="196.0" y="92.5" xml:space="preserve">Rust source</text>
+<text class="l2av3c" x="196.0" y="107.5" xml:space="preserve">types, lifetimes, ownership, generics</text>
+<rect class="l2av3node" x="21.0" y="164.0" width="350.0" height="44" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l2av3c" x="196.0" y="182.5" xml:space="preserve">HIR and type-check results</text>
+<text class="l2av3c" x="196.0" y="197.5" xml:space="preserve">names resolved, types inferred</text>
+<rect class="l2av3node" x="21.0" y="254.0" width="350.0" height="44" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l2av3c" x="196.0" y="272.5" xml:space="preserve">MIR, borrow-checked</text>
+<text class="l2av3c" x="196.0" y="287.5" xml:space="preserve">no lifetimes in bodies; borrow facts via an API</text>
+<rect class="l2av3node" x="21.0" y="344.0" width="350.0" height="44" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l2av3c" x="196.0" y="362.5" xml:space="preserve">MIR, optimized</text>
+<text class="l2av3c" x="196.0" y="377.5" xml:space="preserve">still generic</text>
+<rect class="l2av3node" x="21.0" y="434.0" width="350.0" height="44" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l2av3c" x="196.0" y="452.5" xml:space="preserve">per-instance bodies</text>
+<text class="l2av3c" x="196.0" y="467.5" xml:space="preserve">type arguments substituted</text>
+<rect class="l2av3node" x="21.0" y="524.0" width="350.0" height="44" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l2av3c" x="196.0" y="542.5" xml:space="preserve">LLVM IR</text>
+<text class="l2av3c" x="196.0" y="557.5" xml:space="preserve">borrows gone; integer types carry no sign</text>
+<path class="l2av3blue" d="M196.0,119.0 L196.0,161.0" marker-end="url(#l2av3-arrow-blue)"/>
+<path class="l2av3blue" d="M196.0,209.0 L196.0,251.0" marker-end="url(#l2av3-arrow-blue)"/>
+<path class="l2av3blue" d="M196.0,299.0 L196.0,341.0" marker-end="url(#l2av3-arrow-blue)"/>
+<path class="l2av3blue" d="M196.0,389.0 L196.0,431.0" marker-end="url(#l2av3-arrow-blue)"/>
+<path class="l2av3blue" d="M196.0,479.0 L196.0,521.0" marker-end="url(#l2av3-arrow-blue)"/>
+<rect class="l2av3node" x="450.0" y="164.0" width="340.0" height="44" rx="5"/>
+<text class="l2av3c" x="620.0" y="182.5" xml:space="preserve">Verus</text>
+<text class="l2av3c" x="620.0" y="197.5" xml:space="preserve">VIR, SST, AIR, then SMT-LIB for Z3</text>
+<path class="l2av3goldsolid" d="M372.0,186.0 L447.0,186.0" marker-end="url(#l2av3-arrow-gold)"/>
+<rect class="l2av3node" x="450.0" y="254.0" width="340.0" height="44" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="l2av3c" x="620.0" y="272.5" xml:space="preserve">Charon, then Aeneas</text>
+<text class="l2av3c" x="620.0" y="287.5" xml:space="preserve">LLBC, then pure Lean functions</text>
+<path class="l2av3goldsolid" d="M372.0,276.0 L447.0,276.0" marker-end="url(#l2av3-arrow-gold)"/>
+<rect class="l2av3node" x="450.0" y="434.0" width="340.0" height="44" rx="5"/>
+<text class="l2av3c" x="620.0" y="452.5" xml:space="preserve">Kani</text>
+<text class="l2av3c" x="620.0" y="467.5" xml:space="preserve">a goto-program for CBMC</text>
+<path class="l2av3goldsolid" d="M372.0,456.0 L447.0,456.0" marker-end="url(#l2av3-arrow-gold)"/>
+<rect class="l2av3node" x="450.0" y="516.5" width="340.0" height="59" rx="5"/>
+<text class="l2av3c" x="620.0" y="535.0" xml:space="preserve">PhASAR: dataflow facts</text>
+<text class="l2av3c" x="620.0" y="550.0" xml:space="preserve">MLIR text (mlir-translate, or Pliron's crate),</text>
+<text class="l2av3c" x="620.0" y="565.0" xml:space="preserve">then VeIR, in Lean</text>
+<path class="l2av3goldsolid" d="M372.0,546.0 L447.0,546.0" marker-end="url(#l2av3-arrow-gold)"/>
+<path class="l2av3blue" d="M294.0,614 L316.0,614"/>
+<text class="l2av3leg" x="322.0" y="618.0" xml:space="preserve">rustc lowers to</text>
+<path class="l2av3goldsolid" d="M436.0,614 L458.0,614"/>
+<text class="l2av3leg" x="464.0" y="618.0" xml:space="preserve">is read by</text>
+</svg>
+<figcaption><strong>F3</strong> Where each tool reads the Rust compiler. Verus reads HIR, Charon reads MIR, Kani reads per-instance bodies, PhASAR reads LLVM IR, and VeIR reads LLVM IR translated into MLIR text. The lower a tool reads, the less of the structure of the source remains.</figcaption>
+</figure>
+<p>Two facts determine what a tool can know about ownership. First, lifetimes are erased from function bodies before MIR exists. The borrow checker infers them again and accepts or rejects the program, but the MIR that flows onward does not record its result. Second, a reference in LLVM IR is a pointer, with neither a lifetime nor a borrow at any optimization level.</p>
+<p><strong>LLBC.</strong> <a href="https://github.com/AeneasVerif/charon" target="_blank" rel="noreferrer">Charon</a> runs inside the compiler, on one specific nightly toolchain, and reads the MIR that the borrow checker analyses. It produces two forms. ULLBC is a cleaned form of MIR in which every referenced item is declared in one file, and LLBC, the Low-Level Borrow Calculus, is ULLBC with <code>loop</code>, <code>if</code>, <code>break</code> and <code>continue</code> in place of jumps. The restructuring is assumed, and the file carries no proof that the program passed the borrow checker.</p>
+<p><strong>Kani.</strong> Kani installs itself as the code generator of the compiler. It therefore receives optimized MIR, one body per instance, with lifetimes erased, and its lowering to a goto-program is assumed. Its result covers the executions that the harness admits, provided that the unwinding assertions pass. Kani compiles concurrent code as sequential operations, and it does not check Rust's aliasing rules.</p>
+<p><strong>Verus.</strong> Verus reads the typed tree and never unrolls a loop. It lowers HIR through its own forms (VIR, SST and AIR) to SMT-LIB for Z3, and of a loop it retains the invariant and the negated condition. A mutable reference becomes a current value and a prophecy of its final value, which relies on the compiler's borrow checker. The executable results from a second compilation with the ghost code erased, and the two programs are assumed to agree.</p>
+<p><strong>Creusot.</strong> <a href="https://github.com/creusot-rs/creusot" target="_blank" rel="noreferrer">Creusot</a> is a deductive verifier for Rust, which we report and did not run [5]. Through a dedicated interface of the compiler, it obtains the MIR that the borrow checker examined, together with the checker's facts, and it translates them to Coma, an intermediate verification language of the Why3 platform. <a href="https://github.com/viperproject/prusti-dev" target="_blank" rel="noreferrer">Prusti</a> uses the same interface. No approach of the main essay uses it, so each translation reconstructs ownership or assumes it.</p>
+<p>Figure F4 follows one operation, the overflow check on <code>a + 1</code>, through the forms that these tools produce.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 446" role="img" aria-labelledby="l3av3-title l3av3-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+<title id="l3av3-title">One addition in seven forms</title>
+<desc id="l3av3-desc">The same check is an assert terminator in MIR, an intrinsic and a branch in LLVM IR, an operator in LLBC, a monadic bind in Lean, an assertion followed by an assumption in Kani, and a range assertion over integers in Verus.</desc>
+<defs>
+<marker id="l3av3-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+<marker id="l3av3-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c44a37"/></marker>
+<marker id="l3av3-arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b8860b"/></marker>
+<marker id="l3av3-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4f9d69"/></marker>
+<marker id="l3av3-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+<marker id="l3av3-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#8b6fc0"/></marker>
+<style>
+.l3av3k { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
+.l3av3h { font-size: 14px; font-weight: 750; letter-spacing: 0.03em; }
+.l3av3s { font-size: 12.5px; font-weight: 650; }
+.l3av3r { font-size: 12px; opacity: 0.84; }
+.l3av3c { font-size: 12px; opacity: 0.84; text-anchor: middle; }
+.l3av3m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; }
+.l3av3mc { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; text-anchor: middle; }
+.l3av3e { font-size: 11px; opacity: 0.66; text-anchor: middle; font-style: italic; }
+.l3av3ax { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; opacity: 0.7; }
+.l3av3leg { font-size: 11.5px; opacity: 0.75; }
+.l3av3box { fill: rgba(128,128,128,0.07); stroke-width: 1.3; stroke: currentColor; }
+.l3av3sep { stroke-width: 1; opacity: 0.4; }
+.l3av3link { stroke: currentColor; stroke-width: 1.4; opacity: 0.62; fill: none; }
+.l3av3thin { stroke: currentColor; stroke-width: 1; opacity: 0.35; fill: none; }
+.l3av3opt { stroke: currentColor; stroke-width: 1.2; opacity: 0.5; stroke-dasharray: 5 4; fill: none; }
+.l3av3red { stroke: #c44a37; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l3av3redsolid { stroke: #c44a37; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l3av3gold { stroke: #b8860b; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.l3av3goldsolid { stroke: #b8860b; stroke-width: 1.8; fill: none; }
+.l3av3green { stroke: #4f9d69; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l3av3blue { stroke: #1fa8d6; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l3av3bluefat { stroke: #1fa8d6; stroke-width: 5; fill: none; opacity: 0.28; stroke-linecap: round; }
+.l3av3purple { stroke: #8b6fc0; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l3av3node { fill: rgba(128,128,128,0.10); stroke: currentColor; stroke-width: 1.2; }
+.l3av3dot { fill: currentColor; opacity: 0.75; }
+
+.l3av3xgreen { stroke: #4f9d69; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l3av3xblue { stroke: #1fa8d6; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l3av3xpurple { stroke: #8b6fc0; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l3av3tr { fill: #0b6a8c; opacity: 1; }
+.l3av3tl { fill: #5e44a0; opacity: 1; }
+.l3av3tg { fill: #2b7a4b; opacity: 1; }
+.l3av3tf { fill: #b23a27; opacity: 1; }
+.l3av3tk { fill: #8a6100; opacity: 1; }
+.l3av3k { fill: #8a6100; }
+.l3av3pe { fill: rgba(196,74,55,0.10); stroke: #b23a27; stroke-width: 1.3; }
+.l3av3pp { fill: rgba(79,157,105,0.10); stroke: #2b7a4b; stroke-width: 1.3; }
+[data-theme="dark"] .l3av3tr { fill: #6fd0f5; }
+[data-theme="dark"] .l3av3tl { fill: #b8a2e6; }
+[data-theme="dark"] .l3av3tg { fill: #7ccf98; }
+[data-theme="dark"] .l3av3tf { fill: #f2917f; }
+[data-theme="dark"] .l3av3tk { fill: #e3b341; }
+[data-theme="dark"] .l3av3k { fill: #e3b341; }
+[data-theme="dark"] .l3av3pe { fill: rgba(196,74,55,0.16); stroke: #f2917f; }
+[data-theme="dark"] .l3av3pp { fill: rgba(79,157,105,0.16); stroke: #7ccf98; }
+</style>
+</defs>
+<text class="l3av3k" x="410.0" y="22.0" xml:space="preserve">THE CHECK ON a + 1, AS EACH TOOL EXPRESSES IT</text>
+<rect class="l3av3node" x="170.0" y="52.0" width="630.0" height="28" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l3av3m" x="180.0" y="71.0" xml:space="preserve">let x = a + 1;</text>
+<text class="l3av3r" x="21.0" y="71.0" xml:space="preserve">Rust source</text>
+<rect class="l3av3node" x="170.0" y="92.0" width="630.0" height="44" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l3av3m" x="180.0" y="111.0" xml:space="preserve">_3 = AddWithOverflow(copy _1, const 1_i32);</text>
+<text class="l3av3m" x="180.0" y="127.0" xml:space="preserve">assert(!move (_3.1: bool), "attempt to compute ... overflow") -&gt; [success: bb1, ...];</text>
+<text class="l3av3r" x="21.0" y="111.0" xml:space="preserve">MIR, checks on</text>
+<rect class="l3av3node" x="170.0" y="148.0" width="630.0" height="44" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l3av3m" x="180.0" y="167.0" xml:space="preserve">%0 = call { i32, i1 } @llvm.sadd.with.overflow.i32(i32 %a, i32 1)</text>
+<text class="l3av3m" x="180.0" y="183.0" xml:space="preserve">br i1 %_3.1, label %panic, label %bb1</text>
+<text class="l3av3r" x="21.0" y="167.0" xml:space="preserve">LLVM IR, level 0</text>
+<rect class="l3av3node" x="170.0" y="204.0" width="630.0" height="28" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l3av3m" x="180.0" y="223.0" xml:space="preserve">_4 = copy _3 panic.+ const 1i32</text>
+<text class="l3av3r" x="21.0" y="223.0" xml:space="preserve">LLBC (Charon)</text>
+<rect class="l3av3node" x="170.0" y="244.0" width="630.0" height="28" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="l3av3m" x="180.0" y="263.0" xml:space="preserve">let x ← a + 1#i32</text>
+<text class="l3av3r" x="21.0" y="263.0" xml:space="preserve">Lean (Aeneas)</text>
+<rect class="l3av3node" x="170.0" y="284.0" width="630.0" height="60" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l3av3m" x="180.0" y="303.0" xml:space="preserve">ASSIGN temp_0 := overflow_result-+(var_1::a, 1)</text>
+<text class="l3av3m" x="180.0" y="319.0" xml:space="preserve">ASSERT ¬(var_3.1 ≠ 0) // attempt to add with overflow</text>
+<text class="l3av3m" x="180.0" y="335.0" xml:space="preserve">ASSUME ¬(var_3.1 ≠ 0)</text>
+<text class="l3av3r" x="21.0" y="303.0" xml:space="preserve">goto (Kani)</text>
+<rect class="l3av3node" x="170.0" y="356.0" width="630.0" height="28" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l3av3m" x="180.0" y="375.0" xml:space="preserve">(assert ("possible arithmetic underflow/overflow" ...) (iInv 32 (Add a! 1)))</text>
+<text class="l3av3r" x="21.0" y="375.0" xml:space="preserve">AIR (Verus)</text>
+<text class="l3av3r" x="21.0" y="410.0" xml:space="preserve">With overflow checks off, MIR has Add, LLBC has wrap.+ and Lean has wrapping_add:</text>
+<text class="l3av3r" x="21.0" y="427.0" xml:space="preserve">the same source text then gives a different Lean function.</text>
+</svg>
+<figcaption><strong>F4</strong> One addition in seven forms. The same check is an assert terminator in MIR, an intrinsic and a branch in LLVM IR, an operator in LLBC, a monadic bind in Lean, an assertion followed by an assumption in Kani, and a range assertion over integers in Verus.</figcaption>
+</figure>
+<style>.article-body table:has(th:nth-child(4)) th:first-child,.article-body table:has(th:nth-child(4)) td:first-child{width:19%}.bp-k{color:#0f56c4}.bp-c{color:#8f2fbf}.bp-f{color:#7a5c00}.bp-t{color:#0f7480}.bp-n{color:#13744a}.bp-s{color:#a3301c}.bp-m{color:#66727c}.bp-m{font-style:italic}.bp-l{color:#8f2fbf}.bp-l{font-style:italic}.bp-gr{color:#08779d}.bp-gr{font-weight:650}.bp-gl{color:#6a4bb0}.bp-gl{font-weight:650}[data-theme="dark"] .bp-k{color:#6fb3ff}[data-theme="dark"] .bp-c{color:#d59cf5}[data-theme="dark"] .bp-f{color:#e6d28a}[data-theme="dark"] .bp-t{color:#56cfc0}[data-theme="dark"] .bp-n{color:#a8d3a0}[data-theme="dark"] .bp-s{color:#e0957a}[data-theme="dark"] .bp-m{color:#8e9aa3}[data-theme="dark"] .bp-l{color:#d59cf5}[data-theme="dark"] .bp-gr{color:#66d9ff}[data-theme="dark"] .bp-gl{color:#b9a2ea}</style>
+
+<script>(function(){var D=document;function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}function W(s){var o={};s.split(' ').forEach(function(w){o[w]=1;});return o;}var K={rust:W('as async await const crate decreases dyn ensures enum extern fn impl in invariant let mod move mut pub ref requires static struct trait type unsafe use where'),lean:W('at axiom by def example fun have import instance lemma let namespace open show structure theorem where with'),ir:W('add call const copy declare define fn icmp let lshr move mul mut sext sub to trunc zext')};var C={rust:W('break continue else for if loop match return while'),lean:W('do else for if in match return then'),ir:W('ASSERT ASSIGN ASSUME GOTO IF THEN assert assume br break continue else goto havoc if loop panic ret return')};var T={rust:/^(?:[iu](?:8|16|32|64|128|size)|f32|f64|bool|char|str|[A-Z][A-Za-z0-9]*)$/,lean:/^[A-Z][A-Za-z0-9]*$/,ir:/^(?:[iuf]\d+|[iu]size|bool|[A-Z][A-Za-z0-9]*)$/};var NUM='(\\b\\d[\\d_]*(?:\\.\\d+)?(?:#?[iu](?:\\d+|size))?\\b)|([A-Za-z_][A-Za-z0-9_]*)';var RX={lean:'(--(?=\\s|$).*)|("(?:[^"\\\\]|\\\\.)*")|((?!))|'+NUM,rust:'(\\/\\/.*)|("(?:[^"\\\\]|\\\\.)*")|(\'[a-z_][a-z0-9_]*(?!\'))|'+NUM};RX.ir=RX.rust;function span(cls,t){return '<span class="bp-'+cls+'">'+esc(t)+'</span>';}function paint(src,lang,defs){var rx=new RegExp(RX[lang],'g'),out='',last=0,prev='',m,t,cls;while((m=rx.exec(src))){out+=esc(src.slice(last,m.index));t=m[0];cls='';if(m[1]){cls='m';}else if(m[2]){cls='s';}else if(m[3]){cls='l';}else if(m[4]){cls='n';}else{if(C[lang][t]){cls='c';}else if(K[lang][t]){cls='k';}else if(prev==='fn'||prev==='def'||prev==='theorem'||prev==='lemma'){cls='f';defs[t]=1;}else if(T[lang].test(t)){cls='t';}else if(src.charAt(rx.lastIndex)==='('||defs[t]){cls='f';}else if(t==='true'||t==='false'){cls='n';}prev=t;}out+=cls?span(cls,t):esc(t);last=rx.lastIndex;}return out+esc(src.slice(last));}var LAB=/^(Rust|MIR|LLVM IR|LLBC \(Charon\)|Lean \((?:Aeneas|ours)\)|goto \(Kani\)|AIR \(Verus\))(\s{2,})(.*)$/;function body(code,lang,defs){return /^[a-z][a-z0-9 ,]*:$/.test(code)?span('m',code):paint(code,lang,defs);}function lanes(text){var lang='',defs={},rows=text.split('\n'),out=[],i,m,ws;for(i=0;i<rows.length;i++){m=LAB.exec(rows[i]);if(m){lang=m[1]==='Rust'?'rust':(m[1].indexOf('Lean')===0?'lean':'ir');out.push(span(lang==='lean'?'gl':'gr',m[1])+m[2]+body(m[3],lang,defs));}else if(lang&&/^\s+\S/.test(rows[i])){ws=/^\s*/.exec(rows[i])[0];out.push(ws+body(rows[i].slice(ws.length),lang,defs));}else{out.push(esc(rows[i]));}}return out.join('\n');}function run(){var list=D.querySelectorAll('.essay-code code'),i,c,lang,text;for(i=0;i<list.length;i++){c=list[i];lang=(/language-(\w+)/.exec(c.className)||[])[1];text=c.textContent;if(lang==='rust'||lang==='lean'){c.innerHTML=paint(text,lang,{});}else if(lang==='text'){c.innerHTML=lanes(text);}}}if(D.readyState==='loading'){D.addEventListener('DOMContentLoaded',run);}else{run();}})();</script>
+
+<p><strong>We found no direct pass between Verus and Charon or Aeneas</strong> in the projects that we inspected. Our research records two neighbouring projects, which we report and did not run [6]. <a href="https://github.com/ilyasergey/vermilion" target="_blank" rel="noreferrer">Vermilion</a> is an experimental Lean back end for Verus, which turns each verification condition into a Lean theorem and provides no Lean model of the program. The <a href="https://github.com/cryspen/hax" target="_blank" rel="noreferrer">hax</a> toolchain recommends a Lean back end that runs Charon and Aeneas. Cedar's unmerged branch combines the two families indirectly, through statements transcribed by hand.</p>
+<p>Section 4 turns to the framework on the Rust side that exchanges text with MLIR.</p>
+<h2 id="4-the-pliron-and-mlir-map">4. The Pliron and MLIR map</h2>
+<p>This section locates Pliron beside MLIR. In the main essay, Pliron appears on one route, as a printer of MLIR text that VeIR reads, and Figure F5 shows the larger map to which that printer belongs.</p>
+<p>Pliron and MLIR exchange text in one direction. Pliron follows MLIR's design of operations, dialects and regions, and it is built in Rust. The crate <code>pliron-mlir-interop</code> prints Pliron's IR in MLIR's generic format, whereas no reader takes MLIR text back into Pliron. Rust itself is not built on MLIR: among the four languages of this series, Mojo is the one whose compiler is built on MLIR [7].</p>
+<p>The map originates in GPU compilers. <a href="https://github.com/NVIDIA/cuda-rust" target="_blank" rel="noreferrer">cuda-oxide</a>, an experimental compiler from NVIDIA, takes Rust MIR into Pliron, lowers it to code for NVIDIA GPUs, and also prints MLIR text. We inspected its source and did not run it. Figure F5 redraws the retargeting square of our mapping document on GPU kernel stacks [8]. In this square, one kernel reaches a GPU binary by two routes, directly through Pliron or through exported MLIR text, and for two targets.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 778" role="img" aria-labelledby="l20av2-title l20av2-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+<title id="l20av2-title">Pliron and MLIR: two routes from one kernel to a GPU binary</title>
+<desc id="l20av2-desc">A GPU kernel held in Pliron can reach a binary directly through Pliron's LLVM dialect, or as MLIR text through one printer that works one way. The NVIDIA route through Pliron exists in cuda-oxide. The AMD column and the two gates that would make the routes agree are proposals. We ran the same printer on our own library, and VeIR read its text. An experimental driver of ours constructs Pliron IR in Rust and prints MLIR text with no C++ library, and VeIR's interpreters returned the expected value on its three scalar modules.</desc>
+<defs>
+<marker id="l20av2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+<marker id="l20av2-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c44a37"/></marker>
+<marker id="l20av2-arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b8860b"/></marker>
+<marker id="l20av2-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4f9d69"/></marker>
+<marker id="l20av2-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+<marker id="l20av2-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#8b6fc0"/></marker>
+<style>
+.l20av2k { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
+.l20av2h { font-size: 14px; font-weight: 750; letter-spacing: 0.03em; }
+.l20av2s { font-size: 12.5px; font-weight: 650; }
+.l20av2r { font-size: 12px; opacity: 0.84; }
+.l20av2c { font-size: 12px; opacity: 0.84; text-anchor: middle; }
+.l20av2m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; }
+.l20av2mc { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; text-anchor: middle; }
+.l20av2e { font-size: 11px; opacity: 0.66; text-anchor: middle; font-style: italic; }
+.l20av2ax { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; opacity: 0.7; }
+.l20av2leg { font-size: 11.5px; opacity: 0.75; }
+.l20av2box { fill: rgba(128,128,128,0.07); stroke-width: 1.3; stroke: currentColor; }
+.l20av2sep { stroke-width: 1; opacity: 0.4; }
+.l20av2link { stroke: currentColor; stroke-width: 1.4; opacity: 0.62; fill: none; }
+.l20av2thin { stroke: currentColor; stroke-width: 1; opacity: 0.35; fill: none; }
+.l20av2opt { stroke: currentColor; stroke-width: 1.2; opacity: 0.5; stroke-dasharray: 5 4; fill: none; }
+.l20av2red { stroke: #c44a37; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l20av2redsolid { stroke: #c44a37; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l20av2gold { stroke: #b8860b; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.l20av2goldsolid { stroke: #b8860b; stroke-width: 1.8; fill: none; }
+.l20av2green { stroke: #4f9d69; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l20av2blue { stroke: #1fa8d6; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l20av2bluefat { stroke: #1fa8d6; stroke-width: 5; fill: none; opacity: 0.28; stroke-linecap: round; }
+.l20av2purple { stroke: #8b6fc0; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l20av2node { fill: rgba(128,128,128,0.10); stroke: currentColor; stroke-width: 1.2; }
+.l20av2dot { fill: currentColor; opacity: 0.75; }
+
+.l20av2xgreen { stroke: #4f9d69; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l20av2xblue { stroke: #1fa8d6; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l20av2xpurple { stroke: #8b6fc0; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l20av2tr { fill: #0b6a8c; opacity: 1; }
+.l20av2tl { fill: #5e44a0; opacity: 1; }
+.l20av2tg { fill: #2b7a4b; opacity: 1; }
+.l20av2tf { fill: #b23a27; opacity: 1; }
+.l20av2tk { fill: #8a6100; opacity: 1; }
+.l20av2k { fill: #8a6100; }
+.l20av2pe { fill: rgba(196,74,55,0.10); stroke: #b23a27; stroke-width: 1.3; }
+.l20av2pp { fill: rgba(79,157,105,0.10); stroke: #2b7a4b; stroke-width: 1.3; }
+[data-theme="dark"] .l20av2tr { fill: #6fd0f5; }
+[data-theme="dark"] .l20av2tl { fill: #b8a2e6; }
+[data-theme="dark"] .l20av2tg { fill: #7ccf98; }
+[data-theme="dark"] .l20av2tf { fill: #f2917f; }
+[data-theme="dark"] .l20av2tk { fill: #e3b341; }
+[data-theme="dark"] .l20av2k { fill: #e3b341; }
+[data-theme="dark"] .l20av2pe { fill: rgba(196,74,55,0.16); stroke: #f2917f; }
+[data-theme="dark"] .l20av2pp { fill: rgba(79,157,105,0.16); stroke: #7ccf98; }
+</style>
+</defs>
+<text class="l20av2k" x="430.0" y="22.0" xml:space="preserve">PLIRON AND MLIR: TWO ROUTES FROM ONE KERNEL TO A GPU BINARY, AND THE ONE EXPORT BETWEEN THEM</text>
+<text class="l20av2ax l20av2tr" x="142.0" y="62.0" style="text-anchor:middle" xml:space="preserve">ONE KERNEL, TWO IR FRAMEWORKS</text>
+<text class="l20av2ax" x="468.0" y="62.0" style="text-anchor:middle" xml:space="preserve">LOWERED FOR A TARGET</text>
+<text class="l20av2ax" x="752.0" y="62.0" style="text-anchor:middle" xml:space="preserve">THE BINARY</text>
+<rect class="l20av2node" x="20.0" y="90.0" width="244.0" height="128.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l20av2s" x="142.0" y="143.0" style="text-anchor:middle" xml:space="preserve">a GPU kernel in Pliron</text>
+<text class="l20av2c" x="142.0" y="158.0" style="text-anchor:middle" xml:space="preserve">an IR framework built in Rust;</text>
+<text class="l20av2c" x="142.0" y="173.0" style="text-anchor:middle" xml:space="preserve">accepted by its verifier</text>
+<rect class="l20av2node" x="20.0" y="308.0" width="244.0" height="128.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l20av2s" x="142.0" y="361.0" style="text-anchor:middle" xml:space="preserve">the same kernel as MLIR text</text>
+<text class="l20av2c" x="142.0" y="376.0" style="text-anchor:middle" xml:space="preserve">printed by pliron-mlir-interop:</text>
+<text class="l20av2c" x="142.0" y="391.0" style="text-anchor:middle" xml:space="preserve">one way, with no reader back</text>
+<rect class="l20av2node" x="368.0" y="90.0" width="200.0" height="44.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l20av2s" x="468.0" y="108.5" style="text-anchor:middle" xml:space="preserve">Pliron's LLVM dialect</text>
+<text class="l20av2c" x="468.0" y="123.5" style="text-anchor:middle" xml:space="preserve">with dialect-nvvm</text>
+<rect class="l20av2node" x="664.0" y="90.0" width="176.0" height="44.0" rx="5"/>
+<text class="l20av2s" x="752.0" y="108.5" style="text-anchor:middle" xml:space="preserve">PTX, then a cubin</text>
+<text class="l20av2c" x="752.0" y="123.5" style="text-anchor:middle" xml:space="preserve">NVIDIA</text>
+<path class="l20av2xblue" d="M265.0,112.0 L365.0,112.0" marker-end="url(#l20av2-arrow-blue)"/>
+<text class="l20av2e l20av2tr" x="315.0" y="106.0" style="text-anchor:middle" xml:space="preserve">lower for NVIDIA</text>
+<path class="l20av2xblue" d="M569.0,112.0 L661.0,112.0" marker-end="url(#l20av2-arrow-blue)"/>
+<text class="l20av2e l20av2tr" x="615.0" y="106.0" style="text-anchor:middle" xml:space="preserve">llc, nvptx</text>
+<rect class="l20av2node" x="368.0" y="174.0" width="200.0" height="44.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l20av2s" x="468.0" y="192.5" style="text-anchor:middle" xml:space="preserve">Pliron's LLVM dialect</text>
+<text class="l20av2c" x="468.0" y="207.5" style="text-anchor:middle" xml:space="preserve">with dialect-rocdl</text>
+<rect class="l20av2node" x="664.0" y="174.0" width="176.0" height="44.0" rx="5"/>
+<text class="l20av2s" x="752.0" y="192.5" style="text-anchor:middle" xml:space="preserve">an ELF file (hsaco)</text>
+<text class="l20av2c" x="752.0" y="207.5" style="text-anchor:middle" xml:space="preserve">AMD</text>
+<path class="l20av2gold" d="M265.0,196.0 L365.0,196.0" marker-end="url(#l20av2-arrow-gold)"/>
+<text class="l20av2e l20av2tk" x="315.0" y="190.0" style="text-anchor:middle" xml:space="preserve">lower for AMD</text>
+<path class="l20av2gold" d="M569.0,196.0 L661.0,196.0" marker-end="url(#l20av2-arrow-gold)"/>
+<text class="l20av2e l20av2tk" x="615.0" y="190.0" style="text-anchor:middle" xml:space="preserve">llc, amdgcn</text>
+<rect class="l20av2node" x="368.0" y="308.0" width="200.0" height="44.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l20av2s" x="468.0" y="326.5" style="text-anchor:middle" xml:space="preserve">MLIR's nvvm dialect</text>
+<text class="l20av2c" x="468.0" y="341.5" style="text-anchor:middle" xml:space="preserve">then LLVM IR</text>
+<rect class="l20av2node" x="664.0" y="308.0" width="176.0" height="44.0" rx="5"/>
+<text class="l20av2s" x="752.0" y="326.5" style="text-anchor:middle" xml:space="preserve">PTX, then a cubin</text>
+<text class="l20av2c" x="752.0" y="341.5" style="text-anchor:middle" xml:space="preserve">NVIDIA</text>
+<path class="l20av2gold" d="M265.0,330.0 L365.0,330.0" marker-end="url(#l20av2-arrow-gold)"/>
+<text class="l20av2e l20av2tk" x="315.0" y="324.0" style="text-anchor:middle" xml:space="preserve">lower in MLIR</text>
+<path class="l20av2gold" d="M569.0,330.0 L661.0,330.0" marker-end="url(#l20av2-arrow-gold)"/>
+<text class="l20av2e l20av2tk" x="615.0" y="324.0" style="text-anchor:middle" xml:space="preserve">mlir-opt</text>
+<rect class="l20av2node" x="368.0" y="392.0" width="200.0" height="44.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l20av2s" x="468.0" y="410.5" style="text-anchor:middle" xml:space="preserve">MLIR's rocdl dialect</text>
+<text class="l20av2c" x="468.0" y="425.5" style="text-anchor:middle" xml:space="preserve">then LLVM IR</text>
+<rect class="l20av2node" x="664.0" y="392.0" width="176.0" height="44.0" rx="5"/>
+<text class="l20av2s" x="752.0" y="410.5" style="text-anchor:middle" xml:space="preserve">an ELF file (hsaco)</text>
+<text class="l20av2c" x="752.0" y="425.5" style="text-anchor:middle" xml:space="preserve">AMD</text>
+<path class="l20av2gold" d="M265.0,414.0 L365.0,414.0" marker-end="url(#l20av2-arrow-gold)"/>
+<text class="l20av2e l20av2tk" x="315.0" y="408.0" style="text-anchor:middle" xml:space="preserve">lower in MLIR</text>
+<path class="l20av2gold" d="M569.0,414.0 L661.0,414.0" marker-end="url(#l20av2-arrow-gold)"/>
+<text class="l20av2e l20av2tk" x="615.0" y="408.0" style="text-anchor:middle" xml:space="preserve">mlir-opt</text>
+<path class="l20av2xblue" d="M142.0,219.0 L142.0,305.0" marker-end="url(#l20av2-arrow-blue)"/>
+<text class="l20av2e l20av2tr" x="152.0" y="258.0" style="text-anchor:start" xml:space="preserve">the export:</text>
+<text class="l20av2e l20av2tr" x="152.0" y="272.0" style="text-anchor:start" xml:space="preserve">text, one way</text>
+<text class="l20av2r" x="20.0" y="468.0" style="text-anchor:start" xml:space="preserve">Two gates, both proposed. D5: if Pliron's verifier accepts a kernel, MLIR's verifier accepts its export.</text>
+<text class="l20av2r" x="20.0" y="485.0" style="text-anchor:start" xml:space="preserve">D6: on each target, the two routes and a CPU reference agree on generated kernels.</text>
+<line class="l20av2sep" x1="14" y1="504" x2="846" y2="504" stroke="currentColor"/>
+<text class="l20av2ax l20av2tr" x="20.0" y="530.0" xml:space="preserve">WHAT WE RAN: THE SAME PRINTER, ON OUR OWN LIBRARY AND ON A DRIVER WITH NO C++</text>
+<rect class="l20av2node" x="20.0" y="550.0" width="244.0" height="44.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l20av2s" x="142.0" y="568.5" style="text-anchor:middle" xml:space="preserve">our library in Pliron</text>
+<text class="l20av2c" x="142.0" y="583.5" style="text-anchor:middle" xml:space="preserve">its LLVM dialect, from LLVM IR</text>
+<rect class="l20av2node" x="368.0" y="550.0" width="200.0" height="44.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l20av2s" x="468.0" y="568.5" style="text-anchor:middle" xml:space="preserve">MLIR text</text>
+<text class="l20av2c" x="468.0" y="583.5" style="text-anchor:middle" xml:space="preserve">14 of 28 parts read as printed</text>
+<rect class="l20av2node" x="664.0" y="550.0" width="176.0" height="44.0" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="l20av2s" x="752.0" y="568.5" style="text-anchor:middle" xml:space="preserve">VeIR, in Lean</text>
+<text class="l20av2c" x="752.0" y="583.5" style="text-anchor:middle" xml:space="preserve">28 of 28, one respelling</text>
+<path class="l20av2blue" d="M265.0,572.0 L365.0,572.0" marker-end="url(#l20av2-arrow-blue)"/>
+<text class="l20av2e l20av2tr" x="315.0" y="566.0" style="text-anchor:middle" xml:space="preserve">the same printer</text>
+<path class="l20av2blue" d="M569.0,572.0 L661.0,572.0" marker-end="url(#l20av2-arrow-blue)"/>
+<text class="l20av2e l20av2tr" x="615.0" y="566.0" style="text-anchor:middle" xml:space="preserve">VeIR's parser</text>
+<rect class="l20av2node" x="20.0" y="622.0" width="244.0" height="44.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l20av2s" x="142.0" y="640.5" style="text-anchor:middle" xml:space="preserve">our experimental driver</text>
+<text class="l20av2c" x="142.0" y="655.5" style="text-anchor:middle" xml:space="preserve">Pliron IR built in Rust; no C++</text>
+<rect class="l20av2node" x="368.0" y="622.0" width="200.0" height="44.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l20av2s" x="468.0" y="640.5" style="text-anchor:middle" xml:space="preserve">MLIR text</text>
+<text class="l20av2c" x="468.0" y="655.5" style="text-anchor:middle" xml:space="preserve">four small modules</text>
+<rect class="l20av2node" x="664.0" y="622.0" width="176.0" height="44.0" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
+<text class="l20av2s" x="752.0" y="640.5" style="text-anchor:middle" xml:space="preserve">VeIR's interpreters</text>
+<text class="l20av2c" x="752.0" y="655.5" style="text-anchor:middle" xml:space="preserve">3 scalar modules return 12</text>
+<path class="l20av2blue" d="M265.0,644.0 L365.0,644.0" marker-end="url(#l20av2-arrow-blue)"/>
+<text class="l20av2e l20av2tr" x="315.0" y="638.0" style="text-anchor:middle" xml:space="preserve">the same printer</text>
+<path class="l20av2blue" d="M569.0,644.0 L661.0,644.0" marker-end="url(#l20av2-arrow-blue)"/>
+<text class="l20av2e l20av2tr" x="615.0" y="638.0" style="text-anchor:middle" xml:space="preserve">parse, interpret</text>
+<line class="l20av2sep" x1="14" y1="688" x2="846" y2="688" stroke="currentColor"/>
+<text class="l20av2e" x="20.0" y="708.0" style="text-anchor:start" xml:space="preserve">The NVIDIA route through Pliron exists in cuda-oxide, an early alpha: we read it and did not run it. Its MLIR text goes to the</text>
+<text class="l20av2e" x="20.0" y="724.0" style="text-anchor:start" xml:space="preserve">CUTLASS compiler today. The AMD column and the gates are proposals of the mapping document. The driver does not compile</text>
+<text class="l20av2e" x="20.0" y="740.0" style="text-anchor:start" xml:space="preserve">Rust source; two of its scalar modules ran after one respelling, and its aggregate module is parsed and not interpreted.</text>
+<path class="l20av2xblue" d="M132.0,756 L154.0,756"/>
+<text class="l20av2leg" x="160.0" y="760.0" xml:space="preserve">exists upstream: read, not run by us</text>
+<path class="l20av2gold" d="M400.0,756 L422.0,756"/>
+<text class="l20av2leg" x="428.0" y="760.0" xml:space="preserve">proposed in the mapping document</text>
+<path class="l20av2blue" d="M644.0,756 L666.0,756"/>
+<text class="l20av2leg" x="672.0" y="760.0" xml:space="preserve">ran by us</text>
+</svg>
+<figcaption><strong>F5</strong> Pliron and MLIR. Two routes lead from one kernel to a GPU binary, and the export between them is text in one direction. Only the NVIDIA route through Pliron exists upstream. The lower strip is what we ran: the same printer on our own library and on an experimental driver with no C++, with VeIR as the reader.</figcaption>
+</figure>
+<p>Most of the square is a proposal. The NVIDIA route through Pliron exists upstream, in an early alpha. The AMD column is proposed, as are the two gates under which the square would commute. The first gate states that if Pliron's verifier accepts a kernel, MLIR's verifier accepts its export. The second states that, on each target, the two routes and a CPU reference agree on generated kernels.</p>
+<p>The lower strip is what we ran, in two experiments. In the first, we imported the LLVM IR of our library into Pliron and printed it with the same crate. The crate printed all 28 parts, and VeIR read 14 of them as printed and all 28 once the <code>overflowFlags</code> attribute was respelled, which Section 6 shows in the program text.</p>
+<p><strong>We built an experimental driver on Pliron with no C++.</strong> In the second experiment, a Rust program constructs Pliron operations through Pliron's Rust API, verifies them, and prints MLIR text with the published crates <code>pliron</code> and <code>pliron-llvm</code> 0.20.0 and <code>pliron-mlir-interop</code> 0.1.0. The driver contains no LLVM importer, and it links neither LLVM nor MLIR: its only dynamic dependencies are <code>libc</code> and <code>libgcc_s</code>.</p>
+<p>The driver produced four small modules, each of which defines a <code>main</code> that returns 12. VeIR read the exclusive-or module as printed and the two addition modules after the same respelling, and both of its interpreters returned 12 on all three. The fourth module constructs an aggregate constant, which VeIR parses and prints after the respelling but does not interpret. The driver does not compile Rust source, and the return of its text through LLVM IR is a separate route that uses LLVM's tools.</p>
+<p>Part 3 now descends to the street view, beginning at the LLBC layer.</p>
+<h2 id="5-street-view-at-the-llbc-layer">5. Street view at the LLBC layer</h2>
+<p>This section shows program text for the proof workflow of approach 1 of the main essay, Charon and Aeneas. Figure F6 shows <code>choose</code> at each pass, and the table lists what each pass preserves and discards.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 714" role="img" aria-labelledby="l21av2-title l21av2-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+<title id="l21av2-title">Street view, LLBC layer: the borrow program</title>
+<desc id="l21av2-desc">The lifetime leaves the body in MIR and stays in the signature in LLBC. In Lean no reference is left: choose returns a value and a function that takes the value later assigned through the borrow. The theorem about zero_one is checked by the kernel.</desc>
+<defs>
+<marker id="l21av2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+<marker id="l21av2-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c44a37"/></marker>
+<marker id="l21av2-arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b8860b"/></marker>
+<marker id="l21av2-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4f9d69"/></marker>
+<marker id="l21av2-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+<marker id="l21av2-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#8b6fc0"/></marker>
+<style>
+.l21av2k { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
+.l21av2h { font-size: 14px; font-weight: 750; letter-spacing: 0.03em; }
+.l21av2s { font-size: 12.5px; font-weight: 650; }
+.l21av2r { font-size: 12px; opacity: 0.84; }
+.l21av2c { font-size: 12px; opacity: 0.84; text-anchor: middle; }
+.l21av2m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; }
+.l21av2mc { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; text-anchor: middle; }
+.l21av2e { font-size: 11px; opacity: 0.66; text-anchor: middle; font-style: italic; }
+.l21av2ax { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; opacity: 0.7; }
+.l21av2leg { font-size: 11.5px; opacity: 0.75; }
+.l21av2box { fill: rgba(128,128,128,0.07); stroke-width: 1.3; stroke: currentColor; }
+.l21av2sep { stroke-width: 1; opacity: 0.4; }
+.l21av2link { stroke: currentColor; stroke-width: 1.4; opacity: 0.62; fill: none; }
+.l21av2thin { stroke: currentColor; stroke-width: 1; opacity: 0.35; fill: none; }
+.l21av2opt { stroke: currentColor; stroke-width: 1.2; opacity: 0.5; stroke-dasharray: 5 4; fill: none; }
+.l21av2red { stroke: #c44a37; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l21av2redsolid { stroke: #c44a37; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l21av2gold { stroke: #b8860b; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.l21av2goldsolid { stroke: #b8860b; stroke-width: 1.8; fill: none; }
+.l21av2green { stroke: #4f9d69; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l21av2blue { stroke: #1fa8d6; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l21av2bluefat { stroke: #1fa8d6; stroke-width: 5; fill: none; opacity: 0.28; stroke-linecap: round; }
+.l21av2purple { stroke: #8b6fc0; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l21av2node { fill: rgba(128,128,128,0.10); stroke: currentColor; stroke-width: 1.2; }
+.l21av2dot { fill: currentColor; opacity: 0.75; }
+
+.l21av2xgreen { stroke: #4f9d69; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l21av2xblue { stroke: #1fa8d6; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l21av2xpurple { stroke: #8b6fc0; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l21av2vblue { stroke: #1fa8d6; stroke-width: 2.5; stroke-dasharray: 0.1 5.4; stroke-linecap: round; fill: none; }
+.l21av2vpurple { stroke: #8b6fc0; stroke-width: 2.5; stroke-dasharray: 0.1 5.4; stroke-linecap: round; fill: none; }
+.l21av2kline { stroke: currentColor; stroke-width: 1.5; fill: none; opacity: 0.8; }
+.l21av2hl { stroke: #8b6fc0; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; fill: none; opacity: 0.2; }
+.l21av2tr { fill: #0b6a8c; opacity: 1; }
+.l21av2tl { fill: #5e44a0; opacity: 1; }
+.l21av2tg { fill: #2b7a4b; opacity: 1; }
+.l21av2tf { fill: #b23a27; opacity: 1; }
+.l21av2tk { fill: #8a6100; opacity: 1; }
+.l21av2k { fill: #8a6100; }
+.l21av2pe { fill: rgba(196,74,55,0.10); stroke: #b23a27; stroke-width: 1.3; }
+.l21av2pp { fill: rgba(79,157,105,0.10); stroke: #2b7a4b; stroke-width: 1.3; }
+[data-theme="dark"] .l21av2tr { fill: #6fd0f5; }
+[data-theme="dark"] .l21av2tl { fill: #b8a2e6; }
+[data-theme="dark"] .l21av2tg { fill: #7ccf98; }
+[data-theme="dark"] .l21av2tf { fill: #f2917f; }
+[data-theme="dark"] .l21av2tk { fill: #e3b341; }
+[data-theme="dark"] .l21av2k { fill: #e3b341; }
+[data-theme="dark"] .l21av2pe { fill: rgba(196,74,55,0.16); stroke: #f2917f; }
+[data-theme="dark"] .l21av2pp { fill: rgba(79,157,105,0.16); stroke: #7ccf98; }
+</style>
+</defs>
+<text class="l21av2k" x="430.0" y="22.0" xml:space="preserve">STREET VIEW · THE LLBC LAYER · choose, FROM A RETURNED BORROW TO A VALUE AND A FUNCTION</text>
+<text class="l21av2ax l21av2tr" x="20.0" y="74.0" xml:space="preserve">RUST</text>
+<rect class="l21av2node" x="20.0" y="86.0" width="820.0" height="60" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l21av2m" x="30.0" y="105.0" xml:space="preserve">pub fn choose&lt;'a&gt;(b: bool, x: &amp;'a mut u32, y: &amp;'a mut u32) -&gt; &amp;'a mut u32 {</text>
+<text class="l21av2m" x="30.0" y="121.0" xml:space="preserve">    if b { x } else { y }</text>
+<text class="l21av2m" x="30.0" y="137.0" xml:space="preserve">}</text>
+<text class="l21av2ax l21av2tr" x="20.0" y="190.0" xml:space="preserve">MIR: THE LIFETIME IS GONE FROM THE BODY</text>
+<text class="l21av2e l21av2tf" x="770.0" y="190.0" style="text-anchor:end" xml:space="preserve">regions erased</text>
+<rect class="l21av2node" x="20.0" y="202.0" width="820.0" height="28" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l21av2m" x="30.0" y="221.0" xml:space="preserve">fn choose(_1: bool, _2: &amp;mut u32, _3: &amp;mut u32) -&gt; &amp;mut u32</text>
+<path class="l21av2blue" d="M805.0,147.0 L805.0,199.0" marker-end="url(#l21av2-arrow-blue)"/>
+<text class="l21av2ax l21av2tr" x="20.0" y="274.0" xml:space="preserve">LLBC (CHARON): REGIONS STAY IN THE SIGNATURE</text>
+<text class="l21av2e l21av2tf" x="770.0" y="274.0" style="text-anchor:end" xml:space="preserve">no record of the borrow check</text>
+<rect class="l21av2node" x="20.0" y="286.0" width="820.0" height="44" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l21av2m" x="30.0" y="305.0" xml:space="preserve">pub fn choose&lt;'a&gt;(b: bool, x: &amp;'a mut u32, y: &amp;'a mut u32) -&gt; &amp;'a mut u32</text>
+<text class="l21av2m" x="30.0" y="321.0" xml:space="preserve">z = choose&lt;'7&gt;(move _7, move _8, move _10)</text>
+<path class="l21av2blue" d="M805.0,231.0 L805.0,283.0" marker-end="url(#l21av2-arrow-blue)"/>
+<text class="l21av2ax l21av2tl" x="20.0" y="374.0" xml:space="preserve">LEAN (AENEAS): NO REFERENCE IS LEFT</text>
+<text class="l21av2e l21av2tf" x="770.0" y="374.0" style="text-anchor:end" xml:space="preserve">memory and addresses dropped</text>
+<rect class="l21av2node" x="20.0" y="386.0" width="820.0" height="108" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="l21av2m" x="30.0" y="405.0" xml:space="preserve">def choose (b : Bool) (x : U32) (y : U32) : Result (U32 × (U32 → (U32 × U32))) := do</text>
+<text class="l21av2m" x="30.0" y="421.0" xml:space="preserve">  if b</text>
+<text class="l21av2m" x="30.0" y="437.0" xml:space="preserve">  then let back := fun x1 =&gt; (x1, y)</text>
+<text class="l21av2m" x="30.0" y="453.0" xml:space="preserve">       ok (x, back)</text>
+<text class="l21av2m" x="30.0" y="469.0" xml:space="preserve">  else let back := fun y1 =&gt; (x, y1)</text>
+<text class="l21av2m" x="30.0" y="485.0" xml:space="preserve">       ok (y, back)</text>
+<path class="l21av2blue" d="M805.0,331.0 L805.0,383.0" marker-end="url(#l21av2-arrow-blue)"/>
+<text class="l21av2ax l21av2tg" x="20.0" y="538.0" xml:space="preserve">LEAN, PROVED BY US, CHECKED BY THE KERNEL</text>
+<rect class="l21av2node" x="20.0" y="550.0" width="820.0" height="28" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
+<text class="l21av2m" x="30.0" y="569.0" xml:space="preserve">zero_one b x y = ok (if b then (0#u32, y) else (x, 0#u32))</text>
+<path class="l21av2blue" d="M805.0,495.0 L805.0,547.0" marker-end="url(#l21av2-arrow-blue)"/>
+<text class="l21av2e" x="20.0" y="614.0" style="text-anchor:start" xml:space="preserve">The function named back is what the borrow became: it takes the value that is later assigned through the reference.</text>
+<text class="l21av2e" x="20.0" y="630.0" style="text-anchor:start" xml:space="preserve">A version of choose that returns y on both branches makes the unchanged proof fail.</text>
+<path class="l21av2blue" d="M334.0,660 L356.0,660"/>
+<text class="l21av2leg" x="362.0" y="664.0" xml:space="preserve">Rust to Lean: a step we ran</text>
+</svg>
+<figcaption><strong>F6</strong> The borrow at the LLBC layer. The lifetime leaves the body in MIR and remains in the signature in LLBC. In Lean no reference remains: choose returns the chosen value and a function that carries the update back.</figcaption>
+</figure>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Pass</th>
+<th>Preserved</th>
+<th>Discarded</th>
+<th>Assumed, not checked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MIR to ULLBC</td>
+<td>the control-flow graph, types, regions in signatures, and the unwind target of an ordinary call</td>
+<td>the message and the unwind edge of a call to a panic entry point</td>
+<td>Charon</td>
+</tr>
+<tr>
+<td>ULLBC to LLBC</td>
+<td>behaviour</td>
+<td>the graph, which becomes <code>loop</code>, <code>if</code>, <code>break</code> and <code>continue</code></td>
+<td>the restructuring pass</td>
+</tr>
+<tr>
+<td>LLBC to pure Lean</td>
+<td>values, the order of computation, integer bounds as failures</td>
+<td>memory, addresses, aliasing, and the kind of abort</td>
+<td>the translation itself</td>
+</tr>
+<tr>
+<td>Lean function to theorem</td>
+<td></td>
+<td></td>
+<td>Lean's kernel and three standard axioms</td>
+</tr>
+</tbody>
+</table></div>
+<p>The borrow becomes a function. In Lean, <code>choose</code> returns a pair, whose first component is the chosen value. Its second component is a function named <code>back</code>, which takes the value that is later assigned through the reference and returns the new <code>x</code> and <code>y</code>. The theorem about <code>zero_one</code> depends on it: a version of <code>choose</code> that returns <code>y</code> on both branches makes the unchanged proof fail. In total, the Lean development of this run contains 18 proof declarations, which include helper lemmas and one theorem about a supplementary example.</p>
+<p>The loop takes a different form in every tool. The listing shows the loop of <code>sum_below</code> at this layer and in the neighbouring tools.</p>
+<div class="essay-code"><pre><code class="language-text">MIR             bb4: { _3 = move (_8.0: u32); goto -&gt; bb1; }
+LLBC (Charon)   loop { ... continue 0 } else { break 0 }
+Lean (Aeneas)   loop (fun (s1, i1) =&gt; sum_below_loop.body n s1 i1) (s, i)
+goto (Kani)     1: ... IF var_4 = 0 THEN GOTO 5 ... GOTO 1
+AIR (Verus)     (havoc s@) (havoc i@) (assume &lt;invariant&gt;)
+                (assume (not (&lt; i@ n!)))
+LLVM IR         no loop at level 2 with checks off:
+                zext to i33, mul i33, lshr i33 1, trunc
+</code></pre></div>
+<p>Charon reconstructs the loop from jumps, and Aeneas retains it as a function applied to the loop body, whereas Verus cuts it at the invariant. At optimization level 2 with checks off, the optimizer replaces it by a closed form.</p>
+<p>The build flags are part of the translation. With overflow checks off, the same Rust text yields a second Lean function, which wraps and never fails. For this function we proved the opposite of the property: <code>f</code> applied to 1073741824 returns −2147483646.</p>
+<p>Aeneas covers a defined subset of Rust. The table lists what we found in its README and in its source at the pinned revision, together with the outcome of our one probe.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>State at the revision that we inspected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unsafe code and concurrency</td>
+<td>outside the subset. The README plans to remove this limit through work on separation logic</td>
+</tr>
+<tr>
+<td>Raw pointers</td>
+<td>a dereference is refused, according to the source. Our probe stopped earlier, at the creation of the pointer (<code>&amp;raw mut</code>)</td>
+</tr>
+<tr>
+<td>Function pointers, floats, unions and unwinding</td>
+<td>not supported</td>
+</tr>
+<tr>
+<td>Nested loops</td>
+<td>a <code>return</code> inside one, or a <code>break</code> or <code>continue</code> to an outer loop, is not supported yet</td>
+</tr>
+<tr>
+<td>Generic types</td>
+<td>instantiating one with a mutable reference is not supported yet</td>
+</tr>
+<tr>
+<td>Nested mutable borrows</td>
+<td>refused in several places, although some signatures pass</td>
+</tr>
+<tr>
+<td>Traits and closures</td>
+<td>test inputs and generated Lean exist</td>
+</tr>
+<tr>
+<td>Async code</td>
+<td>not tested by us, and our research holds no finding on it</td>
+</tr>
+</tbody>
+</table></div>
+<p>Section 6 moves one layer down, to the text that VeIR reads.</p>
+<h2 id="6-street-view-at-the-mlir-layer">6. Street view at the MLIR layer</h2>
+<p>This section shows the function <code>f</code> for approach 2, VeIR and Pliron, in the five forms of Figure F7. They are the Rust text, the LLVM IR at level 2, the text that Pliron's crate prints, the MLIR text that VeIR reads, and the result of VeIR's own lowering to RISC-V.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 794" role="img" aria-labelledby="l22av3-title l22av3-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+<title id="l22av3-title">Street view, MLIR layer: the function f</title>
+<desc id="l22av3-desc">At optimization level 2 the branch and the call are gone from the LLVM IR of f. The same operations reach VeIR one per line as MLIR text. Pliron's printer spells the overflow flags differently, and VeIR reads its text after that attribute is respelled.</desc>
+<defs>
+<marker id="l22av3-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+<marker id="l22av3-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c44a37"/></marker>
+<marker id="l22av3-arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b8860b"/></marker>
+<marker id="l22av3-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4f9d69"/></marker>
+<marker id="l22av3-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+<marker id="l22av3-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#8b6fc0"/></marker>
+<style>
+.l22av3k { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
+.l22av3h { font-size: 14px; font-weight: 750; letter-spacing: 0.03em; }
+.l22av3s { font-size: 12.5px; font-weight: 650; }
+.l22av3r { font-size: 12px; opacity: 0.84; }
+.l22av3c { font-size: 12px; opacity: 0.84; text-anchor: middle; }
+.l22av3m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; }
+.l22av3mc { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; text-anchor: middle; }
+.l22av3e { font-size: 11px; opacity: 0.66; text-anchor: middle; font-style: italic; }
+.l22av3ax { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; opacity: 0.7; }
+.l22av3leg { font-size: 11.5px; opacity: 0.75; }
+.l22av3box { fill: rgba(128,128,128,0.07); stroke-width: 1.3; stroke: currentColor; }
+.l22av3sep { stroke-width: 1; opacity: 0.4; }
+.l22av3link { stroke: currentColor; stroke-width: 1.4; opacity: 0.62; fill: none; }
+.l22av3thin { stroke: currentColor; stroke-width: 1; opacity: 0.35; fill: none; }
+.l22av3opt { stroke: currentColor; stroke-width: 1.2; opacity: 0.5; stroke-dasharray: 5 4; fill: none; }
+.l22av3red { stroke: #c44a37; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l22av3redsolid { stroke: #c44a37; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l22av3gold { stroke: #b8860b; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.l22av3goldsolid { stroke: #b8860b; stroke-width: 1.8; fill: none; }
+.l22av3green { stroke: #4f9d69; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l22av3blue { stroke: #1fa8d6; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l22av3bluefat { stroke: #1fa8d6; stroke-width: 5; fill: none; opacity: 0.28; stroke-linecap: round; }
+.l22av3purple { stroke: #8b6fc0; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l22av3node { fill: rgba(128,128,128,0.10); stroke: currentColor; stroke-width: 1.2; }
+.l22av3dot { fill: currentColor; opacity: 0.75; }
+
+.l22av3xgreen { stroke: #4f9d69; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l22av3xblue { stroke: #1fa8d6; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l22av3xpurple { stroke: #8b6fc0; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l22av3vblue { stroke: #1fa8d6; stroke-width: 2.5; stroke-dasharray: 0.1 5.4; stroke-linecap: round; fill: none; }
+.l22av3vpurple { stroke: #8b6fc0; stroke-width: 2.5; stroke-dasharray: 0.1 5.4; stroke-linecap: round; fill: none; }
+.l22av3kline { stroke: currentColor; stroke-width: 1.5; fill: none; opacity: 0.8; }
+.l22av3hl { stroke: #8b6fc0; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; fill: none; opacity: 0.2; }
+.l22av3tr { fill: #0b6a8c; opacity: 1; }
+.l22av3tl { fill: #5e44a0; opacity: 1; }
+.l22av3tg { fill: #2b7a4b; opacity: 1; }
+.l22av3tf { fill: #b23a27; opacity: 1; }
+.l22av3tk { fill: #8a6100; opacity: 1; }
+.l22av3k { fill: #8a6100; }
+.l22av3pe { fill: rgba(196,74,55,0.10); stroke: #b23a27; stroke-width: 1.3; }
+.l22av3pp { fill: rgba(79,157,105,0.10); stroke: #2b7a4b; stroke-width: 1.3; }
+[data-theme="dark"] .l22av3tr { fill: #6fd0f5; }
+[data-theme="dark"] .l22av3tl { fill: #b8a2e6; }
+[data-theme="dark"] .l22av3tg { fill: #7ccf98; }
+[data-theme="dark"] .l22av3tf { fill: #f2917f; }
+[data-theme="dark"] .l22av3tk { fill: #e3b341; }
+[data-theme="dark"] .l22av3k { fill: #e3b341; }
+[data-theme="dark"] .l22av3pe { fill: rgba(196,74,55,0.16); stroke: #f2917f; }
+[data-theme="dark"] .l22av3pp { fill: rgba(79,157,105,0.16); stroke: #7ccf98; }
+</style>
+</defs>
+<text class="l22av3k" x="430.0" y="22.0" xml:space="preserve">STREET VIEW · THE MLIR LAYER · f AS RUST, AS LLVM IR, AS PLIRON'S TEXT AND AS THE TEXT VeIR READS</text>
+<text class="l22av3ax l22av3tr" x="20.0" y="74.0" xml:space="preserve">RUST</text>
+<rect class="l22av3node" x="20.0" y="86.0" width="780.0" height="44" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l22av3m" x="30.0" y="105.0" xml:space="preserve">let x = a + 1;</text>
+<text class="l22av3m" x="30.0" y="121.0" xml:space="preserve">if x &gt; 0 { y = g(x); } else { y = 0; }</text>
+<text class="l22av3ax l22av3tr" x="20.0" y="174.0" xml:space="preserve">LLVM IR, LEVEL 2, CHECKS OFF</text>
+<text class="l22av3e l22av3tf" x="730.0" y="174.0" style="text-anchor:end" xml:space="preserve">the branch and the call to g are gone</text>
+<rect class="l22av3node" x="20.0" y="186.0" width="780.0" height="76" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l22av3m" x="30.0" y="205.0" xml:space="preserve">%_3 = icmp ult i32 %a, 2147483647</text>
+<text class="l22av3m" x="30.0" y="221.0" xml:space="preserve">%x = shl nuw i32 %a, 1</text>
+<text class="l22av3m" x="30.0" y="237.0" xml:space="preserve">%_0.i = add i32 %x, 2</text>
+<text class="l22av3m" x="30.0" y="253.0" xml:space="preserve">%y.sroa.0.0 = select i1 %_3, i32 %_0.i, i32 0</text>
+<text class="l22av3ax l22av3tr" x="20.0" y="306.0" xml:space="preserve">PLIRON'S PRINTER: THE SAME TWO OPERATIONS (TYPES OMITTED)</text>
+<text class="l22av3e l22av3tf" x="730.0" y="306.0" style="text-anchor:end" xml:space="preserve">VeIR expects 2 : i32 and 0 : i32</text>
+<rect class="l22av3node" x="20.0" y="318.0" width="780.0" height="44" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l22av3m" x="30.0" y="337.0" xml:space="preserve">%x_v4 = "llvm.shl"(%v0, %v3) &lt;{overflowFlags = #llvm.overflow&lt;nuw&gt;}&gt;</text>
+<text class="l22av3m" x="30.0" y="353.0" xml:space="preserve">%_0_i_v6 = "llvm.add"(%x_v4, %v5) &lt;{overflowFlags = #llvm.overflow&lt;none&gt;}&gt;</text>
+<text class="l22av3ax l22av3tl" x="20.0" y="406.0" xml:space="preserve">MLIR GENERIC TEXT FROM mlir-translate, WHAT VeIR READS</text>
+<text class="l22av3e l22av3tf" x="730.0" y="406.0" style="text-anchor:end" xml:space="preserve">the same operations, one per line</text>
+<rect class="l22av3node" x="20.0" y="418.0" width="780.0" height="76" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="l22av3m" x="30.0" y="437.0" xml:space="preserve">%6 = "llvm.icmp"(%arg1, %2) &lt;{predicate = 6 : i64}&gt; : (i32, i32) -&gt; i1</text>
+<text class="l22av3m" x="30.0" y="453.0" xml:space="preserve">%7 = "llvm.shl"(%arg1, %3) &lt;{overflowFlags = 2 : i32}&gt; : (i32, i32) -&gt; i32</text>
+<text class="l22av3m" x="30.0" y="469.0" xml:space="preserve">%8 = "llvm.add"(%7, %4) &lt;{overflowFlags = 0 : i32}&gt; : (i32, i32) -&gt; i32</text>
+<text class="l22av3m" x="30.0" y="485.0" xml:space="preserve">%9 = "llvm.select"(%6, %8, %5) &lt;{...}&gt; : (i1, i32, i32) -&gt; i32</text>
+<text class="l22av3ax l22av3tl" x="20.0" y="538.0" xml:space="preserve">VeIR, AFTER ITS RISC-V LOWERING (TYPES OMITTED)</text>
+<text class="l22av3e l22av3tf" x="730.0" y="538.0" style="text-anchor:end" xml:space="preserve">no theorem relates this to the text above</text>
+<rect class="l22av3node" x="20.0" y="550.0" width="780.0" height="92" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="l22av3m" x="30.0" y="569.0" xml:space="preserve">%98 = "riscv.li"() &lt;{"value" = 2147483647 : i64}&gt;</text>
+<text class="l22av3m" x="30.0" y="585.0" xml:space="preserve">%105 = "riscv.sltu"(%101, %98)</text>
+<text class="l22av3m" x="30.0" y="601.0" xml:space="preserve">%86 = "riscv.slliw"(%arg7_0) &lt;{"value" = 1 : i64}&gt;</text>
+<text class="l22av3m" x="30.0" y="617.0" xml:space="preserve">%89 = "riscv.addiw"(%86) &lt;{"value" = 2 : i64}&gt;</text>
+<text class="l22av3m" x="30.0" y="633.0" xml:space="preserve">%93 = "riscv.czeroeqz"(%89, %105)</text>
+<path class="l22av3link" d="M765.0,131.0 L765.0,183.0" marker-end="url(#l22av3-arrow)"/>
+<path class="l22av3link" d="M765.0,263.0 L765.0,315.0" marker-end="url(#l22av3-arrow)"/>
+<path class="l22av3blue" d="M 800 224.0 H 822 V 456.0 H 803" marker-end="url(#l22av3-arrow-blue)"/>
+<path class="l22av3gold" d="M765.0,363.0 L765.0,415.0" marker-end="url(#l22av3-arrow-gold)"/>
+<path class="l22av3blue" d="M765.0,495.0 L765.0,547.0" marker-end="url(#l22av3-arrow-blue)"/>
+<text class="l22av3e" x="20.0" y="678.0" style="text-anchor:start" xml:space="preserve">The panels show the lines of f only, and types are omitted where a heading says so.</text>
+<text class="l22av3e" x="20.0" y="694.0" style="text-anchor:start" xml:space="preserve">The shift by 1 and the addition of 2 are the immediates of slliw and addiw: 2 * (a + 1) is still there after the lowering.</text>
+<text class="l22av3e" x="20.0" y="710.0" style="text-anchor:start" xml:space="preserve">Back to Rust: VeIR prints MLIR text, which returns to Pliron through LLVM IR. No reader takes it into Pliron directly.</text>
+<path class="l22av3link" d="M102.0,740 L124.0,740"/>
+<text class="l22av3leg" x="130.0" y="744.0" xml:space="preserve">a step on the Rust side</text>
+<path class="l22av3blue" d="M292.0,740 L314.0,740"/>
+<text class="l22av3leg" x="320.0" y="744.0" xml:space="preserve">Rust to Lean: a step we ran</text>
+<path class="l22av3gold" d="M506.0,740 L528.0,740"/>
+<text class="l22av3leg" x="534.0" y="744.0" xml:space="preserve">read after one attribute is respelled</text>
+</svg>
+<figcaption><strong>F7</strong> The function f at the MLIR layer. The branch and the call to g are absent at level 2. Pliron&#x27;s crate spells the overflow flags in a form that VeIR does not read. The RISC-V lines retain the shift by 1 and the addition of 2, and no theorem relates them to the text that VeIR read.</figcaption>
+</figure>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Pass</th>
+<th>Preserved</th>
+<th>Discarded</th>
+<th>Assumed, not checked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LLVM IR to MLIR text</td>
+<td>the operations and attributes that the <code>llvm</code> dialect represents, with <code>nsw</code> and <code>nuw</code></td>
+<td>the <code>samesign</code> flag of a comparison, and the spelling of the data layout line</td>
+<td><code>mlir-translate</code> and <code>mlir-opt</code></td>
+</tr>
+<tr>
+<td>MLIR text to VeIR</td>
+<td>every variant of our library, overflow intrinsics included</td>
+<td>debug intrinsics, inline assembly and alias-scope metadata, which the reader rejects</td>
+<td>VeIR's reader, and the well-formedness witness that the tool admits</td>
+</tr>
+<tr>
+<td>VeIR's interpreter</td>
+<td>114 returned values on this route, none differing from native Rust</td>
+<td>a meaning for the overflow intrinsic</td>
+<td>Lean's compiler, since the interpreter runs as compiled code</td>
+</tr>
+<tr>
+<td>LLVM IR to Pliron</td>
+<td>instructions and types of a subset, with <code>nsw</code> and <code>nuw</code></td>
+<td>every parameter attribute, with <code>noalias</code>, <code>byval</code> and <code>sret</code> among them</td>
+<td>Pliron's importer</td>
+</tr>
+<tr>
+<td>Pliron to MLIR text</td>
+<td><code>nsw</code> and <code>nuw</code></td>
+<td>the target layout and triple</td>
+<td>the published crate, and our respelling of one attribute</td>
+</tr>
+<tr>
+<td>VeIR to LLVM IR to Pliron</td>
+<td>all 28 parts, on scalar code</td>
+<td>the target layout, unless it is carried along</td>
+<td><code>mlir-translate</code> and Pliron's importer</td>
+</tr>
+</tbody>
+</table></div>
+<p>The counts belong to two routes. Through <code>mlir-translate</code>, VeIR's interpreter returned 114 values, each equal to the value of native Rust. Through Pliron's printer, we called the interpreter 32 times on the respelled text. The interpreter with choice trees returned 24 values, all equal to those of native Rust. It failed on the eight calls of <code>f</code> with overflow checks on, among them inputs on which native Rust succeeds. The default interpreter could not interpret the call wrapper in any of the 32 cases. The count of 28 therefore measures parts that VeIR read, and not calls that it interpreted.</p>
+<p>The interpreter reproduces the overflow. With checks off, <code>f(5)</code> is 12, <code>f(-1)</code> is 0, and <code>f(1073741823)</code> is the negative number <code>0x80000000</code>. With checks on, the interpreter stops at the overflow intrinsic.</p>
+<p>Not every discarded attribute is harmless. In a second, independent run, we prepared seven small LLVM programs whose behaviour depends on a discarded attribute or on the layout. One passes a structure <code>byval</code>: the original returns 7, and after the route through Pliron it returns 99, because the callee now assigns into the caller's object. Another reads the offset of a field: the original layout gives 8, and without the layout the export folds the offset to 4. The layout must therefore be carried into the MLIR text before the export, because a layout line that is restored afterwards cannot undo an offset that is already folded.</p>
+<p>On scalar code, the same run found no difference across 34 programs, on any input that it enumerated. The <code>samesign</code> flag is a different case, because discarding a flag whose only effect is to make some results poison can be a permitted refinement.</p>
+<p>Section 7 remains on the same LLVM IR and follows a dataflow fact.</p>
+<h2 id="7-street-view-at-the-llvm-layer">7. Street view at the LLVM layer</h2>
+<p>This section follows the overflow check of <code>f</code> for approach 3, PhASAR. Figure F8 shows the line at which the taint flow ends. VeIR reads the same LLVM IR, translated into MLIR text, and its interpreter stops at the same line.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 666" role="img" aria-labelledby="l23av2-title l23av2-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+<title id="l23av2-title">Street view, LLVM layer: the overflow check</title>
+<desc id="l23av2-desc">The overflow check is an assert in MIR and an intrinsic with a branch in LLVM IR. PhASAR's taint flow ends at that intrinsic, and VeIR's interpreter stops at the same operation. No fact of PhASAR becomes a statement in Lean.</desc>
+<defs>
+<marker id="l23av2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+<marker id="l23av2-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c44a37"/></marker>
+<marker id="l23av2-arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b8860b"/></marker>
+<marker id="l23av2-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4f9d69"/></marker>
+<marker id="l23av2-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+<marker id="l23av2-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#8b6fc0"/></marker>
+<style>
+.l23av2k { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
+.l23av2h { font-size: 14px; font-weight: 750; letter-spacing: 0.03em; }
+.l23av2s { font-size: 12.5px; font-weight: 650; }
+.l23av2r { font-size: 12px; opacity: 0.84; }
+.l23av2c { font-size: 12px; opacity: 0.84; text-anchor: middle; }
+.l23av2m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; }
+.l23av2mc { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; text-anchor: middle; }
+.l23av2e { font-size: 11px; opacity: 0.66; text-anchor: middle; font-style: italic; }
+.l23av2ax { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; opacity: 0.7; }
+.l23av2leg { font-size: 11.5px; opacity: 0.75; }
+.l23av2box { fill: rgba(128,128,128,0.07); stroke-width: 1.3; stroke: currentColor; }
+.l23av2sep { stroke-width: 1; opacity: 0.4; }
+.l23av2link { stroke: currentColor; stroke-width: 1.4; opacity: 0.62; fill: none; }
+.l23av2thin { stroke: currentColor; stroke-width: 1; opacity: 0.35; fill: none; }
+.l23av2opt { stroke: currentColor; stroke-width: 1.2; opacity: 0.5; stroke-dasharray: 5 4; fill: none; }
+.l23av2red { stroke: #c44a37; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l23av2redsolid { stroke: #c44a37; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l23av2gold { stroke: #b8860b; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.l23av2goldsolid { stroke: #b8860b; stroke-width: 1.8; fill: none; }
+.l23av2green { stroke: #4f9d69; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l23av2blue { stroke: #1fa8d6; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l23av2bluefat { stroke: #1fa8d6; stroke-width: 5; fill: none; opacity: 0.28; stroke-linecap: round; }
+.l23av2purple { stroke: #8b6fc0; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l23av2node { fill: rgba(128,128,128,0.10); stroke: currentColor; stroke-width: 1.2; }
+.l23av2dot { fill: currentColor; opacity: 0.75; }
+
+.l23av2xgreen { stroke: #4f9d69; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l23av2xblue { stroke: #1fa8d6; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l23av2xpurple { stroke: #8b6fc0; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l23av2vblue { stroke: #1fa8d6; stroke-width: 2.5; stroke-dasharray: 0.1 5.4; stroke-linecap: round; fill: none; }
+.l23av2vpurple { stroke: #8b6fc0; stroke-width: 2.5; stroke-dasharray: 0.1 5.4; stroke-linecap: round; fill: none; }
+.l23av2kline { stroke: currentColor; stroke-width: 1.5; fill: none; opacity: 0.8; }
+.l23av2hl { stroke: #8b6fc0; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; fill: none; opacity: 0.2; }
+.l23av2tr { fill: #0b6a8c; opacity: 1; }
+.l23av2tl { fill: #5e44a0; opacity: 1; }
+.l23av2tg { fill: #2b7a4b; opacity: 1; }
+.l23av2tf { fill: #b23a27; opacity: 1; }
+.l23av2tk { fill: #8a6100; opacity: 1; }
+.l23av2k { fill: #8a6100; }
+.l23av2pe { fill: rgba(196,74,55,0.10); stroke: #b23a27; stroke-width: 1.3; }
+.l23av2pp { fill: rgba(79,157,105,0.10); stroke: #2b7a4b; stroke-width: 1.3; }
+[data-theme="dark"] .l23av2tr { fill: #6fd0f5; }
+[data-theme="dark"] .l23av2tl { fill: #b8a2e6; }
+[data-theme="dark"] .l23av2tg { fill: #7ccf98; }
+[data-theme="dark"] .l23av2tf { fill: #f2917f; }
+[data-theme="dark"] .l23av2tk { fill: #e3b341; }
+[data-theme="dark"] .l23av2k { fill: #e3b341; }
+[data-theme="dark"] .l23av2pe { fill: rgba(196,74,55,0.16); stroke: #f2917f; }
+[data-theme="dark"] .l23av2pp { fill: rgba(79,157,105,0.16); stroke: #7ccf98; }
+</style>
+</defs>
+<text class="l23av2k" x="430.0" y="22.0" xml:space="preserve">STREET VIEW · THE LLVM LAYER · THE OVERFLOW CHECK OF f, WHERE THE TAINT FLOW STOPS</text>
+<text class="l23av2ax l23av2tr" x="20.0" y="74.0" xml:space="preserve">RUST</text>
+<rect class="l23av2node" x="20.0" y="86.0" width="780.0" height="28" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l23av2m" x="30.0" y="105.0" xml:space="preserve">let x = a + 1;</text>
+<text class="l23av2ax l23av2tr" x="20.0" y="158.0" xml:space="preserve">MIR, CHECKS ON</text>
+<rect class="l23av2node" x="20.0" y="170.0" width="780.0" height="44" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l23av2m" x="30.0" y="189.0" xml:space="preserve">_3 = AddWithOverflow(copy _1, const 1_i32);</text>
+<text class="l23av2m" x="30.0" y="205.0" xml:space="preserve">assert(!move (_3.1: bool), "attempt to compute ... overflow") -&gt; [success: bb1, ...];</text>
+<text class="l23av2ax l23av2tr" x="20.0" y="258.0" xml:space="preserve">LLVM IR, LEVEL 0</text>
+<text class="l23av2e l23av2tf" x="730.0" y="258.0" style="text-anchor:end" xml:space="preserve">the check is now an intrinsic and a branch</text>
+<rect class="l23av2node" x="20.0" y="270.0" width="780.0" height="44" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l23av2m" x="30.0" y="289.0" xml:space="preserve">%0 = call { i32, i1 } @llvm.sadd.with.overflow.i32(i32 %a, i32 1)</text>
+<text class="l23av2m" x="30.0" y="305.0" xml:space="preserve">br i1 %_3.1, label %panic, label %bb1</text>
+<text class="l23av2ax l23av2tg" x="20.0" y="358.0" xml:space="preserve">PhASAR, ON THE LLVM IR: TAINT FROM a TO THE RESULT</text>
+<text class="l23av2e l23av2tf" x="730.0" y="358.0" style="text-anchor:end" xml:space="preserve">an intrinsic, not an ordinary instruction</text>
+<rect class="l23av2node" x="20.0" y="370.0" width="780.0" height="60" rx="5" style="stroke:#4f9d69;stroke-width:1.7" stroke-dasharray="7 3"/>
+<text class="l23av2m" x="30.0" y="389.0" xml:space="preserve">checks off:  the fact reaches ret</text>
+<text class="l23av2m" x="30.0" y="405.0" xml:space="preserve">checks on:   the flow ends at llvm.sadd.with.overflow.i32</text>
+<text class="l23av2m" x="30.0" y="421.0" xml:space="preserve">whole program, checks on:  the list of leaks is empty</text>
+<text class="l23av2ax l23av2tl" x="20.0" y="474.0" xml:space="preserve">VeIR, IN LEAN: THE SAME LLVM IR, READ THROUGH MLIR TEXT</text>
+<text class="l23av2e l23av2tf" x="730.0" y="474.0" style="text-anchor:end" xml:space="preserve">the same intrinsic stops both tools</text>
+<rect class="l23av2node" x="20.0" y="486.0" width="780.0" height="44" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="l23av2m" x="30.0" y="505.0" xml:space="preserve">"llvm.intr.sadd.with.overflow": parsed and verified</text>
+<text class="l23av2m" x="30.0" y="521.0" xml:space="preserve">interpreter: error: failed to interpret operation</text>
+<path class="l23av2link" d="M765.0,115.0 L765.0,167.0" marker-end="url(#l23av2-arrow)"/>
+<path class="l23av2link" d="M765.0,215.0 L765.0,267.0" marker-end="url(#l23av2-arrow)"/>
+<path class="l23av2link" d="M765.0,315.0 L765.0,367.0" marker-end="url(#l23av2-arrow)"/>
+<path class="l23av2blue" d="M 800 292.0 H 822 V 508.0 H 803" marker-end="url(#l23av2-arrow-blue)"/>
+<path class="l23av2red" d="M765.0,431.0 L765.0,483.0"/>
+<text class="l23av2e" x="20.0" y="566.0" style="text-anchor:start" xml:space="preserve">PhASAR and VeIR each read the LLVM IR. The red dashed line is the missing crossing: at this layer no fact becomes a Lean statement.</text>
+<text class="l23av2e" x="20.0" y="582.0" style="text-anchor:start" xml:space="preserve">Back to Rust: nothing returns.</text>
+<path class="l23av2link" d="M171.0,612 L193.0,612"/>
+<text class="l23av2leg" x="199.0" y="616.0" xml:space="preserve">a step on the Rust side</text>
+<path class="l23av2blue" d="M361.0,612 L383.0,612"/>
+<text class="l23av2leg" x="389.0" y="616.0" xml:space="preserve">Rust to Lean: a step we ran</text>
+<path class="l23av2red" d="M575.0,612 L597.0,612"/>
+<text class="l23av2leg" x="603.0" y="616.0" xml:space="preserve">no route today</text>
+<rect x="102.0" y="626" width="22" height="12" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="currentColor" stroke-width="1.3"/>
+<text class="l23av2leg" x="130.0" y="636.0" xml:space="preserve">exists at the pinned revision</text>
+<rect x="328.0" y="626" width="22" height="12" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="currentColor" stroke-width="1.3"/>
+<text class="l23av2leg" x="356.0" y="636.0" xml:space="preserve">output of a run of ours</text>
+<rect x="518.0" y="626" width="22" height="12" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="currentColor" stroke-width="1.3" stroke-dasharray="7 3"/>
+<text class="l23av2leg" x="546.0" y="636.0" xml:space="preserve">tested on stated inputs, not proved</text>
+</svg>
+<figcaption><strong>F8</strong> The overflow check at the LLVM layer. With checks off, the taint fact reaches the return. With checks on, the flow ends at the overflow intrinsic, the operation that VeIR&#x27;s interpreter does not interpret yet. No route joins PhASAR&#x27;s facts to VeIR.</figcaption>
+</figure>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Pass</th>
+<th>Preserved</th>
+<th>Discarded</th>
+<th>Assumed, not checked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MIR to LLVM IR</td>
+<td>integer widths, calls, control flow, and each panic as a call with its source location</td>
+<td>the sign of a type, lifetimes and borrows</td>
+<td>the Rust compiler</td>
+</tr>
+<tr>
+<td>LLVM IR, level 0 to level 2</td>
+<td>observable behaviour for defined inputs</td>
+<td>the loop of <code>sum_below</code> with checks off, and all memory in <code>zero_one</code></td>
+<td>LLVM's optimizer</td>
+</tr>
+<tr>
+<td>LLVM IR to PhASAR's facts</td>
+<td>the call graph that PhASAR can resolve, and flows through ordinary instructions</td>
+<td>the flow through the overflow intrinsic</td>
+<td>PhASAR, and its model of C++ dispatch and allocation</td>
+</tr>
+</tbody>
+</table></div>
+<p>PhASAR ran on IR from an earlier compiler. It supports LLVM 16 to 22.1, whereas the current Rust compiler uses LLVM 23. We therefore built PhASAR on LLVM 22 and supplied the IR that Rust 1.96.1 generates. We did not run a Rust program with dynamic dispatch through it, so its resolution of such calls remains open.</p>
+<p>The optimizer derives a fact of its own. With overflow checks on, at optimization level 2, LLVM attached <code>range(i32 0, 2147483647)</code> to the normal returns of <code>f</code>, which states that such a result is never negative. With checks off, the attribute differs, and <code>f</code> returns a negative value for the input 1073741823, as Section 6 reports. Like PhASAR's facts, the attribute remains in the LLVM IR.</p>
+<p>Section 8 turns to the approach in which a person specifies the program.</p>
+<h2 id="8-street-view-at-the-ivl-layer">8. Street view at the IVL layer</h2>
+<p>This section shows the borrow of <code>zero_one</code> for approach 4, Boole and Strata Core. Figure F9 presents it in Rust, in the form that Verus produces, and in the Boole text that we specified by hand.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 646" role="img" aria-labelledby="l24av2-title l24av2-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+<title id="l24av2-title">Street view, IVL layer: the borrow program in Boole</title>
+<desc id="l24av2-desc">Boole has no references. Specified by hand, the borrow is an address in a map, and one assume line restates what the Rust compiler had checked. Verus, on the other route into Boole, expresses the borrow as a current and a future value.</desc>
+<defs>
+<marker id="l24av2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+<marker id="l24av2-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c44a37"/></marker>
+<marker id="l24av2-arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b8860b"/></marker>
+<marker id="l24av2-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4f9d69"/></marker>
+<marker id="l24av2-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+<marker id="l24av2-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#8b6fc0"/></marker>
+<style>
+.l24av2k { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
+.l24av2h { font-size: 14px; font-weight: 750; letter-spacing: 0.03em; }
+.l24av2s { font-size: 12.5px; font-weight: 650; }
+.l24av2r { font-size: 12px; opacity: 0.84; }
+.l24av2c { font-size: 12px; opacity: 0.84; text-anchor: middle; }
+.l24av2m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; }
+.l24av2mc { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; text-anchor: middle; }
+.l24av2e { font-size: 11px; opacity: 0.66; text-anchor: middle; font-style: italic; }
+.l24av2ax { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; opacity: 0.7; }
+.l24av2leg { font-size: 11.5px; opacity: 0.75; }
+.l24av2box { fill: rgba(128,128,128,0.07); stroke-width: 1.3; stroke: currentColor; }
+.l24av2sep { stroke-width: 1; opacity: 0.4; }
+.l24av2link { stroke: currentColor; stroke-width: 1.4; opacity: 0.62; fill: none; }
+.l24av2thin { stroke: currentColor; stroke-width: 1; opacity: 0.35; fill: none; }
+.l24av2opt { stroke: currentColor; stroke-width: 1.2; opacity: 0.5; stroke-dasharray: 5 4; fill: none; }
+.l24av2red { stroke: #c44a37; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l24av2redsolid { stroke: #c44a37; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l24av2gold { stroke: #b8860b; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.l24av2goldsolid { stroke: #b8860b; stroke-width: 1.8; fill: none; }
+.l24av2green { stroke: #4f9d69; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l24av2blue { stroke: #1fa8d6; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l24av2bluefat { stroke: #1fa8d6; stroke-width: 5; fill: none; opacity: 0.28; stroke-linecap: round; }
+.l24av2purple { stroke: #8b6fc0; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l24av2node { fill: rgba(128,128,128,0.10); stroke: currentColor; stroke-width: 1.2; }
+.l24av2dot { fill: currentColor; opacity: 0.75; }
+
+.l24av2xgreen { stroke: #4f9d69; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l24av2xblue { stroke: #1fa8d6; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l24av2xpurple { stroke: #8b6fc0; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l24av2vblue { stroke: #1fa8d6; stroke-width: 2.5; stroke-dasharray: 0.1 5.4; stroke-linecap: round; fill: none; }
+.l24av2vpurple { stroke: #8b6fc0; stroke-width: 2.5; stroke-dasharray: 0.1 5.4; stroke-linecap: round; fill: none; }
+.l24av2kline { stroke: currentColor; stroke-width: 1.5; fill: none; opacity: 0.8; }
+.l24av2hl { stroke: #8b6fc0; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; fill: none; opacity: 0.2; }
+.l24av2tr { fill: #0b6a8c; opacity: 1; }
+.l24av2tl { fill: #5e44a0; opacity: 1; }
+.l24av2tg { fill: #2b7a4b; opacity: 1; }
+.l24av2tf { fill: #b23a27; opacity: 1; }
+.l24av2tk { fill: #8a6100; opacity: 1; }
+.l24av2k { fill: #8a6100; }
+.l24av2pe { fill: rgba(196,74,55,0.10); stroke: #b23a27; stroke-width: 1.3; }
+.l24av2pp { fill: rgba(79,157,105,0.10); stroke: #2b7a4b; stroke-width: 1.3; }
+[data-theme="dark"] .l24av2tr { fill: #6fd0f5; }
+[data-theme="dark"] .l24av2tl { fill: #b8a2e6; }
+[data-theme="dark"] .l24av2tg { fill: #7ccf98; }
+[data-theme="dark"] .l24av2tf { fill: #f2917f; }
+[data-theme="dark"] .l24av2tk { fill: #e3b341; }
+[data-theme="dark"] .l24av2k { fill: #e3b341; }
+[data-theme="dark"] .l24av2pe { fill: rgba(196,74,55,0.16); stroke: #f2917f; }
+[data-theme="dark"] .l24av2pp { fill: rgba(79,157,105,0.16); stroke: #7ccf98; }
+</style>
+</defs>
+<text class="l24av2k" x="430.0" y="22.0" xml:space="preserve">STREET VIEW · THE IVL LAYER · THE BORROW OF zero_one, FROM RUST TO BOOLE</text>
+<text class="l24av2ax l24av2tr" x="20.0" y="74.0" xml:space="preserve">RUST</text>
+<rect class="l24av2node" x="20.0" y="86.0" width="780.0" height="60" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l24av2m" x="30.0" y="105.0" xml:space="preserve">let z = choose(b, &amp;mut x, &amp;mut y);</text>
+<text class="l24av2m" x="30.0" y="121.0" xml:space="preserve">*z = 0;</text>
+<text class="l24av2m" x="30.0" y="137.0" xml:space="preserve">(x, y)</text>
+<text class="l24av2ax l24av2tr" x="20.0" y="190.0" xml:space="preserve">VERUS (AIR): THE BORROW IS A CURRENT AND A FUTURE VALUE</text>
+<text class="l24av2e l24av2tf" x="730.0" y="190.0" style="text-anchor:end" xml:space="preserve">no pointer appears</text>
+<rect class="l24av2node" x="20.0" y="202.0" width="780.0" height="44" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l24av2m" x="30.0" y="221.0" xml:space="preserve">(assign x@ (%I (mut_ref_future% tmp%1)))</text>
+<text class="l24av2m" x="30.0" y="237.0" xml:space="preserve">(assign z@ (mut_ref_update_current% z@ (I 0)))</text>
+<text class="l24av2ax l24av2tl" x="20.0" y="290.0" xml:space="preserve">BOOLE, SPECIFIED BY HAND: AN ADDRESS IN A MAP</text>
+<text class="l24av2e l24av2tf" x="730.0" y="290.0" style="text-anchor:end" xml:space="preserve">references dropped; non-aliasing restated by hand</text>
+<rect class="l24av2node" x="20.0" y="302.0" width="780.0" height="124" rx="5" style="stroke:#8b6fc0;stroke-width:1.7" stroke-dasharray="2 3"/>
+<text class="l24av2m" x="30.0" y="321.0" xml:space="preserve">assume [distinct_slots]: px != py;</text>
+<text class="l24av2m" x="30.0" y="337.0" xml:space="preserve">mem[px] := x0;</text>
+<text class="l24av2m" x="30.0" y="353.0" xml:space="preserve">mem[py] := y0;</text>
+<text class="l24av2m" x="30.0" y="369.0" xml:space="preserve">call z := choose(b, px, py);</text>
+<text class="l24av2m" x="30.0" y="385.0" xml:space="preserve">mem[z] := 0;</text>
+<text class="l24av2m" x="30.0" y="401.0" xml:space="preserve">x1 := mem[px];</text>
+<text class="l24av2m" x="30.0" y="417.0" xml:space="preserve">y1 := mem[py];</text>
+<text class="l24av2ax l24av2tl" x="20.0" y="470.0" xml:space="preserve">LEAN SIDE: THE POSTCONDITION AS A CONDITION</text>
+<text class="l24av2e l24av2tf" x="730.0" y="470.0" style="text-anchor:end" xml:space="preserve">decided by cvc5, or closed as a Lean goal</text>
+<rect class="l24av2node" x="20.0" y="482.0" width="780.0" height="28" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="l24av2m" x="30.0" y="501.0" xml:space="preserve">ensures [chosen_is_zero]: (b ==&gt; x1 == 0 &amp;&amp; y1 == y0) &amp;&amp; (!b ==&gt; x1 == x0 &amp;&amp; y1 == 0);</text>
+<path class="l24av2link" d="M765.0,147.0 L765.0,199.0" marker-end="url(#l24av2-arrow)"/>
+<path class="l24av2vblue" d="M 800 116.0 H 822 V 364.0 H 803" marker-end="url(#l24av2-arrow-blue)"/>
+<path class="l24av2green" d="M765.0,427.0 L765.0,479.0" marker-end="url(#l24av2-arrow-green)"/>
+<text class="l24av2e" x="20.0" y="546.0" style="text-anchor:start" xml:space="preserve">Back to Rust: a verdict. Without the assume line the solver cannot establish the condition and presents a candidate with both addresses zero.</text>
+<text class="l24av2e" x="20.0" y="562.0" style="text-anchor:start" xml:space="preserve">Through the Verus front end a returned &amp;mut is not carried faithfully today, so this Boole text is ours.</text>
+<path class="l24av2link" d="M57.0,592 L79.0,592"/>
+<text class="l24av2leg" x="85.0" y="596.0" xml:space="preserve">a step on the Rust side</text>
+<path class="l24av2vblue" d="M247.0,592 L269.0,592"/>
+<text class="l24av2leg" x="275.0" y="596.0" xml:space="preserve">Rust to Lean: specified by a person, not checked</text>
+<path class="l24av2green" d="M587.0,592 L609.0,592"/>
+<text class="l24av2leg" x="615.0" y="596.0" xml:space="preserve">checked by a kernel or a solver</text>
+<rect x="147.0" y="606" width="22" height="12" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="currentColor" stroke-width="1.3"/>
+<text class="l24av2leg" x="175.0" y="616.0" xml:space="preserve">exists at the pinned revision</text>
+<rect x="373.0" y="606" width="22" height="12" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="currentColor" stroke-width="1.3"/>
+<text class="l24av2leg" x="401.0" y="616.0" xml:space="preserve">output of a run of ours</text>
+<rect x="563.0" y="606" width="22" height="12" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="currentColor" stroke-width="1.3" stroke-dasharray="2 3"/>
+<text class="l24av2leg" x="591.0" y="616.0" xml:space="preserve">assumed, not checked</text>
+</svg>
+<figcaption><strong>F9</strong> The borrow at the IVL layer. In Verus the borrow is a current and a future value, and no pointer appears. In Boole it is an address in a map, and the fact that two addresses differ is restated by hand as an assumption.</figcaption>
+</figure>
+<p>A front end from Rust exists, and it passes through Verus. A fork of Verus exports its internal statement tree as JSON, and a Lean program, verus-boole, translates the JSON into Boole [9]. The fork exports the JSON before Verus's own verifier runs, so the front end uses Verus as a parser and as a specification language. We built both tools and ran them on our programs. The onboarding document of the project marks this translation as assumed correct.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Pass</th>
+<th>Preserved</th>
+<th>Discarded</th>
+<th>Assumed, not checked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rust to Boole, by hand</td>
+<td>the algorithm</td>
+<td>references, and bounded integers unless bit-vectors are chosen</td>
+<td>the person who specifies the program</td>
+</tr>
+<tr>
+<td>Verus's statement tree to Boole</td>
+<td>the overflow check as an assertion, the contract, the invariants</td>
+<td>a returned <code>&amp;mut</code>, which is not carried faithfully</td>
+<td>the export and the translation</td>
+</tr>
+<tr>
+<td>Boole to Core to conditions</td>
+<td>the program as a Lean data structure with a semantics in Lean</td>
+<td>loops, cut at invariants, and callee bodies, replaced by contracts</td>
+<td>the generator of conditions as a whole</td>
+</tr>
+<tr>
+<td>Conditions to cvc5</td>
+<td></td>
+<td></td>
+<td>cvc5</td>
+</tr>
+<tr>
+<td>Conditions to Lean goals</td>
+<td>each condition as a goal</td>
+<td></td>
+<td>the generator, an axiom that the tactic adds, and Lean's compiled evaluation</td>
+</tr>
+</tbody>
+</table></div>
+<p>The Lean route removes the solver from the assumptions, but it adds others. Its proofs depend on more than the three standard axioms of Section 1. They also list <code>Lean.ofReduceBool</code>, the axiom through which the kernel accepts a result of compiled evaluation, and the axiom that the tactic adds.</p>
+<p>The assumption about the borrow is one line. Because Boole has no references, <code>x</code> and <code>y</code> reside in a memory map at the addresses <code>px</code> and <code>py</code>. The line <code>assume [distinct_slots]: px != py;</code> restates what the Rust compiler had guaranteed. Without it, cvc5 answers <code>unknown</code> and presents a candidate in which both addresses are zero, that is, one slot under two names.</p>
+<p>The results of our runs with this approach are the following.</p>
+<ul>
+<li><strong>By hand.</strong> The three programs verified on both routes. The loop required two invariants, and one bit-vector condition was closed by a short proof in Lean after cvc5 gave no answer in 300 seconds.</li>
+<li><strong>Through the front end.</strong> Verus itself verified programs 1 and 2. Program 1 yielded five conditions in Boole, of which cvc5 decided one at 10 seconds and two at 120 seconds. Program 2 yielded fourteen, of which it decided nine.</li>
+<li><strong>With wrapping arithmetic.</strong> With no bound on <code>f</code>, cvc5 returned the counterexample 2147483646, which yields −2.</li>
+</ul>
+<p>The main essay draws the consequences of these listings. In each of the four approaches shown here, the translation remains an assumption of the end-to-end argument, although we checked examples and intermediate forms, and each approach ends in a result of a different kind.</p>
+<section class="references">
+<h2 id="references">References</h2>
+<ol start="1">
+<li>Shakthi Bachala, <em>Rust and Lean: Four Approaches to Program Verification</em>, Part 2 of this series, with the references for the tools named here. <a href="/blog/babel/rust-and-lean/">/blog/babel/rust-and-lean/</a></li>
+<li>Lean release notes for <a href="https://lean-lang.org/doc/reference/latest/releases/v4.35.0/" target="_blank" rel="noreferrer">version 4.35.0</a> and <a href="https://lean-lang.org/doc/reference/latest/releases/v4.32.2/" target="_blank" rel="noreferrer">version 4.32.2</a>, read 28 November 2026. The Lean source was read at a pre-release of 4.35.0.</li>
+<li><a href="https://github.com/model-checking/kani" target="_blank" rel="noreferrer">Kani</a> 0.68.0 (source read at version 0.67.0) with <a href="https://www.cprover.org/cbmc/" target="_blank" rel="noreferrer">CBMC</a> 6.11.0.</li>
+<li><a href="https://github.com/verus-lang/verus" target="_blank" rel="noreferrer">Verus</a> 0.2026.11.22 (source read at a revision of 12 September 2026) with Z3 4.16.0.</li>
+<li><a href="https://github.com/creusot-rs/creusot" target="_blank" rel="noreferrer">Creusot</a> and <a href="https://github.com/viperproject/prusti-dev" target="_blank" rel="noreferrer">Prusti</a>, each read at the head of its default branch as served on 28 November 2026.</li>
+<li><a href="https://github.com/ilyasergey/vermilion" target="_blank" rel="noreferrer">Vermilion</a>, README, and the <a href="https://proofsandintuitions.net/2026/10/18/vermilion-experiment-lean-backend-verus/" target="_blank" rel="noreferrer">post by its author</a>; the <a href="https://github.com/cryspen/hax" target="_blank" rel="noreferrer">hax</a> README. All read 28 November 2026.</li>
+<li>Modular, Mojo compiler manual, <a href="https://github.com/modular/modular/blob/f2bd6db61482527319ece01f8546acd7bdfd0d86/Mojo/docs/compiler/manual/PassesAndIR.md" target="_blank" rel="noreferrer"><code>PassesAndIR.md</code></a>, in the Modular repository, read 28 November 2026.</li>
+<li><a href="https://github.com/NVIDIA/cuda-rust" target="_blank" rel="noreferrer">cuda-oxide</a>, read and not run. <em>Mapping GPU Kernel Stacks: CUDA Rust on Pliron, Mojo on MLIR, and a Retargetable Rust Path</em>, our mapping document of 24 October 2026, not published. Figure F5 redraws its Figure 3.</li>
+<li>kondylidou/verus-boole; the Verus fork ccodel/verus; <a href="https://github.com/strata-org/Strata-Boole" target="_blank" rel="noreferrer">strata-org/Strata-Boole</a>.</li>
+</ol>
+</section>
+      </div></div>
+    </article></main>
+    <footer class="site-footer"><span>Shakthi Bachala</span><span>Babel: Building Verifiable systems in a polyglot world · Appendix</span><span>2026</span></footer>
+  </div>
+  <script>
+    (function () {
+      var heads = [].slice.call(document.querySelectorAll(".article-body h2[id]"));
+      var links = [].slice.call(document.querySelectorAll(".article-rail ol a"));
+      if (!heads.length) { return; }
+      function current() {
+        var y = window.scrollY + 140, i = -1;
+        heads.forEach(function (h, k) { if (h.getBoundingClientRect().top + window.scrollY <= y) { i = k; } });
+        return i;
+      }
+      function mark() {
+        var i = current();
+        links.forEach(function (a, k) { if (k === i) { a.setAttribute("aria-current", "true"); } else { a.removeAttribute("aria-current"); } });
+      }
+      [].slice.call(document.querySelectorAll("[data-rail-move]")).forEach(function (button) {
+        button.addEventListener("click", function () {
+          var i = current() + parseInt(button.getAttribute("data-rail-move"), 10);
+          if (i < 0) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+          if (i >= heads.length) { i = heads.length - 1; }
+          heads[i].scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+      window.addEventListener("scroll", mark, { passive: true });
+      mark();
+    })();
+  </script>
+  <script src="/theme.js?v=20260828a" defer></script>
+</body>
+</html>
