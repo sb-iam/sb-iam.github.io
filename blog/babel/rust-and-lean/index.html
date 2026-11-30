@@ -915,132 +915,132 @@ Lean (ours)      theorem g_spec (x : I32)
 <h2 id="5-approach-3-phasar-at-the-llvm-layer">5. Approach 3: PhASAR, at the LLVM layer</h2>
 <p><strong>With this approach, the result is a dataflow fact, and it remains outside Lean.</strong> Figure F6 shows the country view, in which the crossed lines mark the two routes that are missing today. PhASAR solves dataflow problems over LLVM IR, among them the IFDS problems of <em>Programs as Graphs</em> [12].</p>
 <figure class="article-figure">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 596" role="img" aria-labelledby="l16cv3-title l16cv3-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
-<title id="l16cv3-title">The LLVM IR layer: PhASAR</title>
-<desc id="l16cv3-desc">PhASAR computes dataflow facts on the LLVM IR that the Rust compiler generates. The program itself reaches Lean at the layer of MLIR-style IR, but the facts have no route into Lean and nothing returns to Rust.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 596" role="img" aria-labelledby="l16cv4-title l16cv4-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+<title id="l16cv4-title">The LLVM IR layer: PhASAR</title>
+<desc id="l16cv4-desc">PhASAR computes dataflow facts on the LLVM IR that the Rust compiler generates. The program itself reaches Lean at the layer of MLIR-style IR, but the facts have no route into Lean and nothing returns to Rust.</desc>
 <defs>
-<marker id="l16cv3-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
-<marker id="l16cv3-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c44a37"/></marker>
-<marker id="l16cv3-arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b8860b"/></marker>
-<marker id="l16cv3-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4f9d69"/></marker>
-<marker id="l16cv3-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
-<marker id="l16cv3-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#8b6fc0"/></marker>
+<marker id="l16cv4-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+<marker id="l16cv4-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c44a37"/></marker>
+<marker id="l16cv4-arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b8860b"/></marker>
+<marker id="l16cv4-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4f9d69"/></marker>
+<marker id="l16cv4-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+<marker id="l16cv4-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#8b6fc0"/></marker>
 <style>
-.l16cv3k { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
-.l16cv3h { font-size: 14px; font-weight: 750; letter-spacing: 0.03em; }
-.l16cv3s { font-size: 12.5px; font-weight: 650; }
-.l16cv3r { font-size: 12px; opacity: 0.84; }
-.l16cv3c { font-size: 12px; opacity: 0.84; text-anchor: middle; }
-.l16cv3m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; }
-.l16cv3mc { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; text-anchor: middle; }
-.l16cv3e { font-size: 11px; opacity: 0.66; text-anchor: middle; font-style: italic; }
-.l16cv3ax { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; opacity: 0.7; }
-.l16cv3leg { font-size: 11.5px; opacity: 0.75; }
-.l16cv3box { fill: rgba(128,128,128,0.07); stroke-width: 1.3; stroke: currentColor; }
-.l16cv3sep { stroke-width: 1; opacity: 0.4; }
-.l16cv3link { stroke: currentColor; stroke-width: 1.4; opacity: 0.62; fill: none; }
-.l16cv3thin { stroke: currentColor; stroke-width: 1; opacity: 0.35; fill: none; }
-.l16cv3opt { stroke: currentColor; stroke-width: 1.2; opacity: 0.5; stroke-dasharray: 5 4; fill: none; }
-.l16cv3red { stroke: #c44a37; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
-.l16cv3redsolid { stroke: #c44a37; stroke-width: 1.5; fill: none; opacity: 0.9; }
-.l16cv3gold { stroke: #b8860b; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
-.l16cv3goldsolid { stroke: #b8860b; stroke-width: 1.8; fill: none; }
-.l16cv3green { stroke: #4f9d69; stroke-width: 1.5; fill: none; opacity: 0.9; }
-.l16cv3blue { stroke: #1fa8d6; stroke-width: 1.5; fill: none; opacity: 0.9; }
-.l16cv3bluefat { stroke: #1fa8d6; stroke-width: 5; fill: none; opacity: 0.28; stroke-linecap: round; }
-.l16cv3purple { stroke: #8b6fc0; stroke-width: 1.5; fill: none; opacity: 0.9; }
-.l16cv3node { fill: rgba(128,128,128,0.10); stroke: currentColor; stroke-width: 1.2; }
-.l16cv3dot { fill: currentColor; opacity: 0.75; }
+.l16cv4k { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
+.l16cv4h { font-size: 14px; font-weight: 750; letter-spacing: 0.03em; }
+.l16cv4s { font-size: 12.5px; font-weight: 650; }
+.l16cv4r { font-size: 12px; opacity: 0.84; }
+.l16cv4c { font-size: 12px; opacity: 0.84; text-anchor: middle; }
+.l16cv4m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; }
+.l16cv4mc { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; text-anchor: middle; }
+.l16cv4e { font-size: 11px; opacity: 0.66; text-anchor: middle; font-style: italic; }
+.l16cv4ax { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; opacity: 0.7; }
+.l16cv4leg { font-size: 11.5px; opacity: 0.75; }
+.l16cv4box { fill: rgba(128,128,128,0.07); stroke-width: 1.3; stroke: currentColor; }
+.l16cv4sep { stroke-width: 1; opacity: 0.4; }
+.l16cv4link { stroke: currentColor; stroke-width: 1.4; opacity: 0.62; fill: none; }
+.l16cv4thin { stroke: currentColor; stroke-width: 1; opacity: 0.35; fill: none; }
+.l16cv4opt { stroke: currentColor; stroke-width: 1.2; opacity: 0.5; stroke-dasharray: 5 4; fill: none; }
+.l16cv4red { stroke: #c44a37; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l16cv4redsolid { stroke: #c44a37; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l16cv4gold { stroke: #b8860b; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.l16cv4goldsolid { stroke: #b8860b; stroke-width: 1.8; fill: none; }
+.l16cv4green { stroke: #4f9d69; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l16cv4blue { stroke: #1fa8d6; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l16cv4bluefat { stroke: #1fa8d6; stroke-width: 5; fill: none; opacity: 0.28; stroke-linecap: round; }
+.l16cv4purple { stroke: #8b6fc0; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.l16cv4node { fill: rgba(128,128,128,0.10); stroke: currentColor; stroke-width: 1.2; }
+.l16cv4dot { fill: currentColor; opacity: 0.75; }
 
-.l16cv3xgreen { stroke: #4f9d69; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
-.l16cv3xblue { stroke: #1fa8d6; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
-.l16cv3xpurple { stroke: #8b6fc0; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
-.l16cv3vblue { stroke: #1fa8d6; stroke-width: 2.5; stroke-dasharray: 0.1 5.4; stroke-linecap: round; fill: none; }
-.l16cv3vpurple { stroke: #8b6fc0; stroke-width: 2.5; stroke-dasharray: 0.1 5.4; stroke-linecap: round; fill: none; }
-.l16cv3kline { stroke: currentColor; stroke-width: 1.5; fill: none; opacity: 0.8; }
-.l16cv3hl { stroke: #8b6fc0; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; fill: none; opacity: 0.2; }
-.l16cv3tr { fill: #0b6a8c; opacity: 1; }
-.l16cv3tl { fill: #5e44a0; opacity: 1; }
-.l16cv3tg { fill: #2b7a4b; opacity: 1; }
-.l16cv3tf { fill: #b23a27; opacity: 1; }
-.l16cv3tk { fill: #8a6100; opacity: 1; }
-.l16cv3to { fill: #a8500a; opacity: 1; }
-.l16cv3k { fill: #8a6100; }
-.l16cv3po { fill: rgba(232,117,26,0.10); stroke: #e8751a; stroke-width: 1.3; }
-.l16cv3pp { fill: rgba(79,157,105,0.10); stroke: #2b7a4b; stroke-width: 1.3; }
-[data-theme="dark"] .l16cv3tr { fill: #6fd0f5; }
-[data-theme="dark"] .l16cv3tl { fill: #b8a2e6; }
-[data-theme="dark"] .l16cv3tg { fill: #7ccf98; }
-[data-theme="dark"] .l16cv3tf { fill: #f2917f; }
-[data-theme="dark"] .l16cv3tk { fill: #e3b341; }
-[data-theme="dark"] .l16cv3to { fill: #ffab5e; }
-[data-theme="dark"] .l16cv3k { fill: #e3b341; }
-[data-theme="dark"] .l16cv3po { fill: rgba(232,117,26,0.16); stroke: #ffab5e; }
-[data-theme="dark"] .l16cv3pp { fill: rgba(79,157,105,0.16); stroke: #7ccf98; }
+.l16cv4xgreen { stroke: #4f9d69; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l16cv4xblue { stroke: #1fa8d6; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l16cv4xpurple { stroke: #8b6fc0; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.l16cv4vblue { stroke: #1fa8d6; stroke-width: 2.5; stroke-dasharray: 0.1 5.4; stroke-linecap: round; fill: none; }
+.l16cv4vpurple { stroke: #8b6fc0; stroke-width: 2.5; stroke-dasharray: 0.1 5.4; stroke-linecap: round; fill: none; }
+.l16cv4kline { stroke: currentColor; stroke-width: 1.5; fill: none; opacity: 0.8; }
+.l16cv4hl { stroke: #8b6fc0; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; fill: none; opacity: 0.2; }
+.l16cv4tr { fill: #0b6a8c; opacity: 1; }
+.l16cv4tl { fill: #5e44a0; opacity: 1; }
+.l16cv4tg { fill: #2b7a4b; opacity: 1; }
+.l16cv4tf { fill: #b23a27; opacity: 1; }
+.l16cv4tk { fill: #8a6100; opacity: 1; }
+.l16cv4to { fill: #a8500a; opacity: 1; }
+.l16cv4k { fill: #8a6100; }
+.l16cv4po { fill: rgba(232,117,26,0.10); stroke: #e8751a; stroke-width: 1.3; }
+.l16cv4pp { fill: rgba(79,157,105,0.10); stroke: #2b7a4b; stroke-width: 1.3; }
+[data-theme="dark"] .l16cv4tr { fill: #6fd0f5; }
+[data-theme="dark"] .l16cv4tl { fill: #b8a2e6; }
+[data-theme="dark"] .l16cv4tg { fill: #7ccf98; }
+[data-theme="dark"] .l16cv4tf { fill: #f2917f; }
+[data-theme="dark"] .l16cv4tk { fill: #e3b341; }
+[data-theme="dark"] .l16cv4to { fill: #ffab5e; }
+[data-theme="dark"] .l16cv4k { fill: #e3b341; }
+[data-theme="dark"] .l16cv4po { fill: rgba(232,117,26,0.16); stroke: #ffab5e; }
+[data-theme="dark"] .l16cv4pp { fill: rgba(79,157,105,0.16); stroke: #7ccf98; }
 </style>
 </defs>
-<text class="l16cv3k" x="430.0" y="22.0" xml:space="preserve">COUNTRY VIEW · APPROACH 3 · PhASAR, AT THE LLVM IR LAYER</text>
-<text class="l16cv3ax" x="286.0" y="48.5" style="text-anchor:middle;opacity:0.4">1 · CEDAR</text>
-<text class="l16cv3ax" x="382.0" y="48.5" style="text-anchor:middle;opacity:0.4">2 · MLIR</text>
+<text class="l16cv4k" x="430.0" y="22.0" xml:space="preserve">COUNTRY VIEW · APPROACH 3 · PhASAR, AT THE LLVM IR LAYER</text>
+<text class="l16cv4ax" x="286.0" y="48.5" style="text-anchor:middle;opacity:0.4">1 · CEDAR</text>
+<text class="l16cv4ax" x="382.0" y="48.5" style="text-anchor:middle;opacity:0.4">2 · MLIR</text>
 <rect x="437.6" y="35.0" width="80.8" height="19" rx="9.5" fill="none" stroke="#b8860b" stroke-width="1.4"/>
-<text class="l16cv3ax l16cv3tk" x="478.0" y="48.5" style="text-anchor:middle" xml:space="preserve">3 · LLVM</text>
-<text class="l16cv3ax" x="574.0" y="48.5" style="text-anchor:middle;opacity:0.4">4 · IVL</text>
-<rect class="l16cv3po" x="730.8" y="35.5" width="109.2" height="18" rx="9"/>
-<text class="l16cv3ax l16cv3to" x="785.4" y="48.5" style="text-anchor:middle" xml:space="preserve">EXPERIMENTAL</text>
-<text class="l16cv3ax l16cv3tl" x="158.0" y="81.0" style="text-anchor:middle" xml:space="preserve">LEAN SIDE</text>
-<text class="l16cv3ax l16cv3tr" x="702.0" y="81.0" style="text-anchor:middle" xml:space="preserve">RUST SIDE</text>
-<text class="l16cv3ax l16cv3tk" x="430.0" y="81.0" style="text-anchor:middle" xml:space="preserve">WHAT CROSSES</text>
-<rect class="l16cv3node" x="24.0" y="214.0" width="268.0" height="44.0" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
-<text class="l16cv3s" x="158.0" y="232.5" style="text-anchor:middle" xml:space="preserve">VeIR</text>
-<text class="l16cv3c" x="158.0" y="247.5" style="text-anchor:middle" xml:space="preserve">the same file as an IR object in Lean</text>
-<rect class="l16cv3node" x="24.0" y="402.0" width="268.0" height="44.0" rx="5" style="stroke:#c44a37;stroke-width:1.7" stroke-dasharray="2 3"/>
-<text class="l16cv3s" x="158.0" y="420.5" style="text-anchor:middle" xml:space="preserve">no Lean object</text>
-<text class="l16cv3c" x="158.0" y="435.5" style="text-anchor:middle" xml:space="preserve">for a dataflow fact</text>
-<rect class="l16cv3node" x="568.0" y="120.0" width="268.0" height="44.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
-<text class="l16cv3s" x="702.0" y="138.5" style="text-anchor:middle" xml:space="preserve">Rust source</text>
-<text class="l16cv3c" x="702.0" y="153.5" style="text-anchor:middle" xml:space="preserve">our library</text>
-<rect class="l16cv3node" x="568.0" y="214.0" width="268.0" height="44.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
-<text class="l16cv3s" x="702.0" y="232.5" style="text-anchor:middle" xml:space="preserve">LLVM IR</text>
-<text class="l16cv3c" x="702.0" y="247.5" style="text-anchor:middle" xml:space="preserve">from rustc; a reference is a pointer</text>
-<rect class="l16cv3node" x="568.0" y="308.0" width="268.0" height="44.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
-<text class="l16cv3s" x="702.0" y="326.5" style="text-anchor:middle" xml:space="preserve">call graph, points-to sets</text>
-<text class="l16cv3c" x="702.0" y="341.5" style="text-anchor:middle" xml:space="preserve">x, y and the result share one set</text>
-<rect class="l16cv3node" x="568.0" y="402.0" width="268.0" height="44.0" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
-<text class="l16cv3s" x="702.0" y="420.5" style="text-anchor:middle" xml:space="preserve">taint and constant facts</text>
-<text class="l16cv3c" x="702.0" y="435.5" style="text-anchor:middle" xml:space="preserve">computed and compared, not proved</text>
-<path class="l16cv3blue" d="M702.0,165.0 L702.0,211.0" marker-end="url(#l16cv3-arrow-blue)"/>
-<text class="l16cv3e l16cv3tr" x="711.0" y="193.0" style="text-anchor:start" xml:space="preserve">rustc</text>
-<path class="l16cv3blue" d="M702.0,259.0 L702.0,305.0" marker-end="url(#l16cv3-arrow-blue)"/>
-<text class="l16cv3e l16cv3tr" x="711.0" y="287.0" style="text-anchor:start" xml:space="preserve">PhASAR</text>
-<path class="l16cv3blue" d="M702.0,353.0 L702.0,399.0" marker-end="url(#l16cv3-arrow-blue)"/>
-<text class="l16cv3e l16cv3tr" x="711.0" y="381.0" style="text-anchor:start" xml:space="preserve">IFDS and IDE solvers</text>
-<path class="l16cv3blue" d="M567.0,225.0 L295.0,225.0" marker-end="url(#l16cv3-arrow-blue)"/>
-<text class="l16cv3e l16cv3tr" x="431.0" y="204.0" style="text-anchor:middle" xml:space="preserve">the program crosses, as MLIR text</text>
-<text class="l16cv3e l16cv3tr" x="431.0" y="218.0" style="text-anchor:middle" xml:space="preserve">see the layer of MLIR-style IR</text>
-<path class="l16cv3red" d="M567.0,413.0 L295.0,413.0"/>
+<text class="l16cv4ax l16cv4tk" x="478.0" y="48.5" style="text-anchor:middle" xml:space="preserve">3 · LLVM</text>
+<text class="l16cv4ax" x="574.0" y="48.5" style="text-anchor:middle;opacity:0.4">4 · IVL</text>
+<rect class="l16cv4po" x="730.8" y="35.5" width="109.2" height="18" rx="9"/>
+<text class="l16cv4ax l16cv4to" x="785.4" y="48.5" style="text-anchor:middle" xml:space="preserve">EXPERIMENTAL</text>
+<text class="l16cv4ax l16cv4tl" x="158.0" y="81.0" style="text-anchor:middle" xml:space="preserve">LEAN SIDE</text>
+<text class="l16cv4ax l16cv4tr" x="702.0" y="81.0" style="text-anchor:middle" xml:space="preserve">RUST SIDE</text>
+<text class="l16cv4ax l16cv4tk" x="430.0" y="81.0" style="text-anchor:middle" xml:space="preserve">WHAT CROSSES</text>
+<rect class="l16cv4node" x="24.0" y="214.0" width="268.0" height="44.0" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="l16cv4s" x="158.0" y="232.5" style="text-anchor:middle" xml:space="preserve">VeIR</text>
+<text class="l16cv4c" x="158.0" y="247.5" style="text-anchor:middle" xml:space="preserve">the same file as an IR object in Lean</text>
+<rect class="l16cv4node" x="24.0" y="402.0" width="268.0" height="44.0" rx="5" style="stroke:#c44a37;stroke-width:1.7" stroke-dasharray="2 3"/>
+<text class="l16cv4s" x="158.0" y="420.5" style="text-anchor:middle" xml:space="preserve">no Lean object</text>
+<text class="l16cv4c" x="158.0" y="435.5" style="text-anchor:middle" xml:space="preserve">for a dataflow fact</text>
+<rect class="l16cv4node" x="568.0" y="120.0" width="268.0" height="44.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l16cv4s" x="702.0" y="138.5" style="text-anchor:middle" xml:space="preserve">Rust source</text>
+<text class="l16cv4c" x="702.0" y="153.5" style="text-anchor:middle" xml:space="preserve">our library</text>
+<rect class="l16cv4node" x="568.0" y="214.0" width="268.0" height="44.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l16cv4s" x="702.0" y="232.5" style="text-anchor:middle" xml:space="preserve">LLVM IR</text>
+<text class="l16cv4c" x="702.0" y="247.5" style="text-anchor:middle" xml:space="preserve">from rustc; a reference is a pointer</text>
+<rect class="l16cv4node" x="568.0" y="308.0" width="268.0" height="44.0" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="l16cv4s" x="702.0" y="326.5" style="text-anchor:middle" xml:space="preserve">call graph, points-to sets</text>
+<text class="l16cv4c" x="702.0" y="341.5" style="text-anchor:middle" xml:space="preserve">x, y and the result share one set</text>
+<rect class="l16cv4node" x="568.0" y="402.0" width="268.0" height="44.0" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
+<text class="l16cv4s" x="702.0" y="420.5" style="text-anchor:middle" xml:space="preserve">taint and constant facts</text>
+<text class="l16cv4c" x="702.0" y="435.5" style="text-anchor:middle" xml:space="preserve">computed and compared, not proved</text>
+<path class="l16cv4blue" d="M702.0,165.0 L702.0,211.0" marker-end="url(#l16cv4-arrow-blue)"/>
+<text class="l16cv4e l16cv4tr" x="711.0" y="193.0" style="text-anchor:start" xml:space="preserve">rustc</text>
+<path class="l16cv4blue" d="M702.0,259.0 L702.0,305.0" marker-end="url(#l16cv4-arrow-blue)"/>
+<text class="l16cv4e l16cv4tr" x="711.0" y="287.0" style="text-anchor:start" xml:space="preserve">PhASAR</text>
+<path class="l16cv4blue" d="M702.0,353.0 L702.0,399.0" marker-end="url(#l16cv4-arrow-blue)"/>
+<text class="l16cv4e l16cv4tr" x="711.0" y="381.0" style="text-anchor:start" xml:space="preserve">IFDS and IDE solvers</text>
+<path class="l16cv4blue" d="M567.0,225.0 L295.0,225.0" marker-end="url(#l16cv4-arrow-blue)"/>
+<text class="l16cv4e l16cv4tr" x="431.0" y="204.0" style="text-anchor:middle" xml:space="preserve">the program crosses, as MLIR text</text>
+<text class="l16cv4e l16cv4tr" x="431.0" y="218.0" style="text-anchor:middle" xml:space="preserve">see the layer of MLIR-style IR</text>
+<path class="l16cv4red" d="M567.0,413.0 L295.0,413.0"/>
 <path d="M427.0,409.0 L435.0,417.0 M427.0,417.0 L435.0,409.0" stroke="#c44a37" stroke-width="1.9" stroke-linecap="round" fill="none"/>
-<text class="l16cv3e l16cv3tf" x="431.0" y="406.0" style="text-anchor:middle" xml:space="preserve">no route for the facts into Lean</text>
-<path class="l16cv3red" d="M293.0,435.0 L565.0,435.0"/>
+<text class="l16cv4e l16cv4tf" x="431.0" y="406.0" style="text-anchor:middle" xml:space="preserve">no route for the facts into Lean</text>
+<path class="l16cv4red" d="M293.0,435.0 L565.0,435.0"/>
 <path d="M425.0,431.0 L433.0,439.0 M425.0,439.0 L433.0,431.0" stroke="#c44a37" stroke-width="1.9" stroke-linecap="round" fill="none"/>
-<text class="l16cv3e l16cv3tf" x="429.0" y="451.0" style="text-anchor:middle" xml:space="preserve">nothing returns to Rust</text>
-<line class="l16cv3sep" x1="14" y1="486.0" x2="846" y2="486.0" stroke="currentColor"/>
-<text class="l16cv3e" x="20.0" y="506.0" style="text-anchor:start" xml:space="preserve">The stock back end lowers Rust to LLVM IR, so this layer is also an entry point for code with unsafe. Our runs did not cover such code.</text>
-<text class="l16cv3e" x="20.0" y="522.0" style="text-anchor:start" xml:space="preserve">PhASAR supports LLVM 16 to 22.1 and Rust is on LLVM 23: we ran it on IR from Rust 1.96.1.</text>
-<path class="l16cv3kline" d="M100.0,548.0 L122.0,548.0"/>
-<text class="l16cv3leg" x="129.0" y="552.0" xml:space="preserve">ran by us</text>
-<path class="l16cv3kline" d="M208.0,548.0 L230.0,548.0" stroke-dasharray="5 4"/>
-<text class="l16cv3leg" x="237.0" y="552.0" xml:space="preserve">read, not run by us</text>
+<text class="l16cv4e l16cv4tf" x="429.0" y="451.0" style="text-anchor:middle" xml:space="preserve">nothing returns to Rust</text>
+<line class="l16cv4sep" x1="14" y1="486.0" x2="846" y2="486.0" stroke="currentColor"/>
+<text class="l16cv4e" x="20.0" y="506.0" style="text-anchor:start" xml:space="preserve">The stock back end lowers Rust to LLVM IR, so this layer is also an entry point for code with unsafe. Our runs did not cover such code.</text>
+<text class="l16cv4e" x="20.0" y="522.0" style="text-anchor:start" xml:space="preserve">PhASAR does not support the LLVM on which the current Rust compiler is built: we ran it on IR from an earlier Rust compiler.</text>
+<path class="l16cv4kline" d="M100.0,548.0 L122.0,548.0"/>
+<text class="l16cv4leg" x="129.0" y="552.0" xml:space="preserve">ran by us</text>
+<path class="l16cv4kline" d="M208.0,548.0 L230.0,548.0" stroke-dasharray="5 4"/>
+<text class="l16cv4leg" x="237.0" y="552.0" xml:space="preserve">read, not run by us</text>
 <path d="M376.0,548.0 L398.0,548.0" stroke="currentColor" fill="none" opacity="0.85" stroke-width="2.5" stroke-dasharray="0.1 5.4" stroke-linecap="round"/>
-<text class="l16cv3leg" x="405.0" y="552.0" xml:space="preserve">assumed: by hand, unchecked</text>
+<text class="l16cv4leg" x="405.0" y="552.0" xml:space="preserve">assumed: by hand, unchecked</text>
 <path d="M592.0,548.0 L614.0,548.0" stroke="#c44a37" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/>
 <path d="M599.0,544.0 L607.0,552.0 M599.0,552.0 L607.0,544.0" stroke="#c44a37" stroke-width="1.9" stroke-linecap="round" fill="none"/>
-<text class="l16cv3leg" x="621.0" y="552.0" xml:space="preserve">missing: no route today</text>
+<text class="l16cv4leg" x="621.0" y="552.0" xml:space="preserve">missing: no route today</text>
 <rect x="220.0" y="566.0" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#1fa8d6" stroke-width="1.7"/>
-<text class="l16cv3leg" x="248.0" y="575.0" xml:space="preserve">Rust side</text>
+<text class="l16cv4leg" x="248.0" y="575.0" xml:space="preserve">Rust side</text>
 <rect x="326.0" y="566.0" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#8b6fc0" stroke-width="1.7"/>
-<text class="l16cv3leg" x="354.0" y="575.0" xml:space="preserve">Lean side</text>
+<text class="l16cv4leg" x="354.0" y="575.0" xml:space="preserve">Lean side</text>
 <rect x="432.0" y="566.0" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#4f9d69" stroke-width="1.7"/>
-<text class="l16cv3leg" x="460.0" y="575.0" xml:space="preserve">a result: checked or compared</text>
+<text class="l16cv4leg" x="460.0" y="575.0" xml:space="preserve">a result: checked or compared</text>
 </svg>
 <figcaption><strong>F6</strong> Approach 3: PhASAR at the LLVM layer. PhASAR computes dataflow facts on the LLVM IR that the Rust compiler generates. The program itself reaches Lean at the MLIR layer, but the facts have no route into Lean, and nothing returns to Rust.</figcaption>
 </figure>
@@ -1639,17 +1639,17 @@ Lean (ours)      theorem g_spec (x : I32)
 <ol start="1">
 <li>Edsger W. Dijkstra, <em>Notes on Structured Programming</em> (EWD249), T.H. Report 70-WSK-03, second edition, April 1970. The sentence is the corollary that closes its section on the reliability of mechanisms. <a href="https://www.cs.utexas.edu/~EWD/transcriptions/EWD02xx/EWD249/EWD249.html" target="_blank" rel="noreferrer">Transcription</a> and <a href="https://www.cs.utexas.edu/~EWD/ewd02xx/EWD249.PDF" target="_blank" rel="noreferrer">scan</a> in the E. W. Dijkstra Archive.</li>
 <li>Shakthi Bachala, <em>Gang of four: C++, Rust, Lean and Mojo</em>, introduction to this series, <a href="/blog/gang-of-four-introduction/">/blog/gang-of-four-introduction/</a>, and <em>Programs as Graphs</em>, <a href="/blog/graphs/programs-as-graphs/">/blog/graphs/programs-as-graphs/</a>.</li>
-<li><a href="https://github.com/model-checking/kani" target="_blank" rel="noreferrer">Kani</a> 0.68.0 with <a href="https://www.cprover.org/cbmc/" target="_blank" rel="noreferrer">CBMC</a> 6.11.0, and Verus 0.2026.11.22 with Z3 4.16.0, on the Rust compiler 1.100.0-nightly.</li>
-<li><a href="https://github.com/AeneasVerif/charon" target="_blank" rel="noreferrer">Charon</a>, run at version 0.1.254 and read at 0.1.260; <a href="https://github.com/AeneasVerif/aeneas" target="_blank" rel="noreferrer">Aeneas</a>, with Lean 4.31.0.</li>
+<li><a href="https://github.com/model-checking/kani" target="_blank" rel="noreferrer">Kani</a> with <a href="https://www.cprover.org/cbmc/" target="_blank" rel="noreferrer">CBMC</a>, and Verus with Z3.</li>
+<li><a href="https://github.com/AeneasVerif/charon" target="_blank" rel="noreferrer">Charon</a> and <a href="https://github.com/AeneasVerif/aeneas" target="_blank" rel="noreferrer">Aeneas</a>, with Lean.</li>
 <li>Son Ho and Jonathan Protzenko, <em>Aeneas: Rust Verification by Functional Translation</em>, ICFP 2022. <a href="https://arxiv.org/abs/2206.07185" target="_blank" rel="noreferrer">Paper</a>.</li>
 <li><a href="https://github.com/cedar-policy/cedar-spec" target="_blank" rel="noreferrer">cedar-policy/cedar-spec</a>: branch <code>main</code> and branch <a href="https://github.com/cedar-policy/cedar-spec/tree/verified-authorizer/cedar-rust-model" target="_blank" rel="noreferrer"><code>verified-authorizer</code></a>, read 28 November 2026.</li>
 <li>Son Ho, Aymeric Fromherz and Jonathan Protzenko, <em>Sound Borrow-Checking for Rust via Symbolic Semantics (Long Version)</em>, ICFP 2024. <a href="https://arxiv.org/abs/2404.02680" target="_blank" rel="noreferrer">Paper</a>.</li>
 <li><em>How We Built Cedar: A Verification-Guided Approach</em>, FSE 2024. <a href="https://arxiv.org/html/2407.01688v1" target="_blank" rel="noreferrer">Paper</a>. K. Hietala and E. Torlak, <a href="https://aws.amazon.com/blogs/opensource/lean-into-verified-software-development/" target="_blank" rel="noreferrer"><em>Lean Into Verified Software Development</em></a>, AWS Open Source Blog, 8 April 2024.</li>
-<li><a href="https://github.com/opencompl/veir" target="_blank" rel="noreferrer">opencompl/veir</a>, with the LLVM tools 23.1.6.</li>
-<li><a href="https://github.com/vaivaswatha/pliron" target="_blank" rel="noreferrer">Pliron</a>: the crates <code>pliron</code> and <code>pliron-llvm</code> 0.20.0 with <a href="https://crates.io/crates/pliron-mlir-interop" target="_blank" rel="noreferrer"><code>pliron-mlir-interop</code></a> 0.1.0, for the printing route, for our driver and for the second, independent run of the return with its tests; a build from Pliron's repository as of 26 November 2026, for our first run of the return through LLVM IR.</li>
+<li><a href="https://github.com/opencompl/veir" target="_blank" rel="noreferrer">opencompl/veir</a>, with the LLVM tools.</li>
+<li><a href="https://github.com/vaivaswatha/pliron" target="_blank" rel="noreferrer">Pliron</a>: the published crates <code>pliron</code> and <code>pliron-llvm</code> with <a href="https://crates.io/crates/pliron-mlir-interop" target="_blank" rel="noreferrer"><code>pliron-mlir-interop</code></a>, for the printing route, for our driver and for the second, independent run of the return with its tests; a build from Pliron's repository, for our first run of the return through LLVM IR.</li>
 <li>The Rust compiler source, <a href="https://github.com/rust-lang/rust" target="_blank" rel="noreferrer">rust-lang/rust</a>, read 28 November 2026.</li>
-<li><a href="https://github.com/secure-software-engineering/phasar" target="_blank" rel="noreferrer">PhASAR</a>, which reports itself as v2604, built on LLVM 22.1.8 and run on IR from Rust 1.96.1.</li>
-<li><a href="https://github.com/strata-org/Strata" target="_blank" rel="noreferrer">strata-org/Strata</a>; <a href="https://github.com/strata-org/Strata-Boole" target="_blank" rel="noreferrer">strata-org/Strata-Boole</a>, with cvc5 1.3.4. Shilpi Goel, <a href="https://www.youtube.com/watch?v=EaMayjJtoL4&amp;t=1446s" target="_blank" rel="noreferrer"><em>Strata: A Unified Foundation for Code Reasoning Tools</em></a>, Texas Systems Seminar, video.</li>
+<li><a href="https://github.com/secure-software-engineering/phasar" target="_blank" rel="noreferrer">PhASAR</a>.</li>
+<li><a href="https://github.com/strata-org/Strata" target="_blank" rel="noreferrer">strata-org/Strata</a>; <a href="https://github.com/strata-org/Strata-Boole" target="_blank" rel="noreferrer">strata-org/Strata-Boole</a>, with cvc5. Shilpi Goel, <a href="https://www.youtube.com/watch?v=EaMayjJtoL4&amp;t=1446s" target="_blank" rel="noreferrer"><em>Strata: A Unified Foundation for Code Reasoning Tools</em></a>, Texas Systems Seminar, video.</li>
 <li>The <a href="https://arxiv.org/abs/2602.04846" target="_blank" rel="noreferrer">CSLib white paper</a>, arXiv 2602.04846, 4 February 2026; <a href="https://github.com/leanprover/cslib" target="_blank" rel="noreferrer">leanprover/cslib</a>.</li>
 </ol>
 </section>
