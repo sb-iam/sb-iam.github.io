@@ -1,0 +1,98 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:07.000
+Two releases, one policy. One cell holds everything in this video: one vfd, one journal,
+one policy generation and one namespace. Release A is named hello-agent and release B is
+named hello-admin. The policy carries one Cedar forbid, for the name hello-admin. The
+graphs in the middle are drawn only from each run’s own journal rows.
+
+00:00:07.000 --> 00:00:15.000
+Zed starts the run. A new agent thread in Zed, the goal, then /start. Zed is an ACP client
+of the VerifydOS agent: it can start a run and watch it. It cannot answer an Ask, and no
+authority decision is made in the editor. The browser page is the same run, read from the
+journal.
+
+00:00:15.000 --> 00:00:25.000
+A governed model call, a proposal, two sandboxed builds. The frozen task fixes what may
+change: one file, service/src/filter.rs. Cedar allows a governed model call through the
+gateway, and the patch in the reply is imported as the candidate. The candidate is then
+built twice in a sandbox, once as the build that ships and once on the verifier’s side;
+both must exit 0 with the same artifact.
+
+00:00:25.000 --> 00:00:35.000
+The owner-frozen checks run. The checks were frozen by the owner together with the task:
+build, check and scan. The agent cannot edit them, and the product gate will accept only
+their recorded results. A node turns solid only when a row of this run records it.
+“Reviewed source” stays “no record” because this journal holds no Git review.
+
+00:00:35.000 --> 00:00:43.000
+The gate allows. Image and release plan. The product gate reads the evidence rows and
+records ALLOW with a gate record digest that every later row of this release names. The
+verified artifact is frozen into an image and a release plan of four Kubernetes objects:
+ConfigMap, Service, Deployment, NetworkPolicy. The plan is a record. Nothing has reached
+the cluster.
+
+00:00:43.000 --> 00:00:53.000
+VerifydOS asks for owner consent. The deploy parent is RunTool · cluster-apply. Cedar
+answers only allow or deny. It denies this request as it stands, and it would allow the
+same request with the owner’s consent. VerifydOS records that pair as the band ask and
+opens an owner Ask bound to this exact plan. The Ask is view-only in Zed and in the
+browser. Until the owner answers there is no plan authorization, no permit, and nothing is
+dispatched.
+
+00:00:53.000 --> 00:01:07.000
+Owner allowed. Each object is still decided on its own. The owner answers allow on the
+owner channel; in this rehearsal the operator answered with the owner CLI. The writer
+consumes the parent permit and opens the plan. Then, for each Kubernetes object in order:
+a Cedar decision, a single-use permit, the dispatch to the actuator, and an independent
+readback of what the cluster holds.
+
+00:01:07.000 --> 00:01:16.000
+A is serving, and /hello answers. Serving is an observation of the cluster: rollout
+complete, ready backends, the planned image, this release id. The hello probe is the
+product’s own GET /hello through the Service; it must return the expected message and this
+release id. Both passed, and the run ended. Nobody accepted the release: the headline
+still says not accepted.
+
+00:01:16.000 --> 00:01:24.000
+Zed starts release B. A second agent thread, for the task hello-admin, in the same cell:
+the same vfd, journal, policy generation and namespace. Release A keeps serving while this
+runs. The two runs share one journal, so B’s rows continue after A’s, and each graph still
+shows only its own run.
+
+00:01:24.000 --> 00:01:37.000
+B builds and passes the same gate. Nothing about B’s source, builds or checks is refused:
+the same candidate path, the same two sandboxed builds, the same owner-frozen checks, and
+the gate records ALLOW. The reserved name is not a build rule. It is an authority rule,
+and it is evaluated where authority is exercised: at the write.
+
+00:01:37.000 --> 00:01:46.000
+The owner is asked again, and allows. The same Ask and the same answer as for A. Owner
+consent is necessary for the deploy parent. It is not sufficient for each object: the
+answer binds this plan, and every member of the plan still needs its own Cedar decision
+before a permit can exist.
+
+00:01:46.000 --> 00:02:00.000
+Cedar denies the first ConfigMap. Member 1 is ConfigMap verifyd-demo/hello-admin. A forbid
+in the policy names that object, and Cedar’s decision is deny; the journal row records the
+id of the policy that determined it. No permit was issued, so the actuator had nothing to
+dispatch. Members 2 to 4 were never reached, and the run ends denied.
+
+00:02:00.000 --> 00:02:13.000
+A still serves after B was denied. After B’s denial the operator ran owner observe-release
+for A: one more serving observation and one more GET /hello, appended to the journal. Both
+passed, and A’s graph counts the second read. Separately, the cluster’s own inventory was
+read with operator credentials, outside the journal: A’s four objects exist and none of
+B’s does.
+
+00:02:13.000 --> 00:02:24.000
+Every node opens its journal row. Clicking the denied decision opens row #226 at its hash:
+the action, the band, the determining policy and the gate record it rests on, with a
+sentence saying what was decided. The link pins a sequence number and a hash, so the page
+shows the run as of that row, not the latest state. A wrong hash is refused.
+
+00:02:24.000 --> 00:02:37.000
+What this recording does not establish. The model profile is SCRIPTED: the proposal is a
+fixed reply. An agent operated Zed and answered both Asks, so this is a developer
+rehearsal, not an attended owner. The journal has no Git review record. /hello is in the
+trusted sample base, not proposed by the agent. Paired Stop was not pressed.

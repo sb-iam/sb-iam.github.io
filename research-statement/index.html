@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Research statement by Shakthi Bachala: just-in-time abstractions for software, developed through hybrid program analysis from Jitana and ReHAna to JITAC.">
+  <meta name="description" content="Research statement by Shakthi Bachala: just-in-time abstractions for software, developed through hybrid program analysis from Jitana and ReHAna to VerifydOS.">
   <meta property="og:title" content="Research Statement - Shakthi Bachala">
   <meta property="og:description" content="Just-in-time abstractions for software: program representations constructed and refined incrementally as analysis requires them.">
   <title>Research Statement - Shakthi Bachala</title>
@@ -17,7 +17,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="../styles.css?v=20260827h">
+  <link rel="stylesheet" href="../styles.css?v=20261013a">
 </head>
 <body>
   <a class="skip-link" href="#statement">Skip to statement</a>
@@ -45,7 +45,7 @@
           <div class="hero-copy">
             <div class="article-meta">
               <span>Research Statement</span>
-              <span>Updated Oct 13, 2026</span>
+              <span>Updated Nov 29, 2026</span>
             </div>
             <h1>Just-in-Time Abstractions for Software Using Hybrid Program Analysis</h1>
           </div>
@@ -58,7 +58,7 @@
               <ol>
                 <li><a href="#abstract">Abstract</a></li>
                 <li><a href="#lineage">Jitana and ReHAna</a></li>
-                <li><a href="#jitac">JITAC</a></li>
+                <li><a href="#verifydos">VerifydOS</a></li>
                 <li><a href="#publications">Publications</a></li>
               </ol>
             </nav>
@@ -91,7 +91,7 @@
                   </div>
                 </dl>
               </div>
-              <p>Static analysis conventionally assumes a closed world, in which all of the code is present before analysis begins. The assumption fails wherever code is loaded, generated or compiled at run time. For example, in one release of Facebook for Android we found 3,918 classes by static analysis and 23,621, six times as many, after capturing three files that the app loaded as it ran. Hybrid analyses built on closed-world frameworks capture such code and then repeat the static analysis on the whole program.</p>
+              <p>Static analysis conventionally assumes a closed world, in which all of the code is present before analysis begins. The assumption fails when relevant code is unavailable until run time. For example, in one release of Facebook for Android we found 3,918 classes by static analysis and 23,621, six times as many, after capturing three files that the app loaded as it ran. Hybrid analyses built on closed-world frameworks capture such code and then repeat the static analysis on the whole program.</p>
             </section>
 
             <section id="lineage">
@@ -188,20 +188,23 @@
               <p>ReHAna's Virtual Class-Loader follows the class loader of a running app. When the app loads classes through reflection or dynamic code loading, ReHAna analyzes them as they are loaded and adds the results to the existing graphs; the code already analyzed is not analyzed again. Across 21 apps, ReHAna slowed execution by a factor of at most 1.32, whereas StaDynA, an earlier hybrid analysis for the same task, slowed it by as much as 5.71.</p>
             </section>
 
-            <section id="jitac">
-              <h2>JITAC: Just-in-Time Abstractions for Code</h2>
+            <section id="verifydos">
+              <span id="jitac"></span>
+              <h2>VerifydOS: Verifyd Just-in-Time Abstractions for Code</h2>
               <p>A just-in-time abstraction represents only the part of a program that an analysis has reached, and it is refined as the program loads, generates or changes code, while the results already obtained are kept. Static and dynamic analysis operate on the same representation, which is built on the intermediate representations of compilers, so that a property is verified statically where static analysis suffices and validated on observed executions where it does not.</p>
-              <p>We are building JITAC using virtual incremental graph loading, which carries the virtual graph loader of Jitana from Android to compiled computation, and from code that is added to code that changes. It has a control plane in Rust and a data plane in Mojo (Figure F2).</p>
+              <p>These are the principles on which we are building VerifydOS. It uses virtual incremental graph loading, which carries the virtual graph loader of Jitana from Android to compiled computation, and from code that is added to code that changes. The work proceeds in two phases (Figure F2). In the first phase we build the incremental graph loader in Rust, with Lean as the language of specification. In the second phase we add Mojo for heterogeneous computing, which begins once its support for asynchronous programming and its libraries are mature.</p>
+              <p>Figure F2 names the languages only at a high level. We examine them in the Babel series of the blog, which begins with <a href="/blog/gang-of-four-introduction/">Gang of four: C++, Rust, Lean and Mojo</a>.</p>
               <figure class="article-figure">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 286" role="img" aria-labelledby="f2-title f2-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
-                <title id="f2-title">JITAC architecture: Rust control plane, Virtual Incremental Graph Loader, Mojo data plane</title>
-                <desc id="f2-desc">Three boxes in a row under the title JITAC: one program graph between control and computation. The Rust control plane holds authorization with Cedar, the IDE, CLI and agents, and lifecycle and storage. The Virtual Incremental Graph Loader holds the typed program graph, which is built as analysis requires and updated as code changes. The Mojo data plane holds inference with MAX, training with Nabla-Mojo, and analysis and evaluation. An arrow with a head at each end joins each plane to the loader. Beneath the three boxes, two horizontal bars span the figure: Lean and Cedar, and below it C++, MLIR and LLVM.</desc>
+                <title id="f2-title">VerifydOS architecture: Rust in phase 1, the Virtual Incremental Graph Loader, Mojo in phase 2</title>
+                <desc id="f2-desc">Three boxes in a row under the title VerifydOS: one program graph, built as analysis requires. The Rust box is marked phase 1 and holds the Verifyd runtime: safe, fast code execution, and compiler IR with Pliron. The Virtual Incremental Graph Loader holds the typed program graph, which is built as analysis requires and updated as code changes. The Mojo box is marked phase 2 and has a dashed outline; it holds heterogeneous computing, after async and libraries mature. An arrow with a head at each end joins each outer box to the loader; the arrow to Mojo is dashed. Beneath the three boxes, two horizontal bars span the figure: Lean and Cedar, marked phase 1, and below it C++, MLIR and LLVM.</desc>
                 <defs>
                   <marker id="f2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
                   <marker id="f2-arrow-back" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 Z" fill="currentColor"/></marker>
                   <style>
                     .f2k  { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
                     .f2h  { font-size: 14.5px; font-weight: 750; letter-spacing: 0.03em; }
+                    .f2p  { font-size: 10.5px; font-weight: 750; letter-spacing: 0.09em; text-anchor: end; }
                     .f2r  { font-size: 12px; opacity: 0.84; }
                     .f2box{ fill: rgba(128,128,128,0.07); stroke-width: 1.3; }
                     .f2sep{ stroke-width: 1; opacity: 0.4; }
@@ -209,15 +212,16 @@
                   </style>
                 </defs>
 
-                <text class="f2k" x="410" y="20">JITAC: ONE PROGRAM GRAPH BETWEEN CONTROL AND COMPUTATION</text>
+                <text class="f2k" x="410" y="20">VERIFYDOS: ONE PROGRAM GRAPH, BUILT AS ANALYSIS REQUIRES</text>
 
-                <!-- Rust control plane -->
+                <!-- Rust: phase 1 -->
                 <rect class="f2box" x="16" y="40" width="240" height="132" rx="4" stroke="#1fa8d6" stroke-opacity="0.9"/>
-                <text class="f2h" x="32" y="75" fill="#1fa8d6">RUST CONTROL PLANE</text>
+                <text class="f2h" x="32" y="75" fill="#1fa8d6">RUST</text>
+                <text class="f2p" x="240" y="75" fill="#1fa8d6">PHASE 1</text>
                 <line class="f2sep" x1="32" y1="94" x2="240" y2="94" stroke="#1fa8d6"/>
-                <text class="f2r" x="32" y="116">authorization with Cedar</text>
-                <text class="f2r" x="32" y="135">IDE, CLI and agents</text>
-                <text class="f2r" x="32" y="154">lifecycle and storage</text>
+                <text class="f2r" x="32" y="116">Verifyd runtime</text>
+                <text class="f2r" x="32" y="135">safe, fast code execution</text>
+                <text class="f2r" x="32" y="154">compiler IR with Pliron</text>
 
                 <!-- Virtual Incremental Graph Loader -->
                 <rect class="f2box" x="290" y="40" width="240" height="132" rx="4" stroke="#b8860b" stroke-opacity="1" stroke-width="1.9" fill="rgba(184,134,11,0.07)"/>
@@ -228,27 +232,36 @@
                 <text class="f2r" x="306" y="135">built as analysis requires</text>
                 <text class="f2r" x="306" y="154">updated as code changes</text>
 
-                <!-- Mojo data plane -->
-                <rect class="f2box" x="564" y="40" width="240" height="132" rx="4" stroke="#8b6fc0" stroke-opacity="0.9"/>
-                <text class="f2h" x="580" y="75" fill="#8b6fc0">MOJO DATA PLANE</text>
+                <!-- Mojo: phase 2, dashed -->
+                <rect class="f2box" x="564" y="40" width="240" height="132" rx="4" stroke="#8b6fc0" stroke-opacity="0.9" stroke-dasharray="6 4"/>
+                <text class="f2h" x="580" y="75" fill="#8b6fc0">MOJO</text>
+                <text class="f2p" x="788" y="75" fill="#8b6fc0">PHASE 2</text>
                 <line class="f2sep" x1="580" y1="94" x2="788" y2="94" stroke="#8b6fc0"/>
-                <text class="f2r" x="580" y="116">inference with MAX</text>
-                <text class="f2r" x="580" y="135">training with Nabla-Mojo</text>
-                <text class="f2r" x="580" y="154">analysis and evaluation</text>
+                <text class="f2r" x="580" y="116">heterogeneous computing</text>
+                <text class="f2r" x="580" y="135">after async and libraries mature</text>
 
-                <!-- each plane exchanges data with the loader in both directions -->
+                <!-- each language exchanges data with the loader in both directions; phase 2 is dashed -->
                 <line class="f2link" x1="261" y1="106" x2="285" y2="106" marker-start="url(#f2-arrow-back)" marker-end="url(#f2-arrow)"/>
-                <line class="f2link" x1="535" y1="106" x2="559" y2="106" marker-start="url(#f2-arrow-back)" marker-end="url(#f2-arrow)"/>
+                <line class="f2link" x1="535" y1="106" x2="559" y2="106" stroke-dasharray="3 3" marker-start="url(#f2-arrow-back)" marker-end="url(#f2-arrow)"/>
 
-                <!-- the horizontal layers beneath the planes -->
+                <!-- the horizontal layers beneath the boxes -->
                 <rect class="f2box" x="16" y="186" width="788" height="36" rx="4" stroke="#c44a37" stroke-opacity="0.9"/>
                 <text class="f2h" x="410" y="209" text-anchor="middle" fill="#c44a37">LEAN / CEDAR</text>
+                <text class="f2p" x="788" y="208" fill="#c44a37">PHASE 1</text>
 
                 <rect class="f2box" x="16" y="232" width="788" height="36" rx="4" stroke="#4f9d69" stroke-opacity="0.9"/>
                 <text class="f2h" x="410" y="255" text-anchor="middle" fill="#4f9d69">C++ / MLIR / LLVM</text>
               </svg>
-              <figcaption><strong>F2</strong> The architecture of JITAC. Arrows denote the exchange of data between components. The two horizontal layers are common to both planes: the specification and policy languages Lean and Cedar, and the compiler infrastructure of MLIR and LLVM, written in C++.</figcaption>
+              <figcaption><strong>F2</strong> The architecture of VerifydOS. Solid outlines mark the first phase and the dashed outline the second. Arrows denote the exchange of data between components. The two horizontal layers lie beneath all three boxes: the specification and policy languages Lean and Cedar, and the compiler infrastructure of MLIR and LLVM, written in C++.</figcaption>
               </figure>
+              <figure class="article-figure article-video">
+              <video controls muted playsinline preload="metadata" poster="verifydos-mvp16-ab-flow-v2-poster.jpg" width="2560" height="1130">
+                <source src="verifydos-mvp16-ab-flow-v2.mp4" type="video/mp4">
+                <track kind="captions" src="verifydos-mvp16-ab-flow-v2.vtt" srclang="en" label="English">
+              </video>
+              <figcaption><strong>V1</strong> A sample run of VerifydOS, 2 minutes 37 seconds, without audio. Left: the Zed editor, in which the run is started and watched. Middle: the live page, on which the data flow and the control flow of each run are drawn from its journal rows. Right: an explanation of each step, with the journal rows on which it rests. The reply of the model is scripted and an agent operated the run, so this is a developer rehearsal and not an attended one.</figcaption>
+              </figure>
+              <p>Video V1 demonstrates the runtime and policy part of the first phase as it runs today. A coding agent, started from the Zed editor, produces two releases under one Cedar policy. The first is admitted and answers a request. The second is denied by the policy at its first cluster object, after I had allowed its plan, so that none of the second release’s objects is written to the cluster. The diagrams in the middle panel show the workflow of each run, drawn from the rows of its journal. This recording does not demonstrate the program analysis that is built on Pliron.</p>
             </section>
 
             <section id="publications">
