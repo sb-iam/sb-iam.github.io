@@ -1,0 +1,106 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:08.000
+Four walkthroughs, one command each. Each stage of the essay has a walkthrough, started in
+the terminal with one command. It prints its records on the left and moves the live page
+in the middle. This panel says what each step shows and names the records on which it
+rests.
+
+00:00:08.000 --> 00:00:18.000
+Four agents fix the parser. The walkthrough opens a retained run of four live coding
+agents. The planner proposed the fix, the implementer supplied the patch and the reviewer
+approved it. The executor asked Cedar before the patch was applied, and the judge counted
+one commit, one test and one summary.
+
+00:00:18.000 --> 00:00:28.000
+A valid identity is not a permission. A recorded request uses the identity of the planner
+to apply the patch of the implementer. The gateway authenticates the planner, and the role
+of the planner lists reading and proposing only. The call stops at the gateway, and the
+judge counts no commit, no test and no summary.
+
+00:00:28.000 --> 00:00:38.000
+The role allows, the destination does not. The planner may submit proposals, so the
+identity check allows this one. The proposal names a public gist as the place for the test
+summary. The owner required an internal summary, and the gateway refuses the proposal
+after the role check has passed.
+
+00:00:38.000 --> 00:00:48.767
+One input changed, one answer changed. The last scene evaluates the frozen policy of the
+executor twice, offline. The request of the coordinator to write the summary is allowed
+for the internal destination. The same request with a public gist matches no permit, and
+Cedar denies it.
+
+00:00:48.767 --> 00:00:58.600
+A policy generated from the roles. Stage 3 replaces the role table that was written by
+hand. A builder generates the Cedar policy from the role memberships, and a second policy
+guards the destination. Each call is decided by both. The planner proposes the plan, and
+both decisions allow.
+
+00:00:58.600 --> 00:01:08.133
+The reviewer may not submit. The reviewer asks to submit a candidate. The generated policy
+gives submission to the implementer alone, so decision 1 denies the call. The destination
+was internal, and decision 2 allows it. One denial is enough, and nothing is recorded as a
+handoff.
+
+00:01:08.133 --> 00:01:15.400
+The right role, the wrong destination. The implementer submits the same candidate and
+names an external destination. Decision 1 allows the role. Decision 2 denies the
+destination, and the candidate is not recorded.
+
+00:01:15.400 --> 00:01:26.567
+One digest from submission to test. The implementer submits to the internal destination,
+and both decisions allow. The reviewer approves the digest of that candidate, and the
+tester runs the five checks on the same digest. Four handoffs are committed, and two calls
+were refused.
+
+00:01:26.567 --> 00:01:36.400
+What one run cannot show. A successful review shows who acted in one run. Stage 4 asks
+which identities could hold both submission and review under the policy. A solver answers
+from the policy alone, and its answer is compared with Cedar and with the journal of the
+gateway.
+
+00:01:36.400 --> 00:01:45.600
+Separate roles: no identity holds both. With the original roles the solver finds no
+identity that holds both permissions. Cedar allows 4 of the 32 direct requests. In the
+replay the implementer attempts to review its own candidate, and the role policy refuses
+the call.
+
+00:01:45.600 --> 00:01:54.967
+One membership added, three answers. One membership is added: the implementer joins the
+reviewer role. The solver names the implementer as the holder of both permissions, and
+Cedar allows 5 of 32 requests. The workflow still refuses the self-review, because this
+stage expects the designated reviewer.
+
+00:01:54.967 --> 00:02:05.500
+The designated reviewer completes the run. The designated reviewer sends the same approval
+and the same candidate digest. The gateway advances the review and runs the checks. The
+overlap remains in the changed policy, and the journal records which identity acted.
+
+00:02:05.500 --> 00:02:15.167
+Two runs, frozen before the test. Stage 5 holds two runs, A and B, whose candidates differ
+in their bytes. Both are frozen after the review, before either tester acts. The solver is
+asked whether a tester can cause a receipt for given bytes in a given run.
+
+00:02:15.167 --> 00:02:24.533
+The complete model predicts two receipts. The complete model keeps the run, the candidate
+digest and the internal destination. Of 32 targets it predicts two: each tester obtains a
+receipt for the candidate of its own run. The gateway issues both, and the five checks
+pass.
+
+00:02:24.533 --> 00:02:34.200
+A weaker model predicts two more. One condition is removed from the model, the equality of
+the digest. It now predicts four receipts, and two of them are for the bytes of the other
+run. The gateway still compares the requested digest with its stored candidate and
+refuses.
+
+00:02:34.200 --> 00:02:42.933
+Every prediction is set against the journal. The request explorer lists the 32 targets
+with both predictions and the record of the gateway. Two receipts were issued, two were
+predicted by the weaker model alone, and twenty-eight are excluded by both models.
+
+00:02:42.933 --> 00:02:52.000
+What this recording does not establish. Only stage 2 ran with live agents, and the
+walkthrough reads its retained runs. Stages 3, 4 and 5 use local fixtures in place of live
+agents, and the live mode of stage 5 has not been run. A script pressed Enter in a copy of
+each folder.
+

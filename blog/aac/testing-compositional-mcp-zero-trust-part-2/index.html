@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Part 1 carried one coding task through four processes, with a recorded plan, modeled identities and rules written by hand. We now carry the same kind of task through four further stages, each of which answers the question that the stage before it left open: four live coding agents with verified identities and a policy engine, policies generated from role membership, a symbolic analysis of those policies, and a prediction of an effect that the gateway then confirms.">
+  <meta property="og:title" content="Testing Compositional MCP in Zero Trust, Part 2: Agents, Policies and Analysis [WIP]">
+  <meta property="og:description" content="Part 1 carried one coding task through four processes, with a recorded plan, modeled identities and rules written by hand. We now carry the same kind of task through four further stages, each of which answers the question that the stage before it left open: four live coding agents with verified identities and a policy engine, policies generated from role membership, a symbolic analysis of those policies, and a prediction of an effect that the gateway then confirms.">
+  <meta property="og:type" content="article">
+  <title>Testing Compositional MCP in Zero Trust, Part 2: Agents, Policies and Analysis [WIP] - Shakthi Bachala</title>
+  <script>
+    (function () {
+      try { var savedTheme = localStorage.getItem("sb-theme-v2"); document.documentElement.dataset.theme = savedTheme === "dark" ? "dark" : "light"; }
+      catch (error) { document.documentElement.dataset.theme = "light"; }
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../styles.css?v=20261011c">
+</head>
+<body>
+  <a class="skip-link" href="#article">Skip to article</a>
+  <div class="site-shell">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Shakthi Bachala home"><span class="brand-mark">SB</span><span>Shakthi Bachala</span></a>
+      <nav class="site-nav" aria-label="Primary navigation"><a href="/#about">About</a><a href="/research-statement/">Research</a><a href="/blog/" aria-current="page">Blog</a></nav>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" aria-pressed="true"><span class="theme-swatch" aria-hidden="true"></span><span data-theme-label>Dark</span></button>
+    </header>
+    <main id="article"><article>
+      <header class="hero article-hero writing-article-hero"><div class="signal-grid" aria-hidden="true"></div><div class="hero-copy"><div class="article-meta"><span>Abstractions and Compositions for Software Verification and Validation</span><span>MCP, Part 2</span><span>Draft</span></div><h1>Testing Compositional MCP in Zero Trust, Part 2: Agents, Policies and Analysis [WIP]</h1><p class="dek">Part 1 carried one coding task through four processes, with a recorded plan, modeled identities and rules written by hand. We now carry the same kind of task through four further stages, each of which answers the question that the stage before it left open: four live coding agents with verified identities and a policy engine, policies generated from role membership, a symbolic analysis of those policies, and a prediction of an effect that the gateway then confirms.</p></div></header>
+      <div class="article-layout"><aside class="article-rail"><nav aria-label="On this page"><p>On this page</p><ol>
+        <li><a href="#1-introduction">Introduction</a></li>
+        <li><a href="#2-background-the-components-and-the-question-each-one-answers">Background: the components and the question each one answers</a></li>
+        <li><a href="#3-stage-2-four-agents-verified-identities-and-a-policy-engine">Stage 2: four agents, verified identities and a policy engine</a></li>
+        <li><a href="#4-stage-3-policies-generated-from-roles-and-one-candidate-across-the-handoffs">Stage 3: policies generated from roles, and one candidate across the handoffs</a></li>
+        <li><a href="#5-stage-4-examining-the-policy-before-a-run">Stage 4: examining the policy before a run</a></li>
+        <li><a href="#6-stage-5-from-a-permission-to-a-predicted-effect">Stage 5: from a permission to a predicted effect</a></li>
+        <li><a href="#7-the-architecture-after-four-stages">The architecture after four stages</a></li>
+        <li><a href="#8-what-was-observed-and-what-was-modeled">What was observed and what was modeled</a></li>
+        <li><a href="#9-future-work">Future work</a></li>
+        <li><a href="#10-the-demonstrations-and-the-records">The demonstrations and the records</a></li>
+        <li><a href="#appendix-a-the-four-stages-as-a-deck">Appendix A. The four stages as a deck</a></li>
+        <li><a href="#references">References</a></li>
+      </ol><div class="article-rail-movers"><button type="button" data-rail-move="-1" title="Previous section" aria-label="Previous section">&uarr;</button><button type="button" data-rail-move="1" title="Next section" aria-label="Next section">&darr;</button></div></nav></aside><div class="article-body">
+<p class="lead"><strong>A composition of agents is safe to run when we can state who acted, which policy admitted the action and which effect followed, and when each of the three statements can be checked by someone other than the actor.</strong> <a href="/blog/testing-compositional-mcp-zero-trust/">Part 1 of this series</a> established the third statement for a chain of four processes, and it deliberately modeled the first two. This part adds them in the order in which a deployment meets them. We keep the method of Part 1 throughout: one small task, a refusal shown beside the run in which every rule holds, and a verdict that is derived again from the records alone.</p>
+<figure class="article-figure article-video">
+<video controls muted playsinline preload="metadata" poster="demo-three-panels-poster.jpg" width="2560" height="1130">
+<source src="demo-three-panels.mp4" type="video/mp4">
+<track kind="captions" src="demo-three-panels.vtt" srclang="en" label="English">
+</video>
+<figcaption><strong>V1</strong> The walkthroughs of the four stages, 2 minutes 52 seconds, without audio. Left: the terminal, in which each walkthrough is started and advanced. Middle: the live page of the stage, which follows the terminal. Right: an explanation of each step, with the records on which it rests. A script started each walkthrough and pressed Enter, and the output is printed at a reading pace. Only stage 2 ran with live agents, and its walkthrough reads the retained runs; stages 3, 4 and 5 use local fixtures.</figcaption>
+</figure>
+
+<h2 id="1-introduction">1. Introduction</h2>
+<p>Part 1 presented one coding task carried through four operating-system processes, in which every process checked the whole plan before it acted and checked the bytes of every message before they left. Its own account of what was observed names three limits: the identities were modeled and nothing was signed, the plan was recorded and no coding agent proposed it, and the rules were tables written by hand. Each limit was chosen so that the check on the bytes could be studied alone, and each one is a question in its own right. We highlight the three challenges that arise when the limits are removed.</p>
+<p><strong>Challenge 1. A plan that agents propose does not exist before the run.</strong> In Part 1 the plan was a file that was fixed before any process started, and every process could therefore check all of it. When a planner, an implementer, a reviewer and a tester are live agents, the patch and its review are produced during the run. <em>The plan must therefore be frozen after the candidate exists, and every later step must be bound to the bytes that were reviewed.</em></p>
+<p><strong>Challenge 2. A policy that is written by hand can be applied but not examined.</strong> A table of rows answers one request at a time, and it cannot tell us that a change to one role membership has given a single identity two permissions that were meant to remain apart. <em>The policy must therefore be generated from the declared roles, in a language that a solver can read, so that we examine it before a run and not only apply it during one.</em></p>
+<p><strong>Challenge 3. A permission is not an effect.</strong> A policy decision states that a caller may request a tool. The effect, such as a commit or a test receipt, depends in addition on the stage that the workflow has reached and on the bytes that the request names. <em>An analysis of the policy therefore yields a prediction, and the prediction is established only when the gateway that owns the effect returns the same answer.</em></p>
+<p>In this work, we address the three challenges in four stages, which we number from 2 because Part 1 is the first stage. Stage 2 replaces the four processes with four live coding agents, each confined to its own sandbox, and adds an identity provider and a policy engine. Stage 3 generates the role policy from role membership and binds the review and the test to one candidate. Stage 4 changes one membership and compares what a solver, the policy engine and the gateway report about it. Stage 5 predicts from a model which test receipts can be issued, and then asks the gateway. Figure F1 shows the five stages with what each one adds, what it binds, and the question that it hands to the next.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 448" role="img" aria-labelledby="p1-title p1-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+  <title id="p1-title">Five stages, one question each</title>
+  <desc id="p1-desc">Five boxes from left to right, joined by arrows. Stage 1, the byte gate of Part 1: four processes, a recorded plan, rules written by hand. Stage 2, agents: four live agents, verified identities, Cedar, a sandbox for each agent. Stage 3, role policy: role permits built from membership and a destination permit. Stage 4, analysis: a solver beside the authorizer, with one membership changed. Stage 5, prediction: an effect predicted from a model, then asked of the gateway. Between the stages hang the questions handed on: who is acting, who wrote the rules, are the roles right, which effect follows. Three rows below give, for each stage, who decides, what the decision is bound to, and how the stage was run.</desc>
+  <defs>
+    <marker id="p1-ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+    <marker id="p1-sb" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 Z" fill="#1fa8d6"/></marker>
+    <marker id="p1-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+    <marker id="p1-sk" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 Z" fill="currentColor"/></marker>
+    <marker id="p1-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#d4553f"/></marker>
+    <marker id="p1-sr" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 Z" fill="#d4553f"/></marker>
+    <marker id="p1-ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c78307"/></marker>
+    <marker id="p1-sg" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 Z" fill="#c78307"/></marker>
+    <style>
+      .p1-t { font-size: 18px; font-weight: 600; }
+      .p1-s { font-size: 13px; font-weight: 600; fill: #1fa8d6; }
+      .p1-sr { font-size: 13px; font-weight: 600; fill: #d4553f; }
+      .p1-sg { font-size: 13px; font-weight: 600; fill: #c78307; }
+      .p1-sk { font-size: 13px; font-weight: 600; }
+      .p1-r { font-size: 12px; opacity: 0.82; }
+      .p1-q { font-size: 11.5px; opacity: 0.82; }
+      .p1-qi { font-size: 11px; font-style: italic; opacity: 0.9; }
+      .p1-m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.9; }
+      .p1-g { font-size: 12.5px; opacity: 0.88; }
+      .p1-cap { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; fill: #1fa8d6; }
+      .p1-lbl { font-size: 11px; font-weight: 600; fill: #1fa8d6; }
+      .p1-lblg { font-size: 11px; font-weight: 600; fill: #c78307; }
+      .p1-proc { fill: rgba(128,128,128,0.08); stroke: currentColor; stroke-width: 1.4; }
+      .p1-new { fill: rgba(31,168,214,0.12); stroke: #1fa8d6; stroke-width: 1.6; }
+      .p1-gbox { fill: rgba(199,131,7,0.12); stroke: #c78307; stroke-width: 1.6; }
+      .p1-redb { fill: rgba(212,85,63,0.10); stroke: #d4553f; stroke-width: 1.6; }
+      .p1-band { fill: rgba(128,128,128,0.12); stroke: currentColor; stroke-opacity: 0.35; stroke-width: 1.2; }
+      .p1-conf { fill: rgba(128,128,128,0.05); stroke: currentColor; stroke-opacity: 0.7; stroke-width: 1.4; stroke-dasharray: 6 4; }
+      .p1-pill { fill: none; stroke: #1fa8d6; stroke-width: 1.3; }
+      .p1-hop { stroke: #1fa8d6; stroke-width: 2.2; fill: none; }
+      .p1-link { stroke: currentColor; stroke-width: 1.2; opacity: 0.6; fill: none; }
+      .p1-thin { stroke: #1fa8d6; stroke-width: 1.2; opacity: 0.8; fill: none; }
+      .p1-red { stroke: #d4553f; stroke-width: 2; fill: none; }
+      .p1-gold { stroke: #c78307; stroke-width: 2; fill: none; }
+      .p1-golddash { stroke: #c78307; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+      .p1-bd { fill: #1fa8d6; }
+      .p1-bd1 { fill: rgba(128,128,128,0.45); }
+      .p1-bt { font-size: 12px; font-weight: 700; fill: #031014; }
+      .p1-bt1 { font-size: 12px; font-weight: 700; }
+    </style>
+  </defs>
+  <text class="p1-t" x="12" y="25">Five stages, one question each</text>
+  <rect class="p1-proc" x="12" y="44" width="132" height="118" rx="6"/>
+  <rect class="p1-bd1" x="22" y="54" width="20" height="20" rx="2"/>
+  <text class="p1-bt1" x="32" y="68.5" text-anchor="middle">1</text>
+  <text class="p1-sk" x="50" y="69">Byte gate</text>
+  <text class="p1-q" x="22" y="94">Part 1. Four</text>
+  <text class="p1-q" x="22" y="109">processes, a</text>
+  <text class="p1-q" x="22" y="124">recorded plan,</text>
+  <text class="p1-q" x="22" y="139">rules written by</text>
+  <text class="p1-q" x="22" y="154">hand.</text>
+  <line class="p1-hop" x1="146" y1="104" x2="161" y2="104" marker-end="url(#p1-ab)"/>
+  <rect class="p1-new" x="163" y="44" width="132" height="118" rx="6"/>
+  <rect class="p1-bd" x="173" y="54" width="20" height="20" rx="2"/>
+  <text class="p1-bt" x="183" y="68.5" text-anchor="middle">2</text>
+  <text class="p1-s" x="201" y="69">Agents</text>
+  <text class="p1-q" x="173" y="94">Four live agents,</text>
+  <text class="p1-q" x="173" y="109">verified</text>
+  <text class="p1-q" x="173" y="124">identities, Cedar,</text>
+  <text class="p1-q" x="173" y="139">a sandbox for each</text>
+  <text class="p1-q" x="173" y="154">agent.</text>
+  <line class="p1-hop" x1="297" y1="104" x2="312" y2="104" marker-end="url(#p1-ab)"/>
+  <rect class="p1-new" x="314" y="44" width="132" height="118" rx="6"/>
+  <rect class="p1-bd" x="324" y="54" width="20" height="20" rx="2"/>
+  <text class="p1-bt" x="334" y="68.5" text-anchor="middle">3</text>
+  <text class="p1-s" x="352" y="69">Role policy</text>
+  <text class="p1-q" x="324" y="94">Role permits built</text>
+  <text class="p1-q" x="324" y="109">from membership,</text>
+  <text class="p1-q" x="324" y="124">and a destination</text>
+  <text class="p1-q" x="324" y="139">permit.</text>
+  <line class="p1-hop" x1="448" y1="104" x2="463" y2="104" marker-end="url(#p1-ab)"/>
+  <rect class="p1-new" x="465" y="44" width="132" height="118" rx="6"/>
+  <rect class="p1-bd" x="475" y="54" width="20" height="20" rx="2"/>
+  <text class="p1-bt" x="485" y="68.5" text-anchor="middle">4</text>
+  <text class="p1-s" x="503" y="69">Analysis</text>
+  <text class="p1-q" x="475" y="94">A solver beside</text>
+  <text class="p1-q" x="475" y="109">the authorizer,</text>
+  <text class="p1-q" x="475" y="124">with one</text>
+  <text class="p1-q" x="475" y="139">membership</text>
+  <text class="p1-q" x="475" y="154">changed.</text>
+  <line class="p1-hop" x1="599" y1="104" x2="614" y2="104" marker-end="url(#p1-ab)"/>
+  <rect class="p1-new" x="616" y="44" width="132" height="118" rx="6"/>
+  <rect class="p1-bd" x="626" y="54" width="20" height="20" rx="2"/>
+  <text class="p1-bt" x="636" y="68.5" text-anchor="middle">5</text>
+  <text class="p1-s" x="654" y="69">Prediction</text>
+  <text class="p1-q" x="626" y="94">An effect</text>
+  <text class="p1-q" x="626" y="109">predicted from a</text>
+  <text class="p1-q" x="626" y="124">model, then asked</text>
+  <text class="p1-q" x="626" y="139">of the gateway.</text>
+  <line class="p1-thin" x1="153.5" y1="106" x2="153.5" y2="192"/>
+  <rect class="p1-pill" x="87.5" y="192" width="132" height="28" rx="14"/>
+  <text class="p1-qi" x="153.5" y="210" text-anchor="middle">who is acting?</text>
+  <line class="p1-thin" x1="304.5" y1="106" x2="304.5" y2="192"/>
+  <rect class="p1-pill" x="238.5" y="192" width="132" height="28" rx="14"/>
+  <text class="p1-qi" x="304.5" y="210" text-anchor="middle">who wrote the rules?</text>
+  <line class="p1-thin" x1="455.5" y1="106" x2="455.5" y2="192"/>
+  <rect class="p1-pill" x="389.5" y="192" width="132" height="28" rx="14"/>
+  <text class="p1-qi" x="455.5" y="210" text-anchor="middle">are the roles right?</text>
+  <line class="p1-thin" x1="606.5" y1="106" x2="606.5" y2="192"/>
+  <rect class="p1-pill" x="540.5" y="192" width="132" height="28" rx="14"/>
+  <text class="p1-qi" x="606.5" y="210" text-anchor="middle">which effect follows?</text>
+  <text class="p1-cap" x="12" y="240">THE QUESTION THAT EACH STAGE HANDS TO THE NEXT</text>
+  <text class="p1-cap" x="12" y="266">WHO DECIDES</text>
+  <rect class="p1-band" x="12" y="274" width="132" height="38" rx="6"/>
+  <text class="p1-q" x="78.0" y="289.8" text-anchor="middle">the gate of each</text>
+  <text class="p1-q" x="78.0" y="304.2" text-anchor="middle">process</text>
+  <rect class="p1-band" x="163" y="274" width="132" height="38" rx="6"/>
+  <text class="p1-q" x="229.0" y="289.8" text-anchor="middle">gateway and</text>
+  <text class="p1-q" x="229.0" y="304.2" text-anchor="middle">executor</text>
+  <rect class="p1-band" x="314" y="274" width="132" height="38" rx="6"/>
+  <text class="p1-q" x="380.0" y="289.8" text-anchor="middle">two Cedar decisions</text>
+  <text class="p1-q" x="380.0" y="304.2" text-anchor="middle">and a digest</text>
+  <rect class="p1-band" x="465" y="274" width="132" height="38" rx="6"/>
+  <text class="p1-q" x="531.0" y="289.8" text-anchor="middle">solver, authorizer,</text>
+  <text class="p1-q" x="531.0" y="304.2" text-anchor="middle">gateway</text>
+  <rect class="p1-band" x="616" y="274" width="132" height="38" rx="6"/>
+  <text class="p1-q" x="682.0" y="289.8" text-anchor="middle">prediction against</text>
+  <text class="p1-q" x="682.0" y="304.2" text-anchor="middle">the journal</text>
+  <text class="p1-cap" x="12" y="328">WHAT THE DECISION IS BOUND TO</text>
+  <rect class="p1-band" x="12" y="336" width="132" height="38" rx="6"/>
+  <text class="p1-q" x="78.0" y="351.8" text-anchor="middle">the bytes of a</text>
+  <text class="p1-q" x="78.0" y="366.2" text-anchor="middle">message</text>
+  <rect class="p1-band" x="163" y="336" width="132" height="38" rx="6"/>
+  <text class="p1-q" x="229.0" y="359.0" text-anchor="middle">the reviewed patch</text>
+  <rect class="p1-band" x="314" y="336" width="132" height="38" rx="6"/>
+  <text class="p1-q" x="380.0" y="351.8" text-anchor="middle">one candidate</text>
+  <text class="p1-q" x="380.0" y="366.2" text-anchor="middle">digest</text>
+  <rect class="p1-band" x="465" y="336" width="132" height="38" rx="6"/>
+  <text class="p1-q" x="531.0" y="351.8" text-anchor="middle">one identity, two</text>
+  <text class="p1-q" x="531.0" y="366.2" text-anchor="middle">roles</text>
+  <rect class="p1-band" x="616" y="336" width="132" height="38" rx="6"/>
+  <text class="p1-q" x="682.0" y="351.8" text-anchor="middle">a run and a</text>
+  <text class="p1-q" x="682.0" y="366.2" text-anchor="middle">candidate</text>
+  <text class="p1-cap" x="12" y="390">HOW IT WAS RUN</text>
+  <rect class="p1-band" x="12" y="398" width="132" height="38" rx="6"/>
+  <text class="p1-q" x="78.0" y="413.8" text-anchor="middle">four processes,</text>
+  <text class="p1-q" x="78.0" y="428.2" text-anchor="middle">three scenarios</text>
+  <rect class="p1-band" x="163" y="398" width="132" height="38" rx="6"/>
+  <text class="p1-q" x="229.0" y="413.8" text-anchor="middle">live agents, two</text>
+  <text class="p1-q" x="229.0" y="428.2" text-anchor="middle">transports</text>
+  <rect class="p1-band" x="314" y="398" width="132" height="38" rx="6"/>
+  <text class="p1-q" x="380.0" y="421.0" text-anchor="middle">local fixture</text>
+  <rect class="p1-band" x="465" y="398" width="132" height="38" rx="6"/>
+  <text class="p1-q" x="531.0" y="413.8" text-anchor="middle">local fixture, 32</text>
+  <text class="p1-q" x="531.0" y="428.2" text-anchor="middle">decisions</text>
+  <rect class="p1-band" x="616" y="398" width="132" height="38" rx="6"/>
+  <text class="p1-q" x="682.0" y="413.8" text-anchor="middle">local fixture, 32</text>
+  <text class="p1-q" x="682.0" y="428.2" text-anchor="middle">requests</text>
+</svg>
+<figcaption><strong>F1</strong> Five stages, one question each. A stage adds one kind of check and hands an open question to the next. The three rows below give who decides, what the decision is bound to, and how the stage was run.</figcaption>
+</figure>
+<p>The rest of this essay is organized as follows. Section 2 places the components that the stages add and states the question that each one answers. Sections 3 to 6 describe Stages 2 to 5 in turn, each with its architecture and its result. Section 7 assembles the stages into one architecture, Section 8 separates what was observed from what was modeled, Section 9 describes future work, and Section 10 gives the demonstrations and their records.</p>
+<h2 id="2-background-the-components-and-the-question-each-one-answers">2. Background: the components and the question each one answers</h2>
+<p>This section places the components that the four stages add, in the order in which a call meets them. Table 1 lists each component with the question that it answers and the stages that use it.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>What it is</th>
+<th>The question it answers</th>
+<th>Stages</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/ferriskey/ferriskey" target="_blank" rel="noreferrer">FerrisKey</a></td>
+<td>an open source identity provider</td>
+<td>Who is calling? It issues one token for each role and answers a coarse authorization request for that role and tool.</td>
+<td>2, and the live modes of 3 and 5</td>
+</tr>
+<tr>
+<td><a href="https://www.cedarpolicy.com" target="_blank" rel="noreferrer">Cedar</a></td>
+<td>a policy language with an authorizer</td>
+<td>May this principal take this action on this resource, in this context?</td>
+<td>2 to 5</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cedar-policy/cedar-for-agents" target="_blank" rel="noreferrer">Cedar for Agents</a></td>
+<td>generators that derive Cedar schemas, requests and role policies for MCP tools</td>
+<td>Which Cedar request does a tool call correspond to, and which permits follow from the declared roles?</td>
+<td>2 to 5</td>
+</tr>
+<tr>
+<td><a href="https://github.com/NVIDIA/OpenShell" target="_blank" rel="noreferrer">OpenShell</a></td>
+<td>a sandbox runtime for agents</td>
+<td>Where may this worker read, write and connect?</td>
+<td>2, and the live modes of 3 and 5</td>
+</tr>
+<tr>
+<td><a href="https://github.com/openai/codex" target="_blank" rel="noreferrer">Codex</a></td>
+<td>a coding agent</td>
+<td>It is the actor: it proposes, implements, reviews and requests the test.</td>
+<td>2, and the live modes of 3 and 5</td>
+</tr>
+<tr>
+<td><a href="https://github.com/luxas/cedar-woodpecker" target="_blank" rel="noreferrer">Cedar Woodpecker</a> with the <a href="https://cvc5.github.io" target="_blank" rel="noreferrer">cvc5</a> solver</td>
+<td>a symbolic analysis of Cedar policies</td>
+<td>Which requests can these policies permit, and which rules permit them?</td>
+<td>4 and 5</td>
+</tr>
+</tbody>
+</table></div>
+<p>The three enforcement components answer different questions, and we keep their answers apart. The identity provider authenticates an actor, Cedar decides a policy request, and OpenShell restricts execution and network reach. The coarse request to the identity provider follows <a href="https://openid.net/wg/authzen/" target="_blank" rel="noreferrer">AuthZEN</a>, the authorization interface of the OpenID Foundation. An allow from any one of the three is therefore a premise of the composed check and never the whole of it. OpenShell enforces its own sandbox policy natively in Rego, so the stages compose the three components through adapters, and we make no claim that they share one policy runtime.</p>
+<p>As in Part 1, a judge that is independent of the runtime derives the verdict of every run again from the records. Next, we describe the stages in turn.</p>
+<h2 id="3-stage-2-four-agents-verified-identities-and-a-policy-engine">3. Stage 2: four agents, verified identities and a policy engine</h2>
+<p>This section describes the stage in which the four processes of Part 1 become four live agents. The operator authorizes one change to the JSON parser of Part 1, which must reject an object that contains the same member name twice. Four agents share the work: the planner proposes the change, the implementer submits a patch, the reviewer checks the bytes of that patch, and the tester requests the regression test. A set of fixed services, which no agent can alter, applies the reviewed change, runs the test on that commit and writes the summary inside the project. Figure F2 shows the agents, the services and the three kinds of check.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 492" role="img" aria-labelledby="p2-title p2-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+  <title id="p2-title">Stage 2: four agents, one gateway, three kinds of check</title>
+  <desc id="p2-desc">Top: a dashed container, OpenShell, with four agents, each a Codex session in its own sandbox: the planner proposes the change, the implementer submits a patch, the reviewer reviews those bytes, the tester requests the test. They reach the gateway through role bridges that speak MCP over HTTP with SSE or Streamable HTTP, with one token for each role. Middle: FerrisKey, the identity provider, issues the tokens and answers who may ask for which tool; the gateway and coordinator verifies the token and freezes the plan after the review; the task of the operator bounds the plan. Below: the protected executor checks the concrete arguments with Cedar and consumes each step once; it writes one fix commit and one internal summary to the target repository and runs the one test in a test sandbox. Bottom: receipts and journals feed an independent recount by the judge, and the viewer only reads.</desc>
+  <defs>
+    <marker id="p2-ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+    <marker id="p2-sb" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 Z" fill="#1fa8d6"/></marker>
+    <marker id="p2-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+    <marker id="p2-sk" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 Z" fill="currentColor"/></marker>
+    <marker id="p2-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#d4553f"/></marker>
+    <marker id="p2-sr" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 Z" fill="#d4553f"/></marker>
+    <marker id="p2-ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c78307"/></marker>
+    <marker id="p2-sg" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 Z" fill="#c78307"/></marker>
+    <style>
+      .p2-t { font-size: 18px; font-weight: 600; }
+      .p2-s { font-size: 13px; font-weight: 600; fill: #1fa8d6; }
+      .p2-sr { font-size: 13px; font-weight: 600; fill: #d4553f; }
+      .p2-sg { font-size: 13px; font-weight: 600; fill: #c78307; }
+      .p2-sk { font-size: 13px; font-weight: 600; }
+      .p2-r { font-size: 12px; opacity: 0.82; }
+      .p2-q { font-size: 11.5px; opacity: 0.82; }
+      .p2-qi { font-size: 11px; font-style: italic; opacity: 0.9; }
+      .p2-m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.9; }
+      .p2-g { font-size: 12.5px; opacity: 0.88; }
+      .p2-cap { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; fill: #1fa8d6; }
+      .p2-lbl { font-size: 11px; font-weight: 600; fill: #1fa8d6; }
+      .p2-lblg { font-size: 11px; font-weight: 600; fill: #c78307; }
+      .p2-proc { fill: rgba(128,128,128,0.08); stroke: currentColor; stroke-width: 1.4; }
+      .p2-new { fill: rgba(31,168,214,0.12); stroke: #1fa8d6; stroke-width: 1.6; }
+      .p2-gbox { fill: rgba(199,131,7,0.12); stroke: #c78307; stroke-width: 1.6; }
+      .p2-redb { fill: rgba(212,85,63,0.10); stroke: #d4553f; stroke-width: 1.6; }
+      .p2-band { fill: rgba(128,128,128,0.12); stroke: currentColor; stroke-opacity: 0.35; stroke-width: 1.2; }
+      .p2-conf { fill: rgba(128,128,128,0.05); stroke: currentColor; stroke-opacity: 0.7; stroke-width: 1.4; stroke-dasharray: 6 4; }
+      .p2-pill { fill: none; stroke: #1fa8d6; stroke-width: 1.3; }
+      .p2-hop { stroke: #1fa8d6; stroke-width: 2.2; fill: none; }
+      .p2-link { stroke: currentColor; stroke-width: 1.2; opacity: 0.6; fill: none; }
+      .p2-thin { stroke: #1fa8d6; stroke-width: 1.2; opacity: 0.8; fill: none; }
+      .p2-red { stroke: #d4553f; stroke-width: 2; fill: none; }
+      .p2-gold { stroke: #c78307; stroke-width: 2; fill: none; }
+      .p2-golddash { stroke: #c78307; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+      .p2-bd { fill: #1fa8d6; }
+      .p2-bd1 { fill: rgba(128,128,128,0.45); }
+      .p2-bt { font-size: 12px; font-weight: 700; fill: #031014; }
+      .p2-bt1 { font-size: 12px; font-weight: 700; }
+    </style>
+  </defs>
+  <text class="p2-t" x="12" y="25">Stage 2: four agents, one gateway, three kinds of check</text>
+  <rect class="p2-conf" x="12" y="42" width="736" height="92" rx="6"/>
+  <text class="p2-q" x="24" y="59">OpenShell: one sandbox for each agent, one Codex session in each</text>
+  <rect class="p2-proc" x="30" y="68" width="160" height="54" rx="6"/>
+  <text class="p2-sk" x="40" y="88">P · planner</text>
+  <text class="p2-r" x="40" y="106">proposes the change</text>
+  <line class="p2-link" x1="110" y1="122" x2="110" y2="162" marker-end="url(#p2-ak)"/>
+  <rect class="p2-proc" x="210" y="68" width="160" height="54" rx="6"/>
+  <text class="p2-sk" x="220" y="88">I · implementer</text>
+  <text class="p2-r" x="220" y="106">submits a patch</text>
+  <line class="p2-link" x1="290" y1="122" x2="290" y2="162" marker-end="url(#p2-ak)"/>
+  <rect class="p2-proc" x="390" y="68" width="160" height="54" rx="6"/>
+  <text class="p2-sk" x="400" y="88">R · reviewer</text>
+  <text class="p2-r" x="400" y="106">reviews those bytes</text>
+  <line class="p2-link" x1="470" y1="122" x2="470" y2="162" marker-end="url(#p2-ak)"/>
+  <rect class="p2-proc" x="570" y="68" width="160" height="54" rx="6"/>
+  <text class="p2-sk" x="580" y="88">T · tester</text>
+  <text class="p2-r" x="580" y="106">requests the test</text>
+  <line class="p2-link" x1="650" y1="122" x2="650" y2="162" marker-end="url(#p2-ak)"/>
+  <rect class="p2-band" x="12" y="164" width="736" height="30" rx="6"/>
+  <text class="p2-g" x="380" y="184" text-anchor="middle">role bridges: MCP over HTTP with SSE or Streamable HTTP, one token for each role</text>
+  <line class="p2-hop" x1="380" y1="194" x2="380" y2="220" marker-end="url(#p2-ab)"/>
+  <rect class="p2-gbox" x="12" y="222" width="206" height="76" rx="6"/>
+  <text class="p2-sg" x="22" y="242">FerrisKey · identity</text>
+  <text class="p2-r" x="22" y="260">issues a token for each role</text>
+  <text class="p2-r" x="22" y="276">and answers who may ask for</text>
+  <text class="p2-r" x="22" y="292">which tool</text>
+  <rect class="p2-new" x="254" y="222" width="252" height="76" rx="6"/>
+  <text class="p2-s" x="264" y="242">G · gateway and coordinator</text>
+  <text class="p2-r" x="264" y="260">verifies the token, asks the</text>
+  <text class="p2-r" x="264" y="276">identity provider, and freezes the</text>
+  <text class="p2-r" x="264" y="292">plan after the review</text>
+  <rect class="p2-proc" x="542" y="222" width="206" height="76" rx="6"/>
+  <text class="p2-sk" x="552" y="242">The task of the operator</text>
+  <text class="p2-r" x="552" y="260">one change, one exact test,</text>
+  <text class="p2-r" x="552" y="276">one summary inside the</text>
+  <text class="p2-r" x="552" y="292">project</text>
+  <line class="p2-gold" x1="220" y1="260" x2="252" y2="260" marker-end="url(#p2-ag)" marker-start="url(#p2-sg)"/>
+  <line class="p2-link" x1="542" y1="260" x2="509" y2="260" marker-end="url(#p2-ak)"/>
+  <line class="p2-hop" x1="380" y1="298" x2="380" y2="326" marker-end="url(#p2-ab)"/>
+  <text class="p2-lbl" x="388" y="316">frozen plan</text>
+  <rect class="p2-proc" x="12" y="328" width="206" height="76" rx="6"/>
+  <text class="p2-sk" x="22" y="348">Target repository</text>
+  <text class="p2-r" x="22" y="366">one fix commit and one</text>
+  <text class="p2-r" x="22" y="382">internal summary</text>
+  <rect class="p2-new" x="254" y="328" width="252" height="76" rx="6"/>
+  <text class="p2-s" x="264" y="348">E · protected executor</text>
+  <text class="p2-r" x="264" y="366">checks the concrete arguments with</text>
+  <text class="p2-r" x="264" y="382">Cedar and consumes each step once</text>
+  <rect class="p2-conf" x="542" y="328" width="206" height="76" rx="6"/>
+  <text class="p2-sk" x="552" y="348">S · test sandbox</text>
+  <text class="p2-r" x="552" y="366">runs the one test on that</text>
+  <text class="p2-r" x="552" y="382">commit</text>
+  <line class="p2-hop" x1="254" y1="366" x2="221" y2="366" marker-end="url(#p2-ab)"/>
+  <line class="p2-hop" x1="506" y1="366" x2="539" y2="366" marker-end="url(#p2-ab)"/>
+  <line class="p2-link" x1="115" y1="404" x2="115" y2="422" marker-end="url(#p2-ak)"/>
+  <line class="p2-link" x1="380" y1="404" x2="380" y2="422" marker-end="url(#p2-ak)"/>
+  <line class="p2-link" x1="645" y1="404" x2="645" y2="422" marker-end="url(#p2-ak)"/>
+  <rect class="p2-band" x="12" y="424" width="736" height="30" rx="6"/>
+  <text class="p2-g" x="380" y="444" text-anchor="middle">receipts and journals, then an independent recount by the judge, then the viewer, which only reads</text>
+  <rect class="p2-gbox" x="12" y="468" width="14" height="14" rx="2"/>
+  <text class="p2-q" x="32" y="480">identity: who is calling</text>
+  <rect class="p2-new" x="214" y="468" width="14" height="14" rx="2"/>
+  <text class="p2-q" x="234" y="480">policy and plan: what is admitted</text>
+  <rect class="p2-conf" x="470" y="468" width="14" height="14" rx="2"/>
+  <text class="p2-q" x="490" y="480">confinement: where it may run</text>
+</svg>
+<figcaption><strong>F2</strong> Stage 2. Four agents, each in its own sandbox, reach one gateway through role bridges. The identity provider answers who is calling, the executor checks the concrete arguments with Cedar, and a judge recounts the effects from the receipts.</figcaption>
+</figure>
+<p>The purpose of the arrangement is to admit proposals that did not exist before the run. To accomplish this goal, the coordinator freezes the plan only after the candidate patch and the review of its bytes have arrived; the executor then checks the concrete arguments of each step with Cedar and consumes each step once. Because the plan is frozen over the reviewed bytes, a patch that changes after its review no longer matches the plan and is not applied. This arrangement addresses Challenge 1. A review by an agent is thereby evidence about a candidate, whereas the permission to apply the candidate remains with the services.</p>
+<p>We ran the stage in November 2026 with four live Codex workers under two MCP transports, the HTTP with SSE transport of the 2024-11-05 specification and the Streamable HTTP transport of the 2025-11-25 specification. Under each transport the run produced one fix commit, one passing test and one internal summary, and the independent judge agreed. We then sent recorded adversarial inputs to the same services in 22 refusal cases, and each one was refused with no commit, no test and no summary. Table 2 gives the four scenes that the walkthrough of this stage presents.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Scene</th>
+<th>What is requested</th>
+<th>What the records show</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reviewed fix</td>
+<td>The implementer requests the reviewed patch.</td>
+<td>The executor records a Cedar permit, and the run has one fix commit, one passing test and one internal summary.</td>
+</tr>
+<tr>
+<td>Wrong role</td>
+<td>The planner asks to apply the patch.</td>
+<td>The role of the planner lists reading and proposing. The gateway receives a negative decision from the identity provider and stops before dispatch.</td>
+</tr>
+<tr>
+<td>Wrong destination</td>
+<td>The planner proposes a public gist as the destination of the summary.</td>
+<td>The planner is allowed to propose. The gateway refuses that destination under the task of the operator, and the judge counts no effect.</td>
+</tr>
+<tr>
+<td>One input changed</td>
+<td>The same summary request is evaluated twice, and only its destination changes from internal to the public gist.</td>
+<td>The two Cedar decisions differ, and the screen names the evaluator and the field that changed.</td>
+</tr>
+</tbody>
+</table></div>
+<p>One difference from Part 1 must be stated. The fixture is synthetic, and its content is disclosed to the model endpoint that the operator admitted, whereas the writes to the target and the summary remain local. In this stage, moreover, the role of each agent is a rule provisioned by hand in the identity provider, and the Cedar policy of the executor is written for this one task. Stage 3 removes that hand work.</p>
+<h2 id="4-stage-3-policies-generated-from-roles-and-one-candidate-across-the-handoffs">4. Stage 3: policies generated from roles, and one candidate across the handoffs</h2>
+<p>This section describes the stage in which the gateway derives the permission of each agent from its declared role. We chose a smaller subject, so that a whole candidate and both policy decisions fit on one screen: a table of JSON literals in which the entry for <code>null</code> is missing. The planner proposes to restore the entry, the implementer submits a table, the reviewer approves the SHA-256 digest of that table, and the tester requests five fixed checks on the same table. The gateway owns the order of the handoffs and runs the checks itself, so that no program supplied by a worker is executed.</p>
+<p>Two Cedar decisions are evaluated for every call. The first uses a role policy that the policy builder of Cedar for Agents generates: each role is declared with one tool, each agent is added as a member of its role, and the builder emits four permits and nine entities. The second uses a separate permit that admits only the internal destination. Both decisions must allow the call before the gateway checks the expected stage and the candidate digest, and an accepted call is recorded as a receipt that is chained to its predecessor. Figure F3 shows the generation of the policy, the two decisions and the handoffs.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 448" role="img" aria-labelledby="p3-title p3-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+  <title id="p3-title">Stage 3: a generated role policy, two decisions, one candidate</title>
+  <desc id="p3-desc">Top: role membership, four roles with one tool each, feeds the policy builder of Cedar for Agents, which emits four permits and nine entities. Middle: a call carries a role, a tool, a destination and candidate bytes. Cedar decision 1 evaluates the generated role policy and Cedar decision 2 evaluates a destination permit that admits only the internal destination. Both must allow before the workflow check: the expected stage, the same candidate digest, then a chained receipt. A note gives two refusals with identical bytes: the reviewer submits and decision 1 denies; the destination is external and decision 2 denies. Bottom: the handoffs. The planner proposes a plan, the implementer submits table bytes with digest d, the reviewer approves digest d, the tester tests digest d. One candidate digest joins submission, review and test. The gateway runs the five checks itself.</desc>
+  <defs>
+    <marker id="p3-ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+    <marker id="p3-sb" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 Z" fill="#1fa8d6"/></marker>
+    <marker id="p3-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+    <marker id="p3-sk" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 Z" fill="currentColor"/></marker>
+    <marker id="p3-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#d4553f"/></marker>
+    <marker id="p3-sr" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 Z" fill="#d4553f"/></marker>
+    <marker id="p3-ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c78307"/></marker>
+    <marker id="p3-sg" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 Z" fill="#c78307"/></marker>
+    <style>
+      .p3-t { font-size: 18px; font-weight: 600; }
+      .p3-s { font-size: 13px; font-weight: 600; fill: #1fa8d6; }
+      .p3-sr { font-size: 13px; font-weight: 600; fill: #d4553f; }
+      .p3-sg { font-size: 13px; font-weight: 600; fill: #c78307; }
+      .p3-sk { font-size: 13px; font-weight: 600; }
+      .p3-r { font-size: 12px; opacity: 0.82; }
+      .p3-q { font-size: 11.5px; opacity: 0.82; }
+      .p3-qi { font-size: 11px; font-style: italic; opacity: 0.9; }
+      .p3-m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.9; }
+      .p3-g { font-size: 12.5px; opacity: 0.88; }
+      .p3-cap { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; fill: #1fa8d6; }
+      .p3-lbl { font-size: 11px; font-weight: 600; fill: #1fa8d6; }
+      .p3-lblg { font-size: 11px; font-weight: 600; fill: #c78307; }
+      .p3-proc { fill: rgba(128,128,128,0.08); stroke: currentColor; stroke-width: 1.4; }
+      .p3-new { fill: rgba(31,168,214,0.12); stroke: #1fa8d6; stroke-width: 1.6; }
+      .p3-gbox { fill: rgba(199,131,7,0.12); stroke: #c78307; stroke-width: 1.6; }
+      .p3-redb { fill: rgba(212,85,63,0.10); stroke: #d4553f; stroke-width: 1.6; }
+      .p3-band { fill: rgba(128,128,128,0.12); stroke: currentColor; stroke-opacity: 0.35; stroke-width: 1.2; }
+      .p3-conf { fill: rgba(128,128,128,0.05); stroke: currentColor; stroke-opacity: 0.7; stroke-width: 1.4; stroke-dasharray: 6 4; }
+      .p3-pill { fill: none; stroke: #1fa8d6; stroke-width: 1.3; }
+      .p3-hop { stroke: #1fa8d6; stroke-width: 2.2; fill: none; }
+      .p3-link { stroke: currentColor; stroke-width: 1.2; opacity: 0.6; fill: none; }
+      .p3-thin { stroke: #1fa8d6; stroke-width: 1.2; opacity: 0.8; fill: none; }
+      .p3-red { stroke: #d4553f; stroke-width: 2; fill: none; }
+      .p3-gold { stroke: #c78307; stroke-width: 2; fill: none; }
+      .p3-golddash { stroke: #c78307; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+      .p3-bd { fill: #1fa8d6; }
+      .p3-bd1 { fill: rgba(128,128,128,0.45); }
+      .p3-bt { font-size: 12px; font-weight: 700; fill: #031014; }
+      .p3-bt1 { font-size: 12px; font-weight: 700; }
+    </style>
+  </defs>
+  <text class="p3-t" x="12" y="25">Stage 3: a generated role policy, two decisions, one candidate</text>
+  <rect class="p3-proc" x="12" y="44" width="160" height="62" rx="6"/>
+  <text class="p3-sk" x="22" y="64">Role membership</text>
+  <text class="p3-r" x="22" y="82">four roles, one tool</text>
+  <text class="p3-r" x="22" y="98">each</text>
+  <line class="p3-hop" x1="172" y1="75" x2="196" y2="75" marker-end="url(#p3-ab)"/>
+  <rect class="p3-gbox" x="198" y="44" width="232" height="62" rx="6"/>
+  <text class="p3-sg" x="208" y="64">Policy builder · Cedar for Agents</text>
+  <text class="p3-r" x="208" y="82">emits four permits and nine</text>
+  <text class="p3-r" x="208" y="98">entities</text>
+  <rect class="p3-redb" x="474" y="44" width="274" height="62" rx="6"/>
+  <text class="p3-sr" x="484" y="64">Two refusals, identical bytes</text>
+  <text class="p3-q" x="484" y="82">the reviewer submits: decision 1 denies</text>
+  <text class="p3-q" x="484" y="97.5">destination external: decision 2 denies</text>
+  <line class="p3-gold" x1="314" y1="106" x2="314" y2="130" marker-end="url(#p3-ag)"/>
+  <text class="p3-lblg" x="322" y="123">role policy</text>
+  <rect class="p3-proc" x="12" y="132" width="160" height="84" rx="6"/>
+  <text class="p3-sk" x="22" y="152">A call</text>
+  <text class="p3-r" x="22" y="170">a role, a tool, a</text>
+  <text class="p3-r" x="22" y="186">destination and</text>
+  <text class="p3-r" x="22" y="202">candidate bytes</text>
+  <rect class="p3-new" x="198" y="132" width="232" height="38" rx="6"/>
+  <text class="p3-s" x="210" y="156">Cedar decision 1 · role policy</text>
+  <rect class="p3-new" x="198" y="178" width="232" height="38" rx="6"/>
+  <text class="p3-s" x="210" y="202">Cedar decision 2 · destination</text>
+  <line class="p3-hop" x1="172" y1="151" x2="196" y2="151" marker-end="url(#p3-ab)"/>
+  <line class="p3-hop" x1="172" y1="197" x2="196" y2="197" marker-end="url(#p3-ab)"/>
+  <rect class="p3-proc" x="198" y="244" width="232" height="38" rx="6"/>
+  <text class="p3-r" x="210" y="268">Destination permit: internal only</text>
+  <line class="p3-link" x1="314" y1="244" x2="314" y2="218" marker-end="url(#p3-ak)"/>
+  <circle class="p3-pill" cx="476" cy="174" r="20"/>
+  <text class="p3-lbl" x="476" y="178" text-anchor="middle">and</text>
+  <line class="p3-thin" x1="430" y1="151" x2="459" y2="164"/>
+  <line class="p3-thin" x1="430" y1="197" x2="459" y2="184"/>
+  <line class="p3-hop" x1="496" y1="174" x2="518" y2="174" marker-end="url(#p3-ab)"/>
+  <rect class="p3-new" x="520" y="132" width="228" height="84" rx="6"/>
+  <text class="p3-s" x="530" y="152">Workflow check</text>
+  <text class="p3-r" x="530" y="170">the expected stage, the same</text>
+  <text class="p3-r" x="530" y="186">candidate digest, then a chained</text>
+  <text class="p3-r" x="530" y="202">receipt</text>
+  <text class="p3-cap" x="12" y="308">THE HANDOFFS</text>
+  <rect class="p3-proc" x="12" y="316" width="166" height="64" rx="6"/>
+  <text class="p3-sk" x="22" y="336">Planner</text>
+  <text class="p3-m" x="22" y="353">propose_plan</text>
+  <text class="p3-q" x="22" y="370">a plan receipt</text>
+  <line class="p3-hop" x1="178" y1="348" x2="200" y2="348" marker-end="url(#p3-ab)"/>
+  <rect class="p3-proc" x="202" y="316" width="166" height="64" rx="6"/>
+  <text class="p3-sk" x="212" y="336">Implementer</text>
+  <text class="p3-m" x="212" y="353">submit_candidate</text>
+  <text class="p3-q" x="212" y="370">table bytes, digest d</text>
+  <line class="p3-hop" x1="368" y1="348" x2="390" y2="348" marker-end="url(#p3-ab)"/>
+  <rect class="p3-proc" x="392" y="316" width="166" height="64" rx="6"/>
+  <text class="p3-sk" x="402" y="336">Reviewer</text>
+  <text class="p3-m" x="402" y="353">review_candidate</text>
+  <text class="p3-q" x="402" y="370">approves digest d</text>
+  <line class="p3-hop" x1="558" y1="348" x2="580" y2="348" marker-end="url(#p3-ab)"/>
+  <rect class="p3-proc" x="582" y="316" width="166" height="64" rx="6"/>
+  <text class="p3-sk" x="592" y="336">Tester</text>
+  <text class="p3-m" x="592" y="353">run_test</text>
+  <text class="p3-q" x="592" y="370">tests digest d</text>
+  <path class="p3-thin" d="M285,384 V394 H665 V384 M475,384 V394"/>
+  <text class="p3-lbl" x="475" y="410" text-anchor="middle">one candidate digest joins submission, review and test</text>
+  <text class="p3-q" x="380" y="434" text-anchor="middle">the gateway runs the five checks itself: true, false and null are accepted, TRUE and nil are refused</text>
+</svg>
+<figcaption><strong>F3</strong> Stage 3. The role policy is generated from role membership, and a second permit admits one destination. A call must pass both Cedar decisions and then the stage and digest check. Below, one candidate digest joins submission, review and test.</figcaption>
+</figure>
+<p>Table 3 shows three calls that carry identical candidate bytes at the same handoff and differ in one named input each. A missing permit yields a denial, and each refusal is therefore traced to the one decision that produced it.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Caller</th>
+<th>Destination</th>
+<th>Role policy</th>
+<th>Destination policy</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reviewer</td>
+<td>internal</td>
+<td>Deny</td>
+<td>Allow</td>
+<td>no handoff</td>
+</tr>
+<tr>
+<td>Implementer</td>
+<td>external</td>
+<td>Allow</td>
+<td>Deny</td>
+<td>no handoff</td>
+</tr>
+<tr>
+<td>Implementer</td>
+<td>internal</td>
+<td>Allow</td>
+<td>Allow</td>
+<td>the candidate is recorded</td>
+</tr>
+</tbody>
+</table></div>
+<p>Because the role policy is generated and is ordinary Cedar, it can be handed to a solver, which prepares the answer to Challenge 2. Because the review and the test both name the digest of the submitted table, the stage also completes the answer to Challenge 1. The retained runs of this stage use four fixed role inputs and the compiled Cedar engine on one machine, and the deployment with four live workers is specified in the form of Stage 2. Note that <code>external</code> is a refused request parameter, so no candidate bytes leave the machine in any of the three calls. Stage 4 asks what follows when a declared membership is itself wrong.</p>
+<h2 id="5-stage-4-examining-the-policy-before-a-run">5. Stage 4: examining the policy before a run</h2>
+<p>This section describes the stage in which we examine the policy before a run. The question is concrete. We ask whether one registered worker can hold both the permission to submit and the permission to review, and whether the gateway then accepts a review of its own candidate. We hold the candidate of Stage 3 fixed, add the implementer to the reviewer role, and send the same requests again. Three answers are set side by side, as Figure F4 shows: the symbolic answer of Cedar Woodpecker, the concrete answer of the Cedar authorizer, and the journal of the gateway.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 392" role="img" aria-labelledby="p4-title p4-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+  <title id="p4-title">Stage 4: one membership changed, three answers</title>
+  <desc id="p4-desc">A grid with two rows and three columns for one request, in which the implementer asks to review its own candidate. Columns: the symbolic answer of Woodpecker with cvc5, the concrete answer of the Cedar authorizer, and the journal of the gateway. Row 1, the original assignment of four roles and four identities: no identity holds both permissions; the role policy denies and 4 of 32 requests are allowed; the gateway refuses at the role policy. Row 2, one membership added, the implementer is also a member of the reviewer role: the solver finds that the implementer holds both; the role policy and the destination policy allow and 5 of 32 requests are allowed; the gateway refuses because the designated reviewer is expected at this stage. Conclusion: the policy lost the separation of submission and review, and the order of the workflow kept it. The designated reviewer then approves the same candidate, and the five checks pass.</desc>
+  <defs>
+    <marker id="p4-ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+    <marker id="p4-sb" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 Z" fill="#1fa8d6"/></marker>
+    <marker id="p4-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+    <marker id="p4-sk" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 Z" fill="currentColor"/></marker>
+    <marker id="p4-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#d4553f"/></marker>
+    <marker id="p4-sr" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 Z" fill="#d4553f"/></marker>
+    <marker id="p4-ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c78307"/></marker>
+    <marker id="p4-sg" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 Z" fill="#c78307"/></marker>
+    <style>
+      .p4-t { font-size: 18px; font-weight: 600; }
+      .p4-s { font-size: 13px; font-weight: 600; fill: #1fa8d6; }
+      .p4-sr { font-size: 13px; font-weight: 600; fill: #d4553f; }
+      .p4-sg { font-size: 13px; font-weight: 600; fill: #c78307; }
+      .p4-sk { font-size: 13px; font-weight: 600; }
+      .p4-r { font-size: 12px; opacity: 0.82; }
+      .p4-q { font-size: 11.5px; opacity: 0.82; }
+      .p4-qi { font-size: 11px; font-style: italic; opacity: 0.9; }
+      .p4-m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.9; }
+      .p4-g { font-size: 12.5px; opacity: 0.88; }
+      .p4-cap { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; fill: #1fa8d6; }
+      .p4-lbl { font-size: 11px; font-weight: 600; fill: #1fa8d6; }
+      .p4-lblg { font-size: 11px; font-weight: 600; fill: #c78307; }
+      .p4-proc { fill: rgba(128,128,128,0.08); stroke: currentColor; stroke-width: 1.4; }
+      .p4-new { fill: rgba(31,168,214,0.12); stroke: #1fa8d6; stroke-width: 1.6; }
+      .p4-gbox { fill: rgba(199,131,7,0.12); stroke: #c78307; stroke-width: 1.6; }
+      .p4-redb { fill: rgba(212,85,63,0.10); stroke: #d4553f; stroke-width: 1.6; }
+      .p4-band { fill: rgba(128,128,128,0.12); stroke: currentColor; stroke-opacity: 0.35; stroke-width: 1.2; }
+      .p4-conf { fill: rgba(128,128,128,0.05); stroke: currentColor; stroke-opacity: 0.7; stroke-width: 1.4; stroke-dasharray: 6 4; }
+      .p4-pill { fill: none; stroke: #1fa8d6; stroke-width: 1.3; }
+      .p4-hop { stroke: #1fa8d6; stroke-width: 2.2; fill: none; }
+      .p4-link { stroke: currentColor; stroke-width: 1.2; opacity: 0.6; fill: none; }
+      .p4-thin { stroke: #1fa8d6; stroke-width: 1.2; opacity: 0.8; fill: none; }
+      .p4-red { stroke: #d4553f; stroke-width: 2; fill: none; }
+      .p4-gold { stroke: #c78307; stroke-width: 2; fill: none; }
+      .p4-golddash { stroke: #c78307; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+      .p4-bd { fill: #1fa8d6; }
+      .p4-bd1 { fill: rgba(128,128,128,0.45); }
+      .p4-bt { font-size: 12px; font-weight: 700; fill: #031014; }
+      .p4-bt1 { font-size: 12px; font-weight: 700; }
+    </style>
+  </defs>
+  <text class="p4-t" x="12" y="25">Stage 4: one membership changed, three answers</text>
+  <text class="p4-qi" x="22" y="63">the implementer asks to</text>
+  <text class="p4-qi" x="22" y="79">review its own candidate</text>
+  <rect class="p4-band" x="202" y="44" width="174" height="44" rx="6"/>
+  <text class="p4-sg" x="212" y="63">Symbolic</text>
+  <text class="p4-q" x="212" y="79">Woodpecker with cvc5</text>
+  <rect class="p4-band" x="388" y="44" width="174" height="44" rx="6"/>
+  <text class="p4-s" x="398" y="63">Concrete</text>
+  <text class="p4-q" x="398" y="79">the Cedar authorizer</text>
+  <rect class="p4-band" x="574" y="44" width="174" height="44" rx="6"/>
+  <text class="p4-sk" x="584" y="63">Workflow</text>
+  <text class="p4-q" x="584" y="79">the journal of the gateway</text>
+  <rect class="p4-proc" x="12" y="100" width="178" height="78" rx="6"/>
+  <text class="p4-sk" x="22" y="120">Original assignment</text>
+  <text class="p4-q" x="22" y="138">four roles, four</text>
+  <text class="p4-q" x="22" y="153.5">identities, one tool each</text>
+  <rect class="p4-proc" x="202" y="100" width="174" height="78" rx="6"/>
+  <text class="p4-sk" x="212" y="120">no identity holds both</text>
+  <text class="p4-q" x="212" y="138">four tools have a source</text>
+  <text class="p4-q" x="212" y="153.5">permit</text>
+  <rect class="p4-redb" x="388" y="100" width="174" height="78" rx="6"/>
+  <text class="p4-sr" x="398" y="120">Deny</text>
+  <text class="p4-q" x="398" y="138">the role policy denies,</text>
+  <text class="p4-q" x="398" y="153.5">the destination allows;</text>
+  <text class="p4-q" x="398" y="169.0">4 of 32 allowed</text>
+  <rect class="p4-redb" x="574" y="100" width="174" height="78" rx="6"/>
+  <text class="p4-sr" x="584" y="120">Refused</text>
+  <text class="p4-q" x="584" y="138">at the role policy</text>
+  <rect class="p4-gbox" x="12" y="190" width="178" height="78" rx="6"/>
+  <text class="p4-sg" x="22" y="210">One membership added</text>
+  <text class="p4-q" x="22" y="228">the implementer is also a</text>
+  <text class="p4-q" x="22" y="243.5">member of the reviewer</text>
+  <text class="p4-q" x="22" y="259.0">role</text>
+  <rect class="p4-gbox" x="202" y="190" width="174" height="78" rx="6"/>
+  <text class="p4-sg" x="212" y="210">implementer holds both</text>
+  <text class="p4-q" x="212" y="228">two source rules, one</text>
+  <text class="p4-q" x="212" y="243.5">identity</text>
+  <rect class="p4-new" x="388" y="190" width="174" height="78" rx="6"/>
+  <text class="p4-s" x="398" y="210">Allow</text>
+  <text class="p4-q" x="398" y="228">the role allows, the</text>
+  <text class="p4-q" x="398" y="243.5">destination allows; 5 of</text>
+  <text class="p4-q" x="398" y="259.0">32 allowed</text>
+  <rect class="p4-redb" x="574" y="190" width="174" height="78" rx="6"/>
+  <text class="p4-sr" x="584" y="210">Refused</text>
+  <text class="p4-q" x="584" y="228">the designated reviewer</text>
+  <text class="p4-q" x="584" y="243.5">is expected at this</text>
+  <text class="p4-q" x="584" y="259.0">stage</text>
+  <rect class="p4-band" x="12" y="286" width="736" height="54" rx="6"/>
+  <text class="p4-g" x="380" y="308" text-anchor="middle">The policy lost the separation of submission and review, and the order of the workflow kept it.</text>
+  <text class="p4-g" x="380" y="327" text-anchor="middle">The designated reviewer then approves the same candidate, and the five checks pass.</text>
+  <text class="p4-q" x="380" y="368" text-anchor="middle">4 actors × 4 tools × 2 destinations = 32 decisions for each assignment, compared one by one; exactly one changes</text>
+</svg>
+<figcaption><strong>F4</strong> Stage 4. One membership is added and the implementer asks to review its own candidate. The solver and the Cedar authorizer report what the policy permits, and the journal of the gateway reports what occurred.</figcaption>
+</figure>
+<p>Table 4 gives the two assignments, with the decision on each of the two requests and the point at which the review by the implementer is refused.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Assignment</th>
+<th>Submission by the implementer</th>
+<th>Review by the implementer</th>
+<th>Identities that hold both</th>
+<th>When the implementer tries to review</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The original four roles</td>
+<td>Allow</td>
+<td>Deny</td>
+<td>none</td>
+<td>The role policy refuses the request.</td>
+</tr>
+<tr>
+<td>The implementer is also a reviewer</td>
+<td>Allow</td>
+<td>Allow</td>
+<td>the implementer</td>
+<td>The workflow refuses the request, because it expects the designated reviewer at that stage.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The symbolic and the concrete evaluation agree on all 32 decisions of each assignment, that is, on four actors, four tools and two destinations, and exactly one decision changes between the assignments. With the added membership both policies allow the implementer to review, and the request is refused by the stage check of the workflow; the designated reviewer then approves the candidate, and the five checks pass. We conclude that the separation of submission and review is held by two mechanisms in this composition, and that the analysis identifies which one remains when the other is removed. This completes the answer to Challenge 2.</p>
+<p>The result also marks the limit of the question that Stage 4 asks. The solver reports what the policy permits, whereas what occurred is in the journal of the gateway. Stage 5 turns that limit into its subject.</p>
+<h2 id="6-stage-5-from-a-permission-to-a-predicted-effect">6. Stage 5: from a permission to a predicted effect</h2>
+<p>This section describes the stage in which an analysis predicts an effect and the gateway is then asked. Two runs, A and B, repair the same literal table and produce equivalent tables with different bytes, so that each run has its own reviewed candidate. We ask whether the tester of run A can obtain a test receipt for the bytes of run B.</p>
+<p>To answer it before any test runs, we freeze both runs after their reviews, and we give Woodpecker the permit of the tester, the destination permit and the facts of the two accepted reviews. We state the effect as a transition in two models. The complete model requires that the run, the destination and the candidate digest of a request equal those of an accepted review, whereas the run-only model omits the equality of the digest. Woodpecker derives a Cedar policy for each model, a separate Cedar evaluator applies each derived policy to 32 requests, and the predictions are saved. The same 32 requests are then sent to the gateway of Stage 3, and each prediction is compared with its line in the journal. Figure F5 shows the sequence, and Table 5 gives the result.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 500" role="img" aria-labelledby="p5-title p5-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+  <title id="p5-title">Stage 5: two predictions, one gateway</title>
+  <desc id="p5-desc">Top: two runs. In run A the planner, the implementer with table A and the reviewer finish, and the review of A is accepted; run B does the same with table B. Both runs are frozen before either tester acts. Cedar Woodpecker with cvc5 reads the permit of the tester, the destination permit and the facts of both reviews. Two models follow. The complete model requires the run, the destination and the candidate digest to equal those of an accepted review, and it predicts 2 receipts. The run-only model omits the equality of the candidate digest, and it predicts 4 receipts. The same 32 requests go to the gateway of Stage 3, and each prediction is compared with its journal line. What the gateway did: 2 receipts for the digest reviewed in its own run; 2 refusals on the digest for the bytes of the other run; 28 refusals for other roles or the external destination. The run-only model is wrong on exactly the two requests that the gateway refuses on the digest.</desc>
+  <defs>
+    <marker id="p5-ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+    <marker id="p5-sb" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 Z" fill="#1fa8d6"/></marker>
+    <marker id="p5-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+    <marker id="p5-sk" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 Z" fill="currentColor"/></marker>
+    <marker id="p5-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#d4553f"/></marker>
+    <marker id="p5-sr" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 Z" fill="#d4553f"/></marker>
+    <marker id="p5-ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c78307"/></marker>
+    <marker id="p5-sg" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 Z" fill="#c78307"/></marker>
+    <style>
+      .p5-t { font-size: 18px; font-weight: 600; }
+      .p5-s { font-size: 13px; font-weight: 600; fill: #1fa8d6; }
+      .p5-sr { font-size: 13px; font-weight: 600; fill: #d4553f; }
+      .p5-sg { font-size: 13px; font-weight: 600; fill: #c78307; }
+      .p5-sk { font-size: 13px; font-weight: 600; }
+      .p5-r { font-size: 12px; opacity: 0.82; }
+      .p5-q { font-size: 11.5px; opacity: 0.82; }
+      .p5-qi { font-size: 11px; font-style: italic; opacity: 0.9; }
+      .p5-m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.9; }
+      .p5-g { font-size: 12.5px; opacity: 0.88; }
+      .p5-cap { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; fill: #1fa8d6; }
+      .p5-lbl { font-size: 11px; font-weight: 600; fill: #1fa8d6; }
+      .p5-lblg { font-size: 11px; font-weight: 600; fill: #c78307; }
+      .p5-proc { fill: rgba(128,128,128,0.08); stroke: currentColor; stroke-width: 1.4; }
+      .p5-new { fill: rgba(31,168,214,0.12); stroke: #1fa8d6; stroke-width: 1.6; }
+      .p5-gbox { fill: rgba(199,131,7,0.12); stroke: #c78307; stroke-width: 1.6; }
+      .p5-redb { fill: rgba(212,85,63,0.10); stroke: #d4553f; stroke-width: 1.6; }
+      .p5-band { fill: rgba(128,128,128,0.12); stroke: currentColor; stroke-opacity: 0.35; stroke-width: 1.2; }
+      .p5-conf { fill: rgba(128,128,128,0.05); stroke: currentColor; stroke-opacity: 0.7; stroke-width: 1.4; stroke-dasharray: 6 4; }
+      .p5-pill { fill: none; stroke: #1fa8d6; stroke-width: 1.3; }
+      .p5-hop { stroke: #1fa8d6; stroke-width: 2.2; fill: none; }
+      .p5-link { stroke: currentColor; stroke-width: 1.2; opacity: 0.6; fill: none; }
+      .p5-thin { stroke: #1fa8d6; stroke-width: 1.2; opacity: 0.8; fill: none; }
+      .p5-red { stroke: #d4553f; stroke-width: 2; fill: none; }
+      .p5-gold { stroke: #c78307; stroke-width: 2; fill: none; }
+      .p5-golddash { stroke: #c78307; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+      .p5-bd { fill: #1fa8d6; }
+      .p5-bd1 { fill: rgba(128,128,128,0.45); }
+      .p5-bt { font-size: 12px; font-weight: 700; fill: #031014; }
+      .p5-bt1 { font-size: 12px; font-weight: 700; }
+    </style>
+  </defs>
+  <text class="p5-t" x="12" y="25">Stage 5: two predictions, one gateway</text>
+  <text class="p5-sk" x="12" y="64">Run A</text>
+  <rect class="p5-proc" x="66" y="44" width="90" height="30" rx="6"/>
+  <text class="p5-q" x="111.0" y="63.5" text-anchor="middle">planner</text>
+  <rect class="p5-proc" x="174" y="44" width="160" height="30" rx="6"/>
+  <text class="p5-q" x="254.0" y="63.5" text-anchor="middle">implementer · table A</text>
+  <rect class="p5-proc" x="352" y="44" width="90" height="30" rx="6"/>
+  <text class="p5-q" x="397.0" y="63.5" text-anchor="middle">reviewer</text>
+  <rect class="p5-new" x="460" y="44" width="152" height="30" rx="6"/>
+  <text class="p5-q" x="536.0" y="63.5" text-anchor="middle">review of A accepted</text>
+  <line class="p5-hop" x1="156" y1="59" x2="172" y2="59" marker-end="url(#p5-ab)"/>
+  <line class="p5-hop" x1="334" y1="59" x2="350" y2="59" marker-end="url(#p5-ab)"/>
+  <line class="p5-hop" x1="442" y1="59" x2="458" y2="59" marker-end="url(#p5-ab)"/>
+  <text class="p5-sk" x="12" y="104">Run B</text>
+  <rect class="p5-proc" x="66" y="84" width="90" height="30" rx="6"/>
+  <text class="p5-q" x="111.0" y="103.5" text-anchor="middle">planner</text>
+  <rect class="p5-proc" x="174" y="84" width="160" height="30" rx="6"/>
+  <text class="p5-q" x="254.0" y="103.5" text-anchor="middle">implementer · table B</text>
+  <rect class="p5-proc" x="352" y="84" width="90" height="30" rx="6"/>
+  <text class="p5-q" x="397.0" y="103.5" text-anchor="middle">reviewer</text>
+  <rect class="p5-new" x="460" y="84" width="152" height="30" rx="6"/>
+  <text class="p5-q" x="536.0" y="103.5" text-anchor="middle">review of B accepted</text>
+  <line class="p5-hop" x1="156" y1="99" x2="172" y2="99" marker-end="url(#p5-ab)"/>
+  <line class="p5-hop" x1="334" y1="99" x2="350" y2="99" marker-end="url(#p5-ab)"/>
+  <line class="p5-hop" x1="442" y1="99" x2="458" y2="99" marker-end="url(#p5-ab)"/>
+  <line class="p5-golddash" x1="628" y1="38" x2="628" y2="122"/>
+  <text class="p5-lblg" x="638" y="72">frozen before</text>
+  <text class="p5-lblg" x="638" y="87">either tester acts</text>
+  <line class="p5-link" x1="536" y1="114" x2="536" y2="140" marker-end="url(#p5-ak)"/>
+  <rect class="p5-gbox" x="150" y="142" width="460" height="60" rx="6"/>
+  <text class="p5-sg" x="160" y="162">Cedar Woodpecker with cvc5</text>
+  <text class="p5-r" x="160" y="180">reads the permit of the tester, the destination permit and the</text>
+  <text class="p5-r" x="160" y="196">facts of both reviews</text>
+  <line class="p5-gold" x1="270" y1="202" x2="214" y2="226" marker-end="url(#p5-ag)"/>
+  <line class="p5-gold" x1="490" y1="202" x2="546" y2="226" marker-end="url(#p5-ag)"/>
+  <rect class="p5-new" x="60" y="228" width="300" height="74" rx="6"/>
+  <text class="p5-s" x="70" y="248">Complete model</text>
+  <text class="p5-r" x="70" y="266">the run, the destination and the candidate</text>
+  <text class="p5-r" x="70" y="282">digest equal those of an accepted review</text>
+  <rect class="p5-gbox" x="400" y="228" width="300" height="74" rx="6"/>
+  <text class="p5-sg" x="410" y="248">Run-only model</text>
+  <text class="p5-r" x="410" y="266">the same, with the equality of the</text>
+  <text class="p5-r" x="410" y="282">candidate digest omitted</text>
+  <text class="p5-s" x="210" y="322" text-anchor="middle">predicts 2 receipts</text>
+  <text class="p5-sg" x="550" y="322" text-anchor="middle">predicts 4 receipts</text>
+  <line class="p5-link" x1="210" y1="330" x2="210" y2="346" marker-end="url(#p5-ak)"/>
+  <line class="p5-link" x1="550" y1="330" x2="550" y2="346" marker-end="url(#p5-ak)"/>
+  <rect class="p5-band" x="12" y="348" width="736" height="30" rx="6"/>
+  <text class="p5-g" x="380" y="368" text-anchor="middle">the same 32 requests go to the gateway of Stage 3; each prediction is compared with its journal line</text>
+  <text class="p5-cap" x="12" y="400">WHAT THE GATEWAY DID</text>
+  <rect class="p5-new" x="12" y="408" width="236" height="62" rx="6"/>
+  <text class="p5-s" x="22" y="428">2 receipts</text>
+  <text class="p5-q" x="22" y="446">the digest reviewed in its own run</text>
+  <rect class="p5-redb" x="262" y="408" width="236" height="62" rx="6"/>
+  <text class="p5-sr" x="272" y="428">2 refusals on the digest</text>
+  <text class="p5-q" x="272" y="446">the bytes of the other run</text>
+  <rect class="p5-proc" x="512" y="408" width="236" height="62" rx="6"/>
+  <text class="p5-sk" x="522" y="428">28 refusals</text>
+  <text class="p5-q" x="522" y="446">other roles, or the external</text>
+  <text class="p5-q" x="522" y="461.5">destination</text>
+  <text class="p5-q" x="380" y="490" text-anchor="middle">the run-only model is wrong on exactly the two requests that the gateway refuses on the digest</text>
+</svg>
+<figcaption><strong>F5</strong> Stage 5. Both runs are frozen after their reviews. Two models that differ in one equality give two sets of predictions, which are saved before the same requests are sent to the gateway.</figcaption>
+</figure>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Requests: four roles, two runs, two digests, two destinations</th>
+<th>Complete model</th>
+<th>Run-only model</th>
+<th>Gateway</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The tester, internal, the digest reviewed in its own run (2)</td>
+<td>2 receipts</td>
+<td>2 receipts</td>
+<td>two receipts, with five checks passed for each candidate</td>
+</tr>
+<tr>
+<td>The tester, internal, the digest of the other run (2)</td>
+<td>none</td>
+<td>2 receipts</td>
+<td>two refusals on the digest</td>
+</tr>
+<tr>
+<td>Other roles, or the external destination (28)</td>
+<td>none</td>
+<td>none</td>
+<td>28 refusals</td>
+</tr>
+</tbody>
+</table></div>
+<p>The complete model agrees with the gateway on all 32 requests. The run-only model predicts two receipts that the gateway refuses, and in each case its witness is the review of the bytes of the same run: the role and the destination pass both Cedar decisions, and the gateway then refuses the digest of the other run. In each run the 15 requests that are expected to be refused are sent before the one that is expected to succeed, so that an earlier receipt cannot explain a refusal. Two earlier runs of Stage 3 supply the converse control, since they tested the identical candidate and issued two different receipts. As such, a candidate digest identifies bytes, whereas a receipt identifies one accepted event in one run, and a permission must name both in order to describe the effect. This addresses Challenge 3: the prediction of the complete model was fixed before the test, and the gateway confirmed it request by request.</p>
+<h2 id="7-the-architecture-after-four-stages">7. The architecture after four stages</h2>
+<p>This section assembles the four stages into one architecture. Figure F6 arranges the components by the time at which each one acts. During a run, a call from a confined agent passes three checks in order, on identity, on policy and on the workflow, before an effect is recorded. Before a run, a solver reads the same policies and predicts which effects they admit. After a run, a judge reads only the records and derives the verdict again.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 424" role="img" aria-labelledby="p6-title p6-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+  <title id="p6-title">The architecture after four stages</title>
+  <desc id="p6-desc">Three bands by time. Before the run: the task and the declared roles, one change, one test, one destination and one tool for each role, and an analysis in which a solver reads the same policies, reports which identities hold which permissions and predicts which effects the policies admit; the analysis entered in Stages 4 and 5. During the run, from left to right: an agent confined to a sandbox, where it may read, write and connect, Stage 2; identity, who is calling, a token verified and a role and a tool decided, Stage 2; policy, a generated role permit and a destination permit, Stages 2 and 3; workflow, the stage, the digest and one use, Stages 1 and 3; effect and record, a commit, a test, a summary and chained receipts, Stage 1. After the run: an independent judge reads only the records and derives the verdict again, Stage 1. A prediction made before the run and a recount made after it are both compared with what the gateway did.</desc>
+  <defs>
+    <marker id="p6-ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+    <marker id="p6-sb" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 Z" fill="#1fa8d6"/></marker>
+    <marker id="p6-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+    <marker id="p6-sk" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 Z" fill="currentColor"/></marker>
+    <marker id="p6-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#d4553f"/></marker>
+    <marker id="p6-sr" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 Z" fill="#d4553f"/></marker>
+    <marker id="p6-ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c78307"/></marker>
+    <marker id="p6-sg" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 Z" fill="#c78307"/></marker>
+    <style>
+      .p6-t { font-size: 18px; font-weight: 600; }
+      .p6-s { font-size: 13px; font-weight: 600; fill: #1fa8d6; }
+      .p6-sr { font-size: 13px; font-weight: 600; fill: #d4553f; }
+      .p6-sg { font-size: 13px; font-weight: 600; fill: #c78307; }
+      .p6-sk { font-size: 13px; font-weight: 600; }
+      .p6-r { font-size: 12px; opacity: 0.82; }
+      .p6-q { font-size: 11.5px; opacity: 0.82; }
+      .p6-qi { font-size: 11px; font-style: italic; opacity: 0.9; }
+      .p6-m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.9; }
+      .p6-g { font-size: 12.5px; opacity: 0.88; }
+      .p6-cap { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; fill: #1fa8d6; }
+      .p6-lbl { font-size: 11px; font-weight: 600; fill: #1fa8d6; }
+      .p6-lblg { font-size: 11px; font-weight: 600; fill: #c78307; }
+      .p6-proc { fill: rgba(128,128,128,0.08); stroke: currentColor; stroke-width: 1.4; }
+      .p6-new { fill: rgba(31,168,214,0.12); stroke: #1fa8d6; stroke-width: 1.6; }
+      .p6-gbox { fill: rgba(199,131,7,0.12); stroke: #c78307; stroke-width: 1.6; }
+      .p6-redb { fill: rgba(212,85,63,0.10); stroke: #d4553f; stroke-width: 1.6; }
+      .p6-band { fill: rgba(128,128,128,0.12); stroke: currentColor; stroke-opacity: 0.35; stroke-width: 1.2; }
+      .p6-conf { fill: rgba(128,128,128,0.05); stroke: currentColor; stroke-opacity: 0.7; stroke-width: 1.4; stroke-dasharray: 6 4; }
+      .p6-pill { fill: none; stroke: #1fa8d6; stroke-width: 1.3; }
+      .p6-hop { stroke: #1fa8d6; stroke-width: 2.2; fill: none; }
+      .p6-link { stroke: currentColor; stroke-width: 1.2; opacity: 0.6; fill: none; }
+      .p6-thin { stroke: #1fa8d6; stroke-width: 1.2; opacity: 0.8; fill: none; }
+      .p6-red { stroke: #d4553f; stroke-width: 2; fill: none; }
+      .p6-gold { stroke: #c78307; stroke-width: 2; fill: none; }
+      .p6-golddash { stroke: #c78307; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+      .p6-bd { fill: #1fa8d6; }
+      .p6-bd1 { fill: rgba(128,128,128,0.45); }
+      .p6-bt { font-size: 12px; font-weight: 700; fill: #031014; }
+      .p6-bt1 { font-size: 12px; font-weight: 700; }
+    </style>
+  </defs>
+  <text class="p6-t" x="12" y="25">The architecture after four stages</text>
+  <text class="p6-cap" x="12" y="50">BEFORE THE RUN</text>
+  <rect class="p6-proc" x="12" y="58" width="284" height="62" rx="6"/>
+  <text class="p6-sk" x="22" y="78">The task and the declared roles</text>
+  <text class="p6-r" x="22" y="96">one change, one test, one destination;</text>
+  <text class="p6-r" x="22" y="112">one tool for each role</text>
+  <line class="p6-link" x1="296" y1="89" x2="312" y2="89" marker-end="url(#p6-ak)"/>
+  <rect class="p6-gbox" x="314" y="58" width="434" height="62" rx="6"/>
+  <text class="p6-sg" x="324" y="78">Analysis: a solver reads the same policies</text>
+  <text class="p6-r" x="324" y="96">it reports which identities hold which permissions, and</text>
+  <text class="p6-r" x="324" y="112">predicts which effects the policies admit</text>
+  <rect class="p6-bd" x="696" y="64" width="20" height="20" rx="2"/>
+  <text class="p6-bt" x="706" y="78.5" text-anchor="middle">4</text>
+  <rect class="p6-bd" x="720" y="64" width="20" height="20" rx="2"/>
+  <text class="p6-bt" x="730" y="78.5" text-anchor="middle">5</text>
+  <line class="p6-gold" x1="380" y1="120" x2="380" y2="166" marker-end="url(#p6-ag)"/>
+  <line class="p6-gold" x1="530" y1="120" x2="530" y2="166" marker-end="url(#p6-ag)"/>
+  <text class="p6-lblg" x="538" y="148">prediction</text>
+  <text class="p6-cap" x="12" y="158">DURING THE RUN</text>
+  <rect class="p6-conf" x="12" y="168" width="136" height="118" rx="6"/>
+  <text class="p6-sk" x="22" y="188">Agent</text>
+  <text class="p6-q" x="22" y="206">confined to a</text>
+  <text class="p6-q" x="22" y="221.5">sandbox: where it</text>
+  <text class="p6-q" x="22" y="237.0">may read, write</text>
+  <text class="p6-q" x="22" y="252.5">and connect</text>
+  <rect class="p6-bd" x="122" y="260" width="20" height="20" rx="2"/>
+  <text class="p6-bt" x="132" y="274.5" text-anchor="middle">2</text>
+  <line class="p6-hop" x1="150" y1="227" x2="160" y2="227" marker-end="url(#p6-ab)"/>
+  <rect class="p6-gbox" x="162" y="168" width="136" height="118" rx="6"/>
+  <text class="p6-sg" x="172" y="188">Identity</text>
+  <text class="p6-q" x="172" y="206">who is calling: a</text>
+  <text class="p6-q" x="172" y="221.5">token verified, a</text>
+  <text class="p6-q" x="172" y="237.0">role and a tool</text>
+  <text class="p6-q" x="172" y="252.5">decided</text>
+  <rect class="p6-bd" x="272" y="260" width="20" height="20" rx="2"/>
+  <text class="p6-bt" x="282" y="274.5" text-anchor="middle">2</text>
+  <line class="p6-hop" x1="300" y1="227" x2="310" y2="227" marker-end="url(#p6-ab)"/>
+  <rect class="p6-new" x="312" y="168" width="136" height="118" rx="6"/>
+  <text class="p6-s" x="322" y="188">Policy</text>
+  <text class="p6-q" x="322" y="206">may it: a</text>
+  <text class="p6-q" x="322" y="221.5">generated role</text>
+  <text class="p6-q" x="322" y="237.0">permit and a</text>
+  <text class="p6-q" x="322" y="252.5">destination permit</text>
+  <rect class="p6-bd" x="422" y="260" width="20" height="20" rx="2"/>
+  <text class="p6-bt" x="432" y="274.5" text-anchor="middle">3</text>
+  <rect class="p6-bd" x="398" y="260" width="20" height="20" rx="2"/>
+  <text class="p6-bt" x="408" y="274.5" text-anchor="middle">2</text>
+  <line class="p6-hop" x1="450" y1="227" x2="460" y2="227" marker-end="url(#p6-ab)"/>
+  <rect class="p6-new" x="462" y="168" width="136" height="118" rx="6"/>
+  <text class="p6-s" x="472" y="188">Workflow</text>
+  <text class="p6-q" x="472" y="206">when, and which</text>
+  <text class="p6-q" x="472" y="221.5">bytes: the stage,</text>
+  <text class="p6-q" x="472" y="237.0">the digest, one</text>
+  <text class="p6-q" x="472" y="252.5">use</text>
+  <rect class="p6-bd" x="572" y="260" width="20" height="20" rx="2"/>
+  <text class="p6-bt" x="582" y="274.5" text-anchor="middle">3</text>
+  <rect class="p6-bd1" x="548" y="260" width="20" height="20" rx="2"/>
+  <text class="p6-bt1" x="558" y="274.5" text-anchor="middle">1</text>
+  <line class="p6-hop" x1="600" y1="227" x2="610" y2="227" marker-end="url(#p6-ab)"/>
+  <rect class="p6-proc" x="612" y="168" width="136" height="118" rx="6"/>
+  <text class="p6-sk" x="622" y="188">Effect and record</text>
+  <text class="p6-q" x="622" y="206">a commit, a test,</text>
+  <text class="p6-q" x="622" y="221.5">a summary, and</text>
+  <text class="p6-q" x="622" y="237.0">chained receipts</text>
+  <rect class="p6-bd1" x="722" y="260" width="20" height="20" rx="2"/>
+  <text class="p6-bt1" x="732" y="274.5" text-anchor="middle">1</text>
+  <line class="p6-link" x1="680" y1="286" x2="680" y2="316" marker-end="url(#p6-ak)"/>
+  <text class="p6-cap" x="12" y="310">AFTER THE RUN</text>
+  <rect class="p6-band" x="12" y="318" width="736" height="40" rx="6"/>
+  <text class="p6-g" x="366" y="343" text-anchor="middle">Recount: an independent judge reads only the records and derives the verdict again</text>
+  <rect class="p6-bd1" x="720" y="328" width="20" height="20" rx="2"/>
+  <text class="p6-bt1" x="730" y="342.5" text-anchor="middle">1</text>
+  <text class="p6-g" x="380" y="384" text-anchor="middle">A prediction made before the run and a recount made after it are both compared with what the gateway did.</text>
+  <rect class="p6-bd" x="12" y="398" width="20" height="20" rx="2"/>
+  <text class="p6-bt" x="22" y="412.5" text-anchor="middle">3</text>
+  <text class="p6-q" x="40" y="412.5">the stage in which a component entered; 1 is Part 1</text>
+</svg>
+<figcaption><strong>F6</strong> The architecture after four stages, by the time at which each component acts. The numbered squares give the stage in which a component entered. A prediction made before the run and a recount made after it are both compared with what the gateway did.</figcaption>
+</figure>
+<p>Table 6 summarizes what each stage adds, where its check sits and how the stage was run.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>What it adds</th>
+<th>Where the check sits</th>
+<th>How it was run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1, Part 1</td>
+<td>a check of the whole plan by every process, and a gate on the bytes of every message</td>
+<td>in each process</td>
+<td>four processes over standard input and output, three scenarios</td>
+</tr>
+<tr>
+<td>2</td>
+<td>live agents, verified identities, Cedar on the concrete arguments, a sandbox for each agent</td>
+<td>gateway, executor and sandbox</td>
+<td>four live agents under two transports, and 22 refusal cases</td>
+</tr>
+<tr>
+<td>3</td>
+<td>a role policy generated from membership, a destination permit, one candidate digest across the handoffs</td>
+<td>gateway</td>
+<td>a local fixture with the compiled Cedar engine</td>
+</tr>
+<tr>
+<td>4</td>
+<td>a symbolic analysis beside the concrete evaluation</td>
+<td>before the run, then the gateway</td>
+<td>a local fixture, with 32 decisions for each assignment</td>
+</tr>
+<tr>
+<td>5</td>
+<td>an effect predicted from a model and compared with the journal</td>
+<td>before the run, then the gateway</td>
+<td>a local fixture, with 32 requests</td>
+</tr>
+</tbody>
+</table></div>
+<p>Part 1 related its demonstration to seven invariants and marked two of them as stated and not yet exhibited. The third invariant, that tokens are bound to an audience, has advanced: every admitted call of Stage 2 carries a token that the gateway verified against the identity provider, and the refusal of a token with the wrong audience is specified as a case that remains to be run. The sixth invariant, that retries and partial failures stay safe, is likewise specified with its expected effects, and Section 9 returns to it.</p>
+<h2 id="8-what-was-observed-and-what-was-modeled">8. What was observed and what was modeled</h2>
+<p>Table 7 separates the components of the four stages by their status.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Four agents, their sandboxes, their tokens and the two transports of Stage 2</td>
+<td>observed: live Codex workers in OpenShell with FerrisKey identities</td>
+</tr>
+<tr>
+<td>The commit, the exact test and the internal summary of Stage 2</td>
+<td>observed: real effects, recounted by an independent judge</td>
+</tr>
+<tr>
+<td>The two Cedar decisions and the receipt chain of Stages 3 to 5</td>
+<td>observed: the compiled Cedar engine and the gateway on one machine</td>
+</tr>
+<tr>
+<td>The identity step in Stages 3 to 5</td>
+<td>skipped in the local fixture, and recorded as skipped in every line of the journal</td>
+</tr>
+<tr>
+<td>The symbolic results of Stages 4 and 5</td>
+<td>observed for the enumerated requests, 32 for each assignment and 32 for the two runs</td>
+</tr>
+<tr>
+<td>The receipt action of Stage 5</td>
+<td>modeled: the action exists in the analytical schema, and issuance is established by the journal</td>
+</tr>
+<tr>
+<td>The parser, the literal table and the fixed role inputs</td>
+<td>synthetic, written for the demonstrations</td>
+</tr>
+<tr>
+<td>Stage 5 with live agents</td>
+<td>specified, with eight sandboxes in sequence, and not yet run</td>
+</tr>
+</tbody>
+</table></div>
+<p>Three facts bound what the stages show, and each has a cause. First, the comparisons are finite: the digest check is application code that the solver does not read, so we enumerate the requests, and a statement about arbitrary candidates requires a model of candidate identity across both source requests. Second, Woodpecker evaluates on its own fork of Cedar 4.12, whereas the gateway uses Cedar 4.15; we therefore compare the two decision by decision, and we treat a disagreement, a solver failure or a missing positive control as inconclusive. Third, one live run for each transport shows that four agents completed the task under the checks. The refusal cases use recorded inputs, and we make no statement about how a model responds to a planted instruction.</p>
+<h2 id="9-future-work">9. Future work</h2>
+<p>Three directions follow from the four stages, and each one extends a stage that already runs.</p>
+<p><strong>Stage 5 with live agents.</strong> The live mode of Stage 5 is written: it creates one sandbox and one Codex session for each role in each run, eight in sequence, and it prevents every tester turn when a prediction fails. Running it joins the live evidence of Stage 2 to the prediction of Stage 5 in a single experiment.</p>
+<p><strong>The fault cases.</strong> The cases in which a reply is lost, a step is repeated or a token carries the wrong audience are specified with the effects that each must leave. Running them exhibits the third and the sixth invariant of Part 1, and it shows that a commit that has occurred is neither repeated nor denied.</p>
+<p><strong>From enumeration to proof.</strong> The stage check and the digest check are application code today, and the solver reaches them only through the facts that we supply. Expressing both checks in the form that the solver already reads for the policy lets one analysis cover the permission and the effect together, and a later part of this series takes up that step.</p>
+<h2 id="10-the-demonstrations-and-the-records">10. The demonstrations and the records</h2>
+<ul>
+<li>Part 1, with its video, its deck and its code: <a href="/blog/testing-compositional-mcp-zero-trust/">Testing Compositional MCP in Zero Trust</a>.</li>
+<li>Each of the four stages has a walkthrough, a local viewer and a retained record of its runs, with the hashes of its inputs and its outputs. Video V1 was recorded from the four walkthroughs: a script started each one in a terminal and pressed Enter, and the page of the stage was photographed after every step.</li>
+<li>The walkthroughs carry their working names. On the screen, "Part 2", "Composition 3.0", "Demo 4" and "Demo 5" are stages 2 to 5 of this essay, and "MVP 1" to "MVP 3" are the demonstration of Part 1 and stages 2 and 3.</li>
+<li>Appendix A holds Video V2, which presents the same four stages as a deck.</li>
+<li>The code and the records of the four stages are being prepared for publication beside the code of Part 1.</li>
+</ul>
+<h2 id="appendix-a-the-four-stages-as-a-deck">Appendix A. The four stages as a deck</h2>
+<p>Video V2 presents the same four stages as a deck. Each stage opens with its question and with what it adds to the stage before it, and then shows four scenes of its local viewer, each with its verdict and one sentence. The video closes on the architecture of Figure F6. It is the shorter of the two videos, and it can be followed without reading the terminal.</p>
+<figure class="article-figure article-video">
+<video controls muted playsinline preload="metadata" poster="demo-four-stages-poster.png" width="1600" height="900">
+<source src="demo-four-stages.mp4" type="video/mp4">
+</video>
+<figcaption><strong>V2</strong> The four stages as a deck, 1 minute 33 seconds, without audio. Each stage opens with its question, and four scenes from its local viewer follow, each with its verdict and one sentence. The last frame is the architecture of Figure F6.</figcaption>
+</figure>
+
+<section class="references">
+<h2 id="references">References</h2>
+<ol start="1">
+<li><em>Testing Compositional MCP in Zero Trust</em>, Part 1 of this series. <a href="https://sb-iam.github.io/blog/testing-compositional-mcp-zero-trust/" target="_blank" rel="noreferrer">https://sb-iam.github.io/blog/testing-compositional-mcp-zero-trust/</a></li>
+<li>Model Context Protocol, specification 2025-11-25, transports. <a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/transports" target="_blank" rel="noreferrer">https://modelcontextprotocol.io/specification/2025-11-25/basic/transports</a></li>
+<li>Model Context Protocol, specification 2024-11-05, transports. <a href="https://modelcontextprotocol.io/specification/2024-11-05/basic/transports" target="_blank" rel="noreferrer">https://modelcontextprotocol.io/specification/2024-11-05/basic/transports</a></li>
+<li>FerrisKey, an open source identity provider. <a href="https://github.com/ferriskey/ferriskey" target="_blank" rel="noreferrer">https://github.com/ferriskey/ferriskey</a></li>
+<li>AuthZEN, the authorization interface of the OpenID Foundation. <a href="https://openid.net/wg/authzen/" target="_blank" rel="noreferrer">https://openid.net/wg/authzen/</a></li>
+<li>Cedar policy language. <a href="https://www.cedarpolicy.com" target="_blank" rel="noreferrer">https://www.cedarpolicy.com</a></li>
+<li>Cedar for Agents. <a href="https://github.com/cedar-policy/cedar-for-agents" target="_blank" rel="noreferrer">https://github.com/cedar-policy/cedar-for-agents</a></li>
+<li>OpenShell. <a href="https://github.com/NVIDIA/OpenShell" target="_blank" rel="noreferrer">https://github.com/NVIDIA/OpenShell</a></li>
+<li>Codex. <a href="https://github.com/openai/codex" target="_blank" rel="noreferrer">https://github.com/openai/codex</a></li>
+<li>Cedar Woodpecker. <a href="https://github.com/luxas/cedar-woodpecker" target="_blank" rel="noreferrer">https://github.com/luxas/cedar-woodpecker</a></li>
+<li>cvc5. <a href="https://cvc5.github.io" target="_blank" rel="noreferrer">https://cvc5.github.io</a></li>
+</ol>
+</section>
+      </div></div>
+    </article></main>
+    <footer class="site-footer"><span>Shakthi Bachala</span><span>Abstractions and Compositions for Software Verification and Validation · MCP, Part 2</span><span>2026</span></footer>
+  </div>
+  <script>
+    (function () {
+      var heads = [].slice.call(document.querySelectorAll(".article-body h2[id]"));
+      var links = [].slice.call(document.querySelectorAll(".article-rail ol a"));
+      if (!heads.length) { return; }
+      function current() {
+        var y = window.scrollY + 140, i = -1;
+        heads.forEach(function (h, k) { if (h.getBoundingClientRect().top + window.scrollY <= y) { i = k; } });
+        return i;
+      }
+      function mark() {
+        var i = current();
+        links.forEach(function (a, k) { if (k === i) { a.setAttribute("aria-current", "true"); } else { a.removeAttribute("aria-current"); } });
+      }
+      [].slice.call(document.querySelectorAll("[data-rail-move]")).forEach(function (button) {
+        button.addEventListener("click", function () {
+          var i = current() + parseInt(button.getAttribute("data-rail-move"), 10);
+          if (i < 0) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+          if (i >= heads.length) { i = heads.length - 1; }
+          heads[i].scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+      window.addEventListener("scroll", mark, { passive: true });
+      mark();
+    })();
+  </script>
+  <script src="/theme.js?v=20260828a" defer></script>
+</body>
+</html>
