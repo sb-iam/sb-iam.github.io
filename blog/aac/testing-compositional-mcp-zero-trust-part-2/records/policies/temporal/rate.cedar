@@ -1,0 +1,1 @@
+permit(principal, action == Temporal::Action::"Check", resource) when { (!context.input.need_rate) || context.policy_0__temporal_0 };

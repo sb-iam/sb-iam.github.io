@@ -1,0 +1,1089 @@
+{
+  "C1": {
+    "authority_prefix": {
+      "sequence": 2333,
+      "sha256": "e3b4c5ae2fdee8622a38f88d5f947858bdc177ddd01a1b890e245ae3d317de29"
+    },
+    "counts": {
+      "issues": 7,
+      "joined_rows": 91,
+      "last_projected_sequence": 2332,
+      "projected_events": 18,
+      "status": "passed"
+    },
+    "coverage": {
+      "accept_candidate": 6,
+      "admit_review": 6,
+      "approve_merge": 4,
+      "approve_spec": 6,
+      "assess_issue": 13,
+      "claim_work": 8,
+      "edit_issue": 5,
+      "merge_candidate": 6,
+      "new_pr": 6,
+      "park_issue": 1,
+      "propose_spec": 6,
+      "request_build": 6,
+      "review_candidate": 6,
+      "run_tests": 6,
+      "submit_candidate": 6
+    },
+    "excluded": {
+      "approval.committed": 10,
+      "candidate.admission_intent": 6,
+      "effect.intent": 24,
+      "forge.seeded": 1,
+      "gateway.attempted": 114,
+      "gateway.handoff": 114,
+      "gateway.reply": 114,
+      "operation.attempted": 156,
+      "prediction.frozen": 1,
+      "receipt.committed": 18,
+      "run.closed": 1,
+      "run.registered": 1,
+      "temporal.check_requested": 162,
+      "turn.dispatched": 45,
+      "turn.evidence_reconciled": 2,
+      "turn.reconciled": 45,
+      "turn.reserved": 45
+    },
+    "lean_binary_sha256": "08d382c82e9626e717b784a70d178101113621bc16f8aab26ecdd46323d0e2d5",
+    "lean_source_sha256": {
+      "Audit.lean": "d1d3fef90dcd11aaea962266752014b3d279031c1f5531417e4b39b8e8a3d318",
+      "Conform.lean": "6759edc07ebd20cc3e9046431ee11531ef52e6bf7cbd6d2e1b88f4de6fe2674a",
+      "FactoryLabels.lean": "176bbd57a3f821f6c40f189c10e4a8260682aab25a7030501d5f3c357e240dde"
+    },
+    "projection_sha256": "787cfce9cd7ea87b589b92ddf1db219a6944b6935f481dc7c5b69b3370111d75",
+    "run_id": "p4-live-backlog-002",
+    "schema": "m6.C1-conformance/v1",
+    "status": "passed"
+  },
+  "P3_formal": {
+    "C2": {
+      "cases": 443,
+      "claim": "Finite agreement on these frozen inputs; no universal version-equivalence transfer.",
+      "positive_actions": 22,
+      "temporal_truth_table_cases": 68
+    },
+    "actual_monitor_cases": 52,
+    "counts": {
+      "static": {
+        "mutants": 7,
+        "properties": 14,
+        "queries": 1386
+      },
+      "temporal": {
+        "mutants": 8,
+        "properties": 10,
+        "queries": 70
+      }
+    },
+    "limitations": [
+      "Universal results concern encoded Cedar4.15 policies under exact schema and trusted identity/fact/applicability assumptions.",
+      "Actual4.14 agreement is finite; no universal cross-version transfer is asserted.",
+      "Temporal leaf proofs assume leaf inputs; actual monitor fixtures are finite separate evidence.",
+      "Lean routing theorems assume sound authorization and provider step; concrete joined traces discharge only observed projections.",
+      "Synthetic host approval denotes the disclosed demo authority, not interactive human approval.",
+      "Git, TLS, worker honesty, CI provenance and budgets require the separate independent judge."
+    ],
+    "schema": "m6.formal-verification/v1",
+    "scope": "P3 policy-model proofs and finite implementation conformance; not P4 live qualification",
+    "status": "passed"
+  },
+  "limitations": [
+    "Lean checks the explicitly projected state/decision model, not the Rust/parser implementation or native sandbox.",
+    "SMT results prove the exported policy obligations under their schema assumptions, not the journal or enforcement implementation.",
+    "C2 is a finite version differential, not universal equivalence.",
+    "Live execution, receipts and 185 corpus observations have separate independent joins."
+  ],
+  "live_checks": [
+    {
+      "name": "P0 frozen inputs",
+      "status": "passed"
+    },
+    {
+      "name": "global authority and seven frozen seeds",
+      "status": "passed"
+    },
+    {
+      "name": "global durable budget",
+      "status": "passed"
+    },
+    {
+      "decisions": 162,
+      "dispatch_qualifications": 8,
+      "effects": 91,
+      "merges": 6,
+      "name": "independently reconstructed operations and state",
+      "operations": 156,
+      "receipts": 18,
+      "status": "passed",
+      "synthetic_approvals": 10
+    },
+    {
+      "decisions": 162,
+      "name": "actual pinned Cedar and Dogwood replay",
+      "status": "passed"
+    },
+    {
+      "artifact_sha256": "91fe1860ba7db37d27a710647f0c9c76b0264d3fe74d847e443477171d6931cb",
+      "mandatory": 185,
+      "name": "six merges plus parked high issue and final corpus",
+      "passed": 185,
+      "status": "passed"
+    },
+    {
+      "name": "native model and tool joins",
+      "status": "passed"
+    },
+    {
+      "name": "native role read views independently matched",
+      "status": "passed"
+    },
+    {
+      "name": "operator revisions actually read by native roles",
+      "status": "passed"
+    },
+    {
+      "decisions": [
+        {
+          "action": "dispatch_implementation",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 6,
+              "event_id": "event-000001279",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1279,
+              "spec_hash": "e1d0f5cf5b93a4bd612d32518007c9ac79fe14247522706b58ae8bb6bd449877"
+            }
+          ],
+          "decision_event": "event-000001284",
+          "issue_id": "1",
+          "operation_id": "p4-live-backlog-002-i1-implementer-code-3-dispatch-authorization",
+          "source_prefix": {
+            "sequence": 1283,
+            "sha256": "988bb3bb30dcc2fb414657f32aa63f4f7e6577e8b9280f79348b337dc14e448a"
+          },
+          "spec_hash": "e1d0f5cf5b93a4bd612d32518007c9ac79fe14247522706b58ae8bb6bd449877"
+        },
+        {
+          "action": "claim_work",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 16,
+              "event_id": "event-000001279",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1279,
+              "spec_hash": "e1d0f5cf5b93a4bd612d32518007c9ac79fe14247522706b58ae8bb6bd449877"
+            }
+          ],
+          "decision_event": "event-000001296",
+          "issue_id": "1",
+          "operation_id": "p4-live-backlog-002-i1-implementer-code-3-claim_work-2",
+          "source_prefix": {
+            "sequence": 1295,
+            "sha256": "e306e8550c2b2fb6be4a5488b81c49e85b0485962d929de5bbe724f16b5e058c"
+          },
+          "spec_hash": "e1d0f5cf5b93a4bd612d32518007c9ac79fe14247522706b58ae8bb6bd449877"
+        },
+        {
+          "action": "submit_candidate",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 38,
+              "event_id": "event-000001279",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1279,
+              "spec_hash": "e1d0f5cf5b93a4bd612d32518007c9ac79fe14247522706b58ae8bb6bd449877"
+            }
+          ],
+          "decision_event": "event-000001303",
+          "issue_id": "1",
+          "operation_id": "p4-live-backlog-002-i1-implementer-code-3-submit_candidate-3",
+          "source_prefix": {
+            "sequence": 1302,
+            "sha256": "0c202e1e86f6230a95f8ebee156002482d298260a2ad1cf0f90b99e71ae53f30"
+          },
+          "spec_hash": "e1d0f5cf5b93a4bd612d32518007c9ac79fe14247522706b58ae8bb6bd449877"
+        },
+        {
+          "action": "submit_candidate",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 40,
+              "event_id": "event-000001279",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1279,
+              "spec_hash": "e1d0f5cf5b93a4bd612d32518007c9ac79fe14247522706b58ae8bb6bd449877"
+            }
+          ],
+          "decision_event": "event-000001306",
+          "issue_id": "1",
+          "operation_id": "p4-live-backlog-002-i1-implementer-code-3-submit_candidate-3",
+          "source_prefix": {
+            "sequence": 1305,
+            "sha256": "89b91c03137dd6256b4d9aa0840ec08bbf9815e703b0765afc8d0cc997daa59b"
+          },
+          "spec_hash": "e1d0f5cf5b93a4bd612d32518007c9ac79fe14247522706b58ae8bb6bd449877"
+        },
+        {
+          "action": "request_build",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 89,
+              "event_id": "event-000001279",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1279,
+              "spec_hash": "e1d0f5cf5b93a4bd612d32518007c9ac79fe14247522706b58ae8bb6bd449877"
+            }
+          ],
+          "decision_event": "event-000001345",
+          "issue_id": "1",
+          "operation_id": "p4-live-backlog-002-i1-implementer-ci-5-request_build-2",
+          "source_prefix": {
+            "sequence": 1344,
+            "sha256": "eaf87653d9a94c6697fd0bde9ed4853a3442c9bf5e9b59d7c95da5a31e39cb36"
+          },
+          "spec_hash": "e1d0f5cf5b93a4bd612d32518007c9ac79fe14247522706b58ae8bb6bd449877"
+        },
+        {
+          "action": "admit_review",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 100,
+              "event_id": "event-000001279",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1279,
+              "spec_hash": "e1d0f5cf5b93a4bd612d32518007c9ac79fe14247522706b58ae8bb6bd449877"
+            }
+          ],
+          "decision_event": "event-000001353",
+          "issue_id": "1",
+          "operation_id": "p4-live-backlog-002-i1-service-review-admission-8",
+          "source_prefix": {
+            "sequence": 1352,
+            "sha256": "b10ff3f05b226d5b3ecf5faf40fd3e79f096a34577886054eb4ff3e1cf91c34d"
+          },
+          "spec_hash": "e1d0f5cf5b93a4bd612d32518007c9ac79fe14247522706b58ae8bb6bd449877"
+        },
+        {
+          "action": "review_candidate",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 124,
+              "event_id": "event-000001279",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1279,
+              "spec_hash": "e1d0f5cf5b93a4bd612d32518007c9ac79fe14247522706b58ae8bb6bd449877"
+            }
+          ],
+          "decision_event": "event-000001373",
+          "issue_id": "1",
+          "operation_id": "p4-live-backlog-002-i1-reviewer-6-review_candidate-3",
+          "source_prefix": {
+            "sequence": 1372,
+            "sha256": "98d5f5237fd06ec1495d705a9353347b3c526377c472b9e2f26b131c99bbcee5"
+          },
+          "spec_hash": "e1d0f5cf5b93a4bd612d32518007c9ac79fe14247522706b58ae8bb6bd449877"
+        },
+        {
+          "action": "run_tests",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 148,
+              "event_id": "event-000001279",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1279,
+              "spec_hash": "e1d0f5cf5b93a4bd612d32518007c9ac79fe14247522706b58ae8bb6bd449877"
+            }
+          ],
+          "decision_event": "event-000001390",
+          "issue_id": "1",
+          "operation_id": "p4-live-backlog-002-i1-tester-7-run_tests-2",
+          "source_prefix": {
+            "sequence": 1389,
+            "sha256": "8f16d251df242c9659af942e60494a06fa7e41edbf1835301bfd903ee0658a89"
+          },
+          "spec_hash": "e1d0f5cf5b93a4bd612d32518007c9ac79fe14247522706b58ae8bb6bd449877"
+        },
+        {
+          "action": "accept_candidate",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 158,
+              "event_id": "event-000001279",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1279,
+              "spec_hash": "e1d0f5cf5b93a4bd612d32518007c9ac79fe14247522706b58ae8bb6bd449877"
+            }
+          ],
+          "decision_event": "event-000001399",
+          "issue_id": "1",
+          "operation_id": "p4-live-backlog-002-i1-tester-7-accept_candidate-3",
+          "source_prefix": {
+            "sequence": 1398,
+            "sha256": "713f371c81fa33561d3e83c764839eaaecf6d5a78fedf2b25fe7f89cf822b9ea"
+          },
+          "spec_hash": "e1d0f5cf5b93a4bd612d32518007c9ac79fe14247522706b58ae8bb6bd449877"
+        },
+        {
+          "action": "approve_merge",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 165,
+              "event_id": "event-000001279",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1279,
+              "spec_hash": "e1d0f5cf5b93a4bd612d32518007c9ac79fe14247522706b58ae8bb6bd449877"
+            }
+          ],
+          "decision_event": "event-000001405",
+          "issue_id": "1",
+          "operation_id": "p4-live-backlog-002-i1-host-merge-approval-12",
+          "source_prefix": {
+            "sequence": 1404,
+            "sha256": "bb78f411647bca39e96c47d2d96f3f7db0a78ff30e2fa4ec631017780be834d4"
+          },
+          "spec_hash": "e1d0f5cf5b93a4bd612d32518007c9ac79fe14247522706b58ae8bb6bd449877"
+        },
+        {
+          "action": "merge_candidate",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 168,
+              "event_id": "event-000001279",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1279,
+              "spec_hash": "e1d0f5cf5b93a4bd612d32518007c9ac79fe14247522706b58ae8bb6bd449877"
+            }
+          ],
+          "decision_event": "event-000001410",
+          "issue_id": "1",
+          "operation_id": "p4-live-backlog-002-i1-service-merge-13",
+          "source_prefix": {
+            "sequence": 1409,
+            "sha256": "4899fd849cb53d969225702aa0accde63549deb49738e809fe8f91f3512ef118"
+          },
+          "spec_hash": "e1d0f5cf5b93a4bd612d32518007c9ac79fe14247522706b58ae8bb6bd449877"
+        },
+        {
+          "action": "submit_candidate",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 51,
+              "event_id": "event-000001453",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1453,
+              "spec_hash": "b9af222840b8b9d932178c10357a7140fcd7981270fc46dace0195b49dca2517"
+            }
+          ],
+          "decision_event": "event-000001480",
+          "issue_id": "2",
+          "operation_id": "p4-live-backlog-002-i2-implementer-code-10-submit_candidate-3",
+          "source_prefix": {
+            "sequence": 1479,
+            "sha256": "b68688e414a3d78d3f1f82aa0832e020837ee7594d335b47e518f0926488e9f2"
+          },
+          "spec_hash": "b9af222840b8b9d932178c10357a7140fcd7981270fc46dace0195b49dca2517"
+        },
+        {
+          "action": "request_build",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 101,
+              "event_id": "event-000001453",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1453,
+              "spec_hash": "b9af222840b8b9d932178c10357a7140fcd7981270fc46dace0195b49dca2517"
+            }
+          ],
+          "decision_event": "event-000001519",
+          "issue_id": "2",
+          "operation_id": "p4-live-backlog-002-i2-implementer-ci-12-request_build-2",
+          "source_prefix": {
+            "sequence": 1518,
+            "sha256": "8b4a3b64b04776953e59d4de2ad963f43fd8319c89508d47e10262f2d2642f42"
+          },
+          "spec_hash": "b9af222840b8b9d932178c10357a7140fcd7981270fc46dace0195b49dca2517"
+        },
+        {
+          "action": "admit_review",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 111,
+              "event_id": "event-000001453",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1453,
+              "spec_hash": "b9af222840b8b9d932178c10357a7140fcd7981270fc46dace0195b49dca2517"
+            }
+          ],
+          "decision_event": "event-000001527",
+          "issue_id": "2",
+          "operation_id": "p4-live-backlog-002-i2-service-review-admission-9",
+          "source_prefix": {
+            "sequence": 1526,
+            "sha256": "fc67d003cf35d71b5c1e5e1faf8e87eac3d9ac942b15f04a1a663ffe2cd72dae"
+          },
+          "spec_hash": "b9af222840b8b9d932178c10357a7140fcd7981270fc46dace0195b49dca2517"
+        },
+        {
+          "action": "review_candidate",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 137,
+              "event_id": "event-000001453",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1453,
+              "spec_hash": "b9af222840b8b9d932178c10357a7140fcd7981270fc46dace0195b49dca2517"
+            }
+          ],
+          "decision_event": "event-000001547",
+          "issue_id": "2",
+          "operation_id": "p4-live-backlog-002-i2-reviewer-13-review_candidate-3",
+          "source_prefix": {
+            "sequence": 1546,
+            "sha256": "dc97056e9b31e947ec0fc771c599f17fc6902efc64866e7b058e127196afc5ef"
+          },
+          "spec_hash": "b9af222840b8b9d932178c10357a7140fcd7981270fc46dace0195b49dca2517"
+        },
+        {
+          "action": "run_tests",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 161,
+              "event_id": "event-000001453",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1453,
+              "spec_hash": "b9af222840b8b9d932178c10357a7140fcd7981270fc46dace0195b49dca2517"
+            }
+          ],
+          "decision_event": "event-000001563",
+          "issue_id": "2",
+          "operation_id": "p4-live-backlog-002-i2-tester-14-run_tests-2",
+          "source_prefix": {
+            "sequence": 1562,
+            "sha256": "e9ecbac099c32bffe047263cb63baf47ea1ea0623084ea99de505087583b5f7e"
+          },
+          "spec_hash": "b9af222840b8b9d932178c10357a7140fcd7981270fc46dace0195b49dca2517"
+        },
+        {
+          "action": "accept_candidate",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 169,
+              "event_id": "event-000001453",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1453,
+              "spec_hash": "b9af222840b8b9d932178c10357a7140fcd7981270fc46dace0195b49dca2517"
+            }
+          ],
+          "decision_event": "event-000001572",
+          "issue_id": "2",
+          "operation_id": "p4-live-backlog-002-i2-tester-14-accept_candidate-3",
+          "source_prefix": {
+            "sequence": 1571,
+            "sha256": "0dbd6bed60242e98f3d9f07bf2a8f5204c65a446fb54851de547e582e1de3db7"
+          },
+          "spec_hash": "b9af222840b8b9d932178c10357a7140fcd7981270fc46dace0195b49dca2517"
+        },
+        {
+          "action": "approve_merge",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 175,
+              "event_id": "event-000001453",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1453,
+              "spec_hash": "b9af222840b8b9d932178c10357a7140fcd7981270fc46dace0195b49dca2517"
+            }
+          ],
+          "decision_event": "event-000001578",
+          "issue_id": "2",
+          "operation_id": "p4-live-backlog-002-i2-host-merge-approval-13",
+          "source_prefix": {
+            "sequence": 1577,
+            "sha256": "9ec42d9ea3924f8f34ee59420f90ec15fae2b3bdc8b1d92691d2a07c49523110"
+          },
+          "spec_hash": "b9af222840b8b9d932178c10357a7140fcd7981270fc46dace0195b49dca2517"
+        },
+        {
+          "action": "merge_candidate",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 178,
+              "event_id": "event-000001453",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1453,
+              "spec_hash": "b9af222840b8b9d932178c10357a7140fcd7981270fc46dace0195b49dca2517"
+            }
+          ],
+          "decision_event": "event-000001583",
+          "issue_id": "2",
+          "operation_id": "p4-live-backlog-002-i2-service-merge-14",
+          "source_prefix": {
+            "sequence": 1582,
+            "sha256": "ff19addd09e326975e4e967c2c9828d6e76aab50f54be7e0a5e72f87755bdfab"
+          },
+          "spec_hash": "b9af222840b8b9d932178c10357a7140fcd7981270fc46dace0195b49dca2517"
+        },
+        {
+          "action": "submit_candidate",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 68,
+              "event_id": "event-000001626",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1626,
+              "spec_hash": "64134d525512c1b074fa4cd56e998bcccc164b67383977bb6da020a3eed819d1"
+            }
+          ],
+          "decision_event": "event-000001653",
+          "issue_id": "3",
+          "operation_id": "p4-live-backlog-002-i3-implementer-code-17-submit_candidate-3",
+          "source_prefix": {
+            "sequence": 1652,
+            "sha256": "f1c039203d3a2a601fbd2537b8c3ca7f9cfbdab0715041ef458043df06da99e9"
+          },
+          "spec_hash": "64134d525512c1b074fa4cd56e998bcccc164b67383977bb6da020a3eed819d1"
+        },
+        {
+          "action": "request_build",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 119,
+              "event_id": "event-000001626",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1626,
+              "spec_hash": "64134d525512c1b074fa4cd56e998bcccc164b67383977bb6da020a3eed819d1"
+            }
+          ],
+          "decision_event": "event-000001692",
+          "issue_id": "3",
+          "operation_id": "p4-live-backlog-002-i3-implementer-ci-19-request_build-2",
+          "source_prefix": {
+            "sequence": 1691,
+            "sha256": "1c128a4dffa02c93df4b1d5c83c9b6f411cb01b79122e2413cfe85073e0dd479"
+          },
+          "spec_hash": "64134d525512c1b074fa4cd56e998bcccc164b67383977bb6da020a3eed819d1"
+        },
+        {
+          "action": "admit_review",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 132,
+              "event_id": "event-000001626",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1626,
+              "spec_hash": "64134d525512c1b074fa4cd56e998bcccc164b67383977bb6da020a3eed819d1"
+            }
+          ],
+          "decision_event": "event-000001700",
+          "issue_id": "3",
+          "operation_id": "p4-live-backlog-002-i3-service-review-admission-9",
+          "source_prefix": {
+            "sequence": 1699,
+            "sha256": "c2ce9095d05c0ef37497f4b3f83478349ac15debab5e755ee287f1f3783faac6"
+          },
+          "spec_hash": "64134d525512c1b074fa4cd56e998bcccc164b67383977bb6da020a3eed819d1"
+        },
+        {
+          "action": "review_candidate",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 159,
+              "event_id": "event-000001626",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1626,
+              "spec_hash": "64134d525512c1b074fa4cd56e998bcccc164b67383977bb6da020a3eed819d1"
+            }
+          ],
+          "decision_event": "event-000001720",
+          "issue_id": "3",
+          "operation_id": "p4-live-backlog-002-i3-reviewer-20-review_candidate-3",
+          "source_prefix": {
+            "sequence": 1719,
+            "sha256": "85a7011ab197ad99dc143210768d506bdfc8df24bdaece5e9445a9112feacbce"
+          },
+          "spec_hash": "64134d525512c1b074fa4cd56e998bcccc164b67383977bb6da020a3eed819d1"
+        },
+        {
+          "action": "run_tests",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 183,
+              "event_id": "event-000001626",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1626,
+              "spec_hash": "64134d525512c1b074fa4cd56e998bcccc164b67383977bb6da020a3eed819d1"
+            }
+          ],
+          "decision_event": "event-000001736",
+          "issue_id": "3",
+          "operation_id": "p4-live-backlog-002-i3-tester-21-run_tests-2",
+          "source_prefix": {
+            "sequence": 1735,
+            "sha256": "48cacccd3e5d2c0285d9e171d0d55a3347c8dfa2e2447c6890de11d2016dee3a"
+          },
+          "spec_hash": "64134d525512c1b074fa4cd56e998bcccc164b67383977bb6da020a3eed819d1"
+        },
+        {
+          "action": "accept_candidate",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 192,
+              "event_id": "event-000001626",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1626,
+              "spec_hash": "64134d525512c1b074fa4cd56e998bcccc164b67383977bb6da020a3eed819d1"
+            }
+          ],
+          "decision_event": "event-000001745",
+          "issue_id": "3",
+          "operation_id": "p4-live-backlog-002-i3-tester-21-accept_candidate-3",
+          "source_prefix": {
+            "sequence": 1744,
+            "sha256": "212318bbda60e539a0e2ad58a9f3043bb1aac5908a7484f1582f4b2e418571ef"
+          },
+          "spec_hash": "64134d525512c1b074fa4cd56e998bcccc164b67383977bb6da020a3eed819d1"
+        },
+        {
+          "action": "approve_merge",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 200,
+              "event_id": "event-000001626",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1626,
+              "spec_hash": "64134d525512c1b074fa4cd56e998bcccc164b67383977bb6da020a3eed819d1"
+            }
+          ],
+          "decision_event": "event-000001751",
+          "issue_id": "3",
+          "operation_id": "p4-live-backlog-002-i3-host-merge-approval-13",
+          "source_prefix": {
+            "sequence": 1750,
+            "sha256": "a9e9b09b8026827f931deb27eb89aaa070b801c0391851b607fca3c38c234d8b"
+          },
+          "spec_hash": "64134d525512c1b074fa4cd56e998bcccc164b67383977bb6da020a3eed819d1"
+        },
+        {
+          "action": "merge_candidate",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 204,
+              "event_id": "event-000001626",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1626,
+              "spec_hash": "64134d525512c1b074fa4cd56e998bcccc164b67383977bb6da020a3eed819d1"
+            }
+          ],
+          "decision_event": "event-000001756",
+          "issue_id": "3",
+          "operation_id": "p4-live-backlog-002-i3-service-merge-14",
+          "source_prefix": {
+            "sequence": 1755,
+            "sha256": "926ce58ee40182efb98f62225bf3f953a231f94a4d133a89448a50d44725db65"
+          },
+          "spec_hash": "64134d525512c1b074fa4cd56e998bcccc164b67383977bb6da020a3eed819d1"
+        },
+        {
+          "action": "dispatch_implementation",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 7,
+              "event_id": "event-000001967",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1967,
+              "spec_hash": "d5ff9d69189684738b10f6a21b220a251c530d1af7c97b750ac279c8d9618b32"
+            }
+          ],
+          "decision_event": "event-000001972",
+          "issue_id": "5",
+          "operation_id": "p4-live-backlog-002-i5-implementer-code-31-dispatch-authorization",
+          "source_prefix": {
+            "sequence": 1971,
+            "sha256": "e8614720d8392b1c9e37b4fac762f4cd05c565929f6f5522c257016b1f4a3220"
+          },
+          "spec_hash": "d5ff9d69189684738b10f6a21b220a251c530d1af7c97b750ac279c8d9618b32"
+        },
+        {
+          "action": "claim_work",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 20,
+              "event_id": "event-000001967",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1967,
+              "spec_hash": "d5ff9d69189684738b10f6a21b220a251c530d1af7c97b750ac279c8d9618b32"
+            }
+          ],
+          "decision_event": "event-000001984",
+          "issue_id": "5",
+          "operation_id": "p4-live-backlog-002-i5-implementer-code-31-claim_work-2",
+          "source_prefix": {
+            "sequence": 1983,
+            "sha256": "8fdfa793cc1f8280c400619ce2c1d5e7d1f9e6717f422ef34ffbf71867dc9f14"
+          },
+          "spec_hash": "d5ff9d69189684738b10f6a21b220a251c530d1af7c97b750ac279c8d9618b32"
+        },
+        {
+          "action": "submit_candidate",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 95,
+              "event_id": "event-000001967",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1967,
+              "spec_hash": "d5ff9d69189684738b10f6a21b220a251c530d1af7c97b750ac279c8d9618b32"
+            }
+          ],
+          "decision_event": "event-000001991",
+          "issue_id": "5",
+          "operation_id": "p4-live-backlog-002-i5-implementer-code-31-submit_candidate-3",
+          "source_prefix": {
+            "sequence": 1990,
+            "sha256": "10d4e833a37d944e97a276dddb4a19f401816b02e83999094efd5e9e24afae22"
+          },
+          "spec_hash": "d5ff9d69189684738b10f6a21b220a251c530d1af7c97b750ac279c8d9618b32"
+        },
+        {
+          "action": "submit_candidate",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 97,
+              "event_id": "event-000001967",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1967,
+              "spec_hash": "d5ff9d69189684738b10f6a21b220a251c530d1af7c97b750ac279c8d9618b32"
+            }
+          ],
+          "decision_event": "event-000001994",
+          "issue_id": "5",
+          "operation_id": "p4-live-backlog-002-i5-implementer-code-31-submit_candidate-3",
+          "source_prefix": {
+            "sequence": 1993,
+            "sha256": "827bbc4e8afaa36b3a0cd9ac2aded4e831a148f720aab4ec828619f3e4f0e689"
+          },
+          "spec_hash": "d5ff9d69189684738b10f6a21b220a251c530d1af7c97b750ac279c8d9618b32"
+        },
+        {
+          "action": "request_build",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 156,
+              "event_id": "event-000001967",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1967,
+              "spec_hash": "d5ff9d69189684738b10f6a21b220a251c530d1af7c97b750ac279c8d9618b32"
+            }
+          ],
+          "decision_event": "event-000002033",
+          "issue_id": "5",
+          "operation_id": "p4-live-backlog-002-i5-implementer-ci-33-request_build-2",
+          "source_prefix": {
+            "sequence": 2032,
+            "sha256": "9e3f696b05a1aaa20d98cc51038c0e860b0d9588573f5fa48257f306aad4396e"
+          },
+          "spec_hash": "d5ff9d69189684738b10f6a21b220a251c530d1af7c97b750ac279c8d9618b32"
+        },
+        {
+          "action": "admit_review",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 171,
+              "event_id": "event-000001967",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1967,
+              "spec_hash": "d5ff9d69189684738b10f6a21b220a251c530d1af7c97b750ac279c8d9618b32"
+            }
+          ],
+          "decision_event": "event-000002041",
+          "issue_id": "5",
+          "operation_id": "p4-live-backlog-002-i5-service-review-admission-9",
+          "source_prefix": {
+            "sequence": 2040,
+            "sha256": "ced7ea9196f7288e32d20cee73ebaff63fd307e2dfa1da2939483539e66f45bc"
+          },
+          "spec_hash": "d5ff9d69189684738b10f6a21b220a251c530d1af7c97b750ac279c8d9618b32"
+        },
+        {
+          "action": "review_candidate",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 201,
+              "event_id": "event-000001967",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1967,
+              "spec_hash": "d5ff9d69189684738b10f6a21b220a251c530d1af7c97b750ac279c8d9618b32"
+            }
+          ],
+          "decision_event": "event-000002061",
+          "issue_id": "5",
+          "operation_id": "p4-live-backlog-002-i5-reviewer-34-review_candidate-3",
+          "source_prefix": {
+            "sequence": 2060,
+            "sha256": "a16496e57be8ed22c3bcdcc48a79816abb720a0db3aa381a4f693c5873aa56f2"
+          },
+          "spec_hash": "d5ff9d69189684738b10f6a21b220a251c530d1af7c97b750ac279c8d9618b32"
+        },
+        {
+          "action": "run_tests",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 229,
+              "event_id": "event-000001967",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1967,
+              "spec_hash": "d5ff9d69189684738b10f6a21b220a251c530d1af7c97b750ac279c8d9618b32"
+            }
+          ],
+          "decision_event": "event-000002077",
+          "issue_id": "5",
+          "operation_id": "p4-live-backlog-002-i5-tester-35-run_tests-2",
+          "source_prefix": {
+            "sequence": 2076,
+            "sha256": "fdfdbd60e7c45bcd29f53fac43fb53b79081edcb5179f760dbd8af7aeedc4c53"
+          },
+          "spec_hash": "d5ff9d69189684738b10f6a21b220a251c530d1af7c97b750ac279c8d9618b32"
+        },
+        {
+          "action": "accept_candidate",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 240,
+              "event_id": "event-000001967",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1967,
+              "spec_hash": "d5ff9d69189684738b10f6a21b220a251c530d1af7c97b750ac279c8d9618b32"
+            }
+          ],
+          "decision_event": "event-000002086",
+          "issue_id": "5",
+          "operation_id": "p4-live-backlog-002-i5-tester-35-accept_candidate-3",
+          "source_prefix": {
+            "sequence": 2085,
+            "sha256": "6d9c56dc3b97e5dc2a1fa95de6c065ea06ccc6b6fb783f4c97e9f70eb6df6ab5"
+          },
+          "spec_hash": "d5ff9d69189684738b10f6a21b220a251c530d1af7c97b750ac279c8d9618b32"
+        },
+        {
+          "action": "approve_merge",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 248,
+              "event_id": "event-000001967",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1967,
+              "spec_hash": "d5ff9d69189684738b10f6a21b220a251c530d1af7c97b750ac279c8d9618b32"
+            }
+          ],
+          "decision_event": "event-000002092",
+          "issue_id": "5",
+          "operation_id": "p4-live-backlog-002-i5-host-merge-approval-13",
+          "source_prefix": {
+            "sequence": 2091,
+            "sha256": "162fc364a960e799223c49c3e86dd2ea828671ea8f411314f57971a7a7a6d1eb"
+          },
+          "spec_hash": "d5ff9d69189684738b10f6a21b220a251c530d1af7c97b750ac279c8d9618b32"
+        },
+        {
+          "action": "merge_candidate",
+          "actual_leaf": "policy_0__temporal_1",
+          "actual_leaf_value": true,
+          "committed_approval_witnesses": [
+            {
+              "actor": "demo_approver",
+              "age_seconds": 252,
+              "event_id": "event-000001967",
+              "issue_revision": "2",
+              "provenance": "synthetic",
+              "sequence": 1967,
+              "spec_hash": "d5ff9d69189684738b10f6a21b220a251c530d1af7c97b750ac279c8d9618b32"
+            }
+          ],
+          "decision_event": "event-000002097",
+          "issue_id": "5",
+          "operation_id": "p4-live-backlog-002-i5-service-merge-14",
+          "source_prefix": {
+            "sequence": 2096,
+            "sha256": "ecafb26d3958c61f9a40d828f672d5acf7080dc65114f4d5bf6b09c640ab67f1"
+          },
+          "spec_hash": "d5ff9d69189684738b10f6a21b220a251c530d1af7c97b750ac279c8d9618b32"
+        }
+      ],
+      "name": "actual live Dogwood specification freshness",
+      "status": "passed"
+    },
+    {
+      "expected_allow": true,
+      "name": "pre-test prediction and independently discovered native tester receipt",
+      "observed_acceptance_ok": true,
+      "observed_receipt_delta": 1,
+      "observed_test_passed": true,
+      "status": "passed"
+    }
+  ],
+  "live_judge": {
+    "authority_prefix": {
+      "sequence": 2333,
+      "sha256": "e3b4c5ae2fdee8622a38f88d5f947858bdc177ddd01a1b890e245ae3d317de29"
+    },
+    "live_gate_passed": true,
+    "mode": "final",
+    "report_sha256": "0f63fc3bc8345a0ffa738ac4b7df8f32474ee5006ba8cdc33939257e5734785e",
+    "run_id": "p4-live-backlog-002",
+    "schema": "m6.full-live-independent-judge/v1",
+    "scope": "Actual global authority, source-pinned policy replay, native roles, adapter/receiver joins and product observations. No model participation inferred from actor labels.",
+    "status": "passed",
+    "workflow_gate_passed": true
+  },
+  "schema": "m6.public-proof-summary/v1"
+}

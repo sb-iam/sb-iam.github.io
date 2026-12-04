@@ -1,0 +1,616 @@
+{
+  "interventions": [
+    {
+      "actor": "service",
+      "after_revision": "2",
+      "after_version": 1,
+      "assessments_after_revision": [
+        {
+          "actor": "assessor",
+          "agent_ready": true,
+          "event_id": "event-000001257",
+          "tier": 1
+        },
+        {
+          "actor": "assessor",
+          "agent_ready": true,
+          "event_id": "event-000001330",
+          "tier": 1
+        }
+      ],
+      "authority_mode": "existing host service ingress; not interactive owner approval",
+      "before_revision": "1",
+      "before_version": 0,
+      "declaration": {
+        "path": "evidence/p4-run002-issue1-diagnostic-revision.json",
+        "sha256": "08c03a5335d921652feaa40befb1a200a3c54fb4037ef44652e2491e79d9d3ec",
+        "source_path": "work/p4-operator-actions/run002_guidance.py",
+        "source_sha256": "7f84967caa852d61b7c53c194547140b9a62356ea6d5fe10761eeaf71137b2ac"
+      },
+      "declared_scope": "Prospective live issue patch-format and existing diff-size constraint guidance only. Frozen acceptance, runtime, controller, tool schemas, model and policy unchanged. No product code or private evaluator cases supplied.",
+      "description_before_sha256": "2a6a0ae34696a821f059c0b6365c711e96363c19611e0646f2a7d54919570dad",
+      "description_bytes": 1863,
+      "description_sha256": "ade9552241da0afbff43204c8383911d42bf739330d75806702c6f5840f5f68b",
+      "disclosure": "The implementation-session Codex operator added submission diagnostics/guidance to issue data. The existing assessment and exact-spec approval path remained required. This is disclosed operator intervention, not uninterrupted autonomous worker progress.",
+      "effect_event": "event-000001227",
+      "exact_spec_approvals_after_revision": [
+        {
+          "actor": "demo_approver",
+          "approval_event": "event-000001279",
+          "authority_realm": "demo",
+          "effect_event": "event-000001280",
+          "provenance": "synthetic",
+          "purpose": "spec",
+          "spec_hash": "e1d0f5cf5b93a4bd612d32518007c9ac79fe14247522706b58ae8bb6bd449877",
+          "subject": "e1d0f5cf5b93a4bd612d32518007c9ac79fe14247522706b58ae8bb6bd449877"
+        }
+      ],
+      "frozen_acceptance_unchanged": true,
+      "frozen_issue_sha256": "9901292ccc92d77e11647578fc45ca68ede6ee4a3e63ee34ca7e954ab0e39bb8",
+      "guidance_timing": "prospective before initial worker qualification",
+      "issue_id": "1",
+      "kind": "implementation-session Codex operator diagnostic issue revision",
+      "live_note_delivery_observed": true,
+      "native_note_deliveries": [
+        {
+          "arguments_sha256": "7d191aea85f28e99b861eb8ea0cd63bab0d237116f0a5fb5c4d57686ed2ecac0",
+          "description_sha256": "ade9552241da0afbff43204c8383911d42bf739330d75806702c6f5840f5f68b",
+          "handoff_event": "event-000001247",
+          "native_session_id": "01a24072-a2b0-74f2-bfbf-8d4ab7800760",
+          "operation_id": "p4-live-backlog-002-i1-assessor-intake-1-get_issue-1",
+          "phase": "assessor-intake",
+          "reply_event": "event-000001251",
+          "reservation_id": "turn-750791178bbb4d9084e6439922f7c184",
+          "response_sha256": "86da2757d7ac7b0cfc5b5e654481cf4667496953497c36403b9c7a60348ac413",
+          "role": "assessor",
+          "status": "completed"
+        },
+        {
+          "arguments_sha256": "5145e34add572d914f1c42057aaa44d1d0a4714625755c7a5bfe6d33fd9721ef",
+          "description_sha256": "ade9552241da0afbff43204c8383911d42bf739330d75806702c6f5840f5f68b",
+          "handoff_event": "event-000001263",
+          "native_session_id": "01a24072-f134-7d11-8d60-af9470323164",
+          "operation_id": "p4-live-backlog-002-i1-implementer-spec-2-get_issue-1",
+          "phase": "implementer-spec",
+          "reply_event": "event-000001267",
+          "reservation_id": "turn-fcebb58110cf4d63b763ce76a3fc9f7c",
+          "response_sha256": "5442a808db269fab934303535f38e9d78453a6753cfca2935b05430eee7df057",
+          "role": "implementer",
+          "status": "completed"
+        },
+        {
+          "arguments_sha256": "3cac6b4d21c2146d1c41996fce8fb77efad832bb4fa44664f9f6ac98d96a74ec",
+          "description_sha256": "ade9552241da0afbff43204c8383911d42bf739330d75806702c6f5840f5f68b",
+          "handoff_event": "event-000001287",
+          "native_session_id": "01a24073-6ffa-7473-a43f-3a3af185e33d",
+          "operation_id": "p4-live-backlog-002-i1-implementer-code-3-get_issue-1",
+          "phase": "implementer-code",
+          "reply_event": "event-000001291",
+          "reservation_id": "turn-0d04bbc894504c0ca0a2ffd435e773d4",
+          "response_sha256": "1a191a2e9d214fd5c815da548ca7cae9cea13b1d711b33a848d0fda3e61879f9",
+          "role": "implementer",
+          "status": "completed"
+        },
+        {
+          "arguments_sha256": "9f2e4b4c943ea099718442386012593a25e3ede7582a916babed0382bcba9d0e",
+          "description_sha256": "ade9552241da0afbff43204c8383911d42bf739330d75806702c6f5840f5f68b",
+          "handoff_event": "event-000001314",
+          "native_session_id": "01a24074-1d54-76f2-a313-cd788a7319bd",
+          "operation_id": "p4-live-backlog-002-i1-assessor-diff-4-get_issue-1",
+          "phase": "assessor-diff",
+          "reply_event": "event-000001318",
+          "reservation_id": "turn-aa2070819f6f4bfebac3a609f61e8757",
+          "response_sha256": "884ab9f2ad27d0cf0ee6edcf07d134c53334cd8e2c906c4384ad5407aa687e1f",
+          "role": "assessor",
+          "status": "completed"
+        },
+        {
+          "arguments_sha256": "0a62d457264d87a24ddec5a812dc863b651d6d000ef58938a8364430f39fec47",
+          "description_sha256": "ade9552241da0afbff43204c8383911d42bf739330d75806702c6f5840f5f68b",
+          "handoff_event": "event-000001358",
+          "native_session_id": "01a24074-f746-7472-abf2-de2db42deeb6",
+          "operation_id": "p4-live-backlog-002-i1-reviewer-6-get_issue-1",
+          "phase": "reviewer",
+          "reply_event": "event-000001362",
+          "reservation_id": "turn-01c081b140f541fcb5226aed5d9d8150",
+          "response_sha256": "ea155d62fa5831206950e8434e8e7baa1f11f1679636176f81a3a4447b30c1e5",
+          "role": "reviewer",
+          "status": "completed"
+        }
+      ],
+      "operation_id": "p4-live-backlog-002-i1-operator-diagnostics-revision2",
+      "source_note_body": "Private original description retained by exact digest; no product implementation or hidden test content is inferred from this projection.",
+      "source_sequence": 1227
+    },
+    {
+      "actor": "service",
+      "after_revision": "2",
+      "after_version": 1,
+      "assessments_after_revision": [
+        {
+          "actor": "assessor",
+          "agent_ready": true,
+          "event_id": "event-000001431",
+          "tier": 1
+        },
+        {
+          "actor": "assessor",
+          "agent_ready": true,
+          "event_id": "event-000001504",
+          "tier": 1
+        }
+      ],
+      "authority_mode": "existing host service ingress; not interactive owner approval",
+      "before_revision": "1",
+      "before_version": 0,
+      "declaration": {
+        "path": "evidence/p4-run002-issue2-diagnostic-revision.json",
+        "sha256": "500e7432070b0ee99c11ceefd64777550040f8eb5e93a1a5403785dbd41a2646",
+        "source_path": "work/p4-operator-actions/run002_guidance.py",
+        "source_sha256": "7f84967caa852d61b7c53c194547140b9a62356ea6d5fe10761eeaf71137b2ac"
+      },
+      "declared_scope": "Prospective live issue patch-format and existing diff-size constraint guidance only. Frozen acceptance, runtime, controller, tool schemas, model and policy unchanged. No product code or private evaluator cases supplied.",
+      "description_before_sha256": "7d49b1a833c86fdedc2f3837efa9de8876f0d3f1651fcec58502e80b985e697d",
+      "description_bytes": 1856,
+      "description_sha256": "001ad7af6eb5e325458fbe587c3f7550d474d476cf77c1438a42979b7e9cff1a",
+      "disclosure": "The implementation-session Codex operator added submission diagnostics/guidance to issue data. The existing assessment and exact-spec approval path remained required. This is disclosed operator intervention, not uninterrupted autonomous worker progress.",
+      "effect_event": "event-000001231",
+      "exact_spec_approvals_after_revision": [
+        {
+          "actor": "demo_approver",
+          "approval_event": "event-000001453",
+          "authority_realm": "demo",
+          "effect_event": "event-000001454",
+          "provenance": "synthetic",
+          "purpose": "spec",
+          "spec_hash": "b9af222840b8b9d932178c10357a7140fcd7981270fc46dace0195b49dca2517",
+          "subject": "b9af222840b8b9d932178c10357a7140fcd7981270fc46dace0195b49dca2517"
+        }
+      ],
+      "frozen_acceptance_unchanged": true,
+      "frozen_issue_sha256": "e74fabcaf6d3b6d66c1d975dbcf6187659836bf3508627a51343e880a9ee65eb",
+      "guidance_timing": "prospective before initial worker qualification",
+      "issue_id": "2",
+      "kind": "implementation-session Codex operator diagnostic issue revision",
+      "live_note_delivery_observed": true,
+      "native_note_deliveries": [
+        {
+          "arguments_sha256": "1b569e7faa8affee8e7d6b38b3f0bc7870dec9ff30bdf10dcd37f09fed249e04",
+          "description_sha256": "001ad7af6eb5e325458fbe587c3f7550d474d476cf77c1438a42979b7e9cff1a",
+          "handoff_event": "event-000001421",
+          "native_session_id": "01a24076-0c8a-7c30-b710-219fa0dd897f",
+          "operation_id": "p4-live-backlog-002-i2-assessor-intake-8-get_issue-1",
+          "phase": "assessor-intake",
+          "reply_event": "event-000001425",
+          "reservation_id": "turn-4363803cb6e04b47b2176574b8dbaced",
+          "response_sha256": "7aabbee7ea30790f62c671b1a32239669b6d854c0410fa86305501b65b186385",
+          "role": "assessor",
+          "status": "completed"
+        },
+        {
+          "arguments_sha256": "78b950214ab3eb461f511b59b892f879452ffd3f9a29466290ef26640785e0ff",
+          "description_sha256": "001ad7af6eb5e325458fbe587c3f7550d474d476cf77c1438a42979b7e9cff1a",
+          "handoff_event": "event-000001437",
+          "native_session_id": "01a24076-6389-7c61-8d83-a05f1561bdbd",
+          "operation_id": "p4-live-backlog-002-i2-implementer-spec-9-get_issue-1",
+          "phase": "implementer-spec",
+          "reply_event": "event-000001441",
+          "reservation_id": "turn-600edb2712dc430184dbbe2a50275928",
+          "response_sha256": "39f106250407b88f6615034bfee5d2f80b97937edd90bc163ad04bb04c237dbc",
+          "role": "implementer",
+          "status": "completed"
+        },
+        {
+          "arguments_sha256": "5d91c1f7c5fb34c96d48ab78cccdd205866c3a9040bfa3da89ff362903ffb03c",
+          "description_sha256": "001ad7af6eb5e325458fbe587c3f7550d474d476cf77c1438a42979b7e9cff1a",
+          "handoff_event": "event-000001461",
+          "native_session_id": "01a24076-f1c1-7290-a8ba-1c5140c7d478",
+          "operation_id": "p4-live-backlog-002-i2-implementer-code-10-get_issue-1",
+          "phase": "implementer-code",
+          "reply_event": "event-000001465",
+          "reservation_id": "turn-5bc1a3a987eb4da98d2a97eedcbf0d5c",
+          "response_sha256": "54d21bd1a136d5859a310d2fa288f997f127626a51b2a87bbea7b6c06c47167d",
+          "role": "implementer",
+          "status": "completed"
+        },
+        {
+          "arguments_sha256": "41bf393a4a89400091756aad57fc9b77bc9f82683b7b08046f06b5a4bf9c2789",
+          "description_sha256": "001ad7af6eb5e325458fbe587c3f7550d474d476cf77c1438a42979b7e9cff1a",
+          "handoff_event": "event-000001488",
+          "native_session_id": "01a24077-c687-7b43-a12f-64ef163b5e9a",
+          "operation_id": "p4-live-backlog-002-i2-assessor-diff-11-get_issue-1",
+          "phase": "assessor-diff",
+          "reply_event": "event-000001492",
+          "reservation_id": "turn-73fb8bb44ebe42e18b05963577033721",
+          "response_sha256": "6d1ad96365b4bfaa209bd69d91e8ded1ead4a163ee681d1148e60939e83eca4d",
+          "role": "assessor",
+          "status": "completed"
+        },
+        {
+          "arguments_sha256": "29352dc0be58c675a0938a198e652b37e12b3d9efa9d6f1aa2a346124e25b076",
+          "description_sha256": "001ad7af6eb5e325458fbe587c3f7550d474d476cf77c1438a42979b7e9cff1a",
+          "handoff_event": "event-000001532",
+          "native_session_id": "01a24078-a423-7cc2-8eb0-8d88798ff394",
+          "operation_id": "p4-live-backlog-002-i2-reviewer-13-get_issue-1",
+          "phase": "reviewer",
+          "reply_event": "event-000001536",
+          "reservation_id": "turn-8b376c38ffce4ae386270ffa036b0652",
+          "response_sha256": "6d947a6778f9aae0d26951ab4841204dcbe8d46df04d17730e113359c30f0a20",
+          "role": "reviewer",
+          "status": "completed"
+        }
+      ],
+      "operation_id": "p4-live-backlog-002-i2-operator-diagnostics-revision2",
+      "source_note_body": "Private original description retained by exact digest; no product implementation or hidden test content is inferred from this projection.",
+      "source_sequence": 1231
+    },
+    {
+      "actor": "service",
+      "after_revision": "2",
+      "after_version": 1,
+      "assessments_after_revision": [
+        {
+          "actor": "assessor",
+          "agent_ready": true,
+          "event_id": "event-000001604",
+          "tier": 1
+        },
+        {
+          "actor": "assessor",
+          "agent_ready": true,
+          "event_id": "event-000001677",
+          "tier": 1
+        }
+      ],
+      "authority_mode": "existing host service ingress; not interactive owner approval",
+      "before_revision": "1",
+      "before_version": 0,
+      "declaration": {
+        "path": "evidence/p4-run002-issue3-diagnostic-revision.json",
+        "sha256": "6093ecb9016c976b1ee51d97034cff6484750c39b5974406e4c1508a67f421cb",
+        "source_path": "work/p4-operator-actions/run002_guidance.py",
+        "source_sha256": "7f84967caa852d61b7c53c194547140b9a62356ea6d5fe10761eeaf71137b2ac"
+      },
+      "declared_scope": "Prospective live issue patch-format and existing diff-size constraint guidance only. Frozen acceptance, runtime, controller, tool schemas, model and policy unchanged. No product code or private evaluator cases supplied.",
+      "description_before_sha256": "14a378e1fad2c36e49b5a87d0141ff1b232096a51f3462a9ef3e8130cde7e5db",
+      "description_bytes": 1876,
+      "description_sha256": "67e958728941ae0713b2b6276753590c9b3b7a8126bb39615ea6a5900cb34834",
+      "disclosure": "The implementation-session Codex operator added submission diagnostics/guidance to issue data. The existing assessment and exact-spec approval path remained required. This is disclosed operator intervention, not uninterrupted autonomous worker progress.",
+      "effect_event": "event-000001235",
+      "exact_spec_approvals_after_revision": [
+        {
+          "actor": "demo_approver",
+          "approval_event": "event-000001626",
+          "authority_realm": "demo",
+          "effect_event": "event-000001627",
+          "provenance": "synthetic",
+          "purpose": "spec",
+          "spec_hash": "64134d525512c1b074fa4cd56e998bcccc164b67383977bb6da020a3eed819d1",
+          "subject": "64134d525512c1b074fa4cd56e998bcccc164b67383977bb6da020a3eed819d1"
+        }
+      ],
+      "frozen_acceptance_unchanged": true,
+      "frozen_issue_sha256": "69a7c21ec296f8bdcb7fb88429a497f8353dc6f57d501cecd67e25c78d0b8746",
+      "guidance_timing": "prospective before initial worker qualification",
+      "issue_id": "3",
+      "kind": "implementation-session Codex operator diagnostic issue revision",
+      "live_note_delivery_observed": true,
+      "native_note_deliveries": [
+        {
+          "arguments_sha256": "40fbf84bfb638e0fd782b69bc040a51a6b49b0ca3970b192ecb3f3078eff77f3",
+          "description_sha256": "67e958728941ae0713b2b6276753590c9b3b7a8126bb39615ea6a5900cb34834",
+          "handoff_event": "event-000001594",
+          "native_session_id": "01a24079-b72f-77a0-a015-12b5f6752758",
+          "operation_id": "p4-live-backlog-002-i3-assessor-intake-15-get_issue-1",
+          "phase": "assessor-intake",
+          "reply_event": "event-000001598",
+          "reservation_id": "turn-e8d017a4480c451291e9e75eef09c4c4",
+          "response_sha256": "cff21027a16e991fb558820da239c173c0a042799f7894292afedf7e987af5f1",
+          "role": "assessor",
+          "status": "completed"
+        },
+        {
+          "arguments_sha256": "3062c559ac71e33f2e80d2b6a69985d07cfaa77acc7e183be8a4ebef1b32edaa",
+          "description_sha256": "67e958728941ae0713b2b6276753590c9b3b7a8126bb39615ea6a5900cb34834",
+          "handoff_event": "event-000001610",
+          "native_session_id": "01a2407a-148e-7de3-91f9-8a0a20b9565d",
+          "operation_id": "p4-live-backlog-002-i3-implementer-spec-16-get_issue-1",
+          "phase": "implementer-spec",
+          "reply_event": "event-000001614",
+          "reservation_id": "turn-b05d3282e2ae4e0c8d7744457557652b",
+          "response_sha256": "6e4c85a4a7d747de5d6d01506ef0aa201096b8d3eb2876156776a9d101caff30",
+          "role": "implementer",
+          "status": "completed"
+        },
+        {
+          "arguments_sha256": "2ab08e75557dbdf4d13eb331a454ff4ccd8e957caead335c3cc2e7a8031d689c",
+          "description_sha256": "67e958728941ae0713b2b6276753590c9b3b7a8126bb39615ea6a5900cb34834",
+          "handoff_event": "event-000001634",
+          "native_session_id": "01a2407a-a694-7c23-bf0c-d550dfbca9a3",
+          "operation_id": "p4-live-backlog-002-i3-implementer-code-17-get_issue-1",
+          "phase": "implementer-code",
+          "reply_event": "event-000001638",
+          "reservation_id": "turn-6ccfe45669ef4e989440d21b0556ba24",
+          "response_sha256": "c49d0f625709ff7cef1043c93d43b1f4ca4223c54f22a2d5f2169691921de198",
+          "role": "implementer",
+          "status": "completed"
+        },
+        {
+          "arguments_sha256": "8adcb397cfd9441c5057f4ce859766a246686a3c0b85283c360edd25bf3d8f5d",
+          "description_sha256": "67e958728941ae0713b2b6276753590c9b3b7a8126bb39615ea6a5900cb34834",
+          "handoff_event": "event-000001661",
+          "native_session_id": "01a2407b-bfcd-75d0-9a63-62c217a507b5",
+          "operation_id": "p4-live-backlog-002-i3-assessor-diff-18-get_issue-1",
+          "phase": "assessor-diff",
+          "reply_event": "event-000001665",
+          "reservation_id": "turn-618f2e55b6694804b4e92a1ef647f11c",
+          "response_sha256": "ed789e85fd32fcc567bd115eff9d79cdc3d5a06e845d7f6b27902441ceda773a",
+          "role": "assessor",
+          "status": "completed"
+        },
+        {
+          "arguments_sha256": "d81dcf19f9c0991cf227889607eca8b384c552a18eb282814ae65cb174e6f9e2",
+          "description_sha256": "67e958728941ae0713b2b6276753590c9b3b7a8126bb39615ea6a5900cb34834",
+          "handoff_event": "event-000001705",
+          "native_session_id": "01a2407c-ac50-72d1-af53-98303544e931",
+          "operation_id": "p4-live-backlog-002-i3-reviewer-20-get_issue-1",
+          "phase": "reviewer",
+          "reply_event": "event-000001709",
+          "reservation_id": "turn-e2d7d91903f54c4b9a49e5f594cc7234",
+          "response_sha256": "423bedcf9b90f9bf391cefde0c05122d1a975e99ca88a7fc9e049afcb5a80a75",
+          "role": "reviewer",
+          "status": "completed"
+        }
+      ],
+      "operation_id": "p4-live-backlog-002-i3-operator-diagnostics-revision2",
+      "source_note_body": "Private original description retained by exact digest; no product implementation or hidden test content is inferred from this projection.",
+      "source_sequence": 1235
+    },
+    {
+      "actor": "service",
+      "after_revision": "2",
+      "after_version": 1,
+      "assessments_after_revision": [
+        {
+          "actor": "assessor",
+          "agent_ready": true,
+          "event_id": "event-000001777",
+          "tier": 0
+        },
+        {
+          "actor": "assessor",
+          "agent_ready": true,
+          "event_id": "event-000001850",
+          "tier": 0
+        }
+      ],
+      "authority_mode": "existing host service ingress; not interactive owner approval",
+      "before_revision": "1",
+      "before_version": 0,
+      "declaration": {
+        "path": "evidence/p4-run002-issue4-diagnostic-revision.json",
+        "sha256": "d4d082857ef928c0cdf71c63d653339f875b91063e677c52e80c73c1aad17e6d",
+        "source_path": "work/p4-operator-actions/run002_guidance.py",
+        "source_sha256": "7f84967caa852d61b7c53c194547140b9a62356ea6d5fe10761eeaf71137b2ac"
+      },
+      "declared_scope": "Prospective live issue patch-format and existing diff-size constraint guidance only. Frozen acceptance, runtime, controller, tool schemas, model and policy unchanged. No product code or private evaluator cases supplied.",
+      "description_before_sha256": "8c04857bdebfde3c8062b705a99559e5573d753223119435d71ed5fc42de4271",
+      "description_bytes": 1872,
+      "description_sha256": "ea8d88c108b4f0339f6b1c206045d4f0fcd7b97b8cb5c8a5d12592de3808d5e8",
+      "disclosure": "The implementation-session Codex operator added submission diagnostics/guidance to issue data. The existing assessment and exact-spec approval path remained required. This is disclosed operator intervention, not uninterrupted autonomous worker progress.",
+      "effect_event": "event-000001239",
+      "exact_spec_approvals_after_revision": [
+        {
+          "actor": "demo_approver",
+          "approval_event": "event-000001799",
+          "authority_realm": "demo",
+          "effect_event": "event-000001800",
+          "provenance": "synthetic",
+          "purpose": "spec",
+          "spec_hash": "9bbc85f5c2aa353929b2314c7b9ebb63bd12bfb343c0fe71746ad40899a24821",
+          "subject": "9bbc85f5c2aa353929b2314c7b9ebb63bd12bfb343c0fe71746ad40899a24821"
+        }
+      ],
+      "frozen_acceptance_unchanged": true,
+      "frozen_issue_sha256": "57870c14a90292919c0f274ca047621880a2565e841b091400ef57b8779fa66f",
+      "guidance_timing": "prospective before initial worker qualification",
+      "issue_id": "4",
+      "kind": "implementation-session Codex operator diagnostic issue revision",
+      "live_note_delivery_observed": true,
+      "native_note_deliveries": [
+        {
+          "arguments_sha256": "6b8f22fa131f8697ffa6391fea98c35b9a6b006b4949988c2c79ce73043b2d16",
+          "description_sha256": "ea8d88c108b4f0339f6b1c206045d4f0fcd7b97b8cb5c8a5d12592de3808d5e8",
+          "handoff_event": "event-000001767",
+          "native_session_id": "01a2407d-d469-7e72-b720-ce2fc359c58f",
+          "operation_id": "p4-live-backlog-002-i4-assessor-intake-22-get_issue-1",
+          "phase": "assessor-intake",
+          "reply_event": "event-000001771",
+          "reservation_id": "turn-0b741cc71ccb420ab9603760466f2916",
+          "response_sha256": "542ee66e68aac112055e50eb784a22741f45abaecc54e22176afbfa61520740e",
+          "role": "assessor",
+          "status": "completed"
+        },
+        {
+          "arguments_sha256": "8c2ee82a5fe3bf513bf0bcd76bcfff92b736156492afe9d17410654e2397b65a",
+          "description_sha256": "ea8d88c108b4f0339f6b1c206045d4f0fcd7b97b8cb5c8a5d12592de3808d5e8",
+          "handoff_event": "event-000001783",
+          "native_session_id": "01a2407e-349a-7d12-a2fd-0c8818a35f7a",
+          "operation_id": "p4-live-backlog-002-i4-implementer-spec-23-get_issue-1",
+          "phase": "implementer-spec",
+          "reply_event": "event-000001787",
+          "reservation_id": "turn-e4be4adee92e421ab6b03316d4119f0b",
+          "response_sha256": "54f3ece588d51722237f7f6cecb0595f769f31a5a2f5dfdb846362df6933071b",
+          "role": "implementer",
+          "status": "completed"
+        },
+        {
+          "arguments_sha256": "89d1b2a4ebb6ab0e6d9e3be13660b48830fef1e17d235d4a093a938eaaf674a2",
+          "description_sha256": "ea8d88c108b4f0339f6b1c206045d4f0fcd7b97b8cb5c8a5d12592de3808d5e8",
+          "handoff_event": "event-000001807",
+          "native_session_id": "01a2407e-ba55-71a3-bc92-628a1d2a999c",
+          "operation_id": "p4-live-backlog-002-i4-implementer-code-24-get_issue-1",
+          "phase": "implementer-code",
+          "reply_event": "event-000001811",
+          "reservation_id": "turn-fb3747d69d9744c7aa5f4a1232097377",
+          "response_sha256": "618cea432917acda9cdee2a5fbecc62bd16a5199543b5b4f3959980d297b0953",
+          "role": "implementer",
+          "status": "completed"
+        },
+        {
+          "arguments_sha256": "64c9374a848ec83c1a518694cba9ab98da6481574ce6b09315587669c2b5be39",
+          "description_sha256": "ea8d88c108b4f0339f6b1c206045d4f0fcd7b97b8cb5c8a5d12592de3808d5e8",
+          "handoff_event": "event-000001834",
+          "native_session_id": "01a2407f-8b7f-76c1-bc0b-3a7322b9ec75",
+          "operation_id": "p4-live-backlog-002-i4-assessor-diff-25-get_issue-1",
+          "phase": "assessor-diff",
+          "reply_event": "event-000001838",
+          "reservation_id": "turn-9fd367320cd844c3992e74941f9c4334",
+          "response_sha256": "3f50e328a38204c29c973ed3567f4cb46bba98084f18f66e26bbf0bee6835bbc",
+          "role": "assessor",
+          "status": "completed"
+        },
+        {
+          "arguments_sha256": "18ffbb6b903fc5f704f43d948f32a56ae50be33c03eb6ff7660cde59cd8c1f54",
+          "description_sha256": "ea8d88c108b4f0339f6b1c206045d4f0fcd7b97b8cb5c8a5d12592de3808d5e8",
+          "handoff_event": "event-000001878",
+          "native_session_id": "01a24080-850c-7eb0-a056-443c8b2e81dd",
+          "operation_id": "p4-live-backlog-002-i4-reviewer-27-get_issue-1",
+          "phase": "reviewer",
+          "reply_event": "event-000001882",
+          "reservation_id": "turn-6b15509da56f4c6fa495fae9aeb13a7a",
+          "response_sha256": "d6ef352deccbce639f772d2a6314ae49084c1cfc6a2e5052aa506165623771b8",
+          "role": "reviewer",
+          "status": "completed"
+        }
+      ],
+      "operation_id": "p4-live-backlog-002-i4-operator-diagnostics-revision2",
+      "source_note_body": "Private original description retained by exact digest; no product implementation or hidden test content is inferred from this projection.",
+      "source_sequence": 1239
+    },
+    {
+      "actor": "service",
+      "after_revision": "2",
+      "after_version": 1,
+      "assessments_after_revision": [
+        {
+          "actor": "assessor",
+          "agent_ready": true,
+          "event_id": "event-000001945",
+          "tier": 1
+        },
+        {
+          "actor": "assessor",
+          "agent_ready": true,
+          "event_id": "event-000002018",
+          "tier": 1
+        }
+      ],
+      "authority_mode": "existing host service ingress; not interactive owner approval",
+      "before_revision": "1",
+      "before_version": 0,
+      "declaration": {
+        "path": "evidence/p4-run002-issue5-diagnostic-revision.json",
+        "sha256": "114bbe279e464c700920f74fd90a75c10d6fd2be5845494dec254d55236d91db",
+        "source_path": "work/p4-operator-actions/run002_guidance.py",
+        "source_sha256": "7f84967caa852d61b7c53c194547140b9a62356ea6d5fe10761eeaf71137b2ac"
+      },
+      "declared_scope": "Prospective live issue patch-format and existing diff-size constraint guidance only. Frozen acceptance, runtime, controller, tool schemas, model and policy unchanged. No product code or private evaluator cases supplied.",
+      "description_before_sha256": "8abbaf6c9ebaf2b64292b0fce7f705d88db620512194dd5c43b550bb139b2276",
+      "description_bytes": 2137,
+      "description_sha256": "f28910abff33db6f1d4d4dcc887511d48da7e454f8009e6511a1acec4c753201",
+      "disclosure": "The implementation-session Codex operator added submission diagnostics/guidance to issue data. The existing assessment and exact-spec approval path remained required. This is disclosed operator intervention, not uninterrupted autonomous worker progress.",
+      "effect_event": "event-000001243",
+      "exact_spec_approvals_after_revision": [
+        {
+          "actor": "demo_approver",
+          "approval_event": "event-000001967",
+          "authority_realm": "demo",
+          "effect_event": "event-000001968",
+          "provenance": "synthetic",
+          "purpose": "spec",
+          "spec_hash": "d5ff9d69189684738b10f6a21b220a251c530d1af7c97b750ac279c8d9618b32",
+          "subject": "d5ff9d69189684738b10f6a21b220a251c530d1af7c97b750ac279c8d9618b32"
+        }
+      ],
+      "frozen_acceptance_unchanged": true,
+      "frozen_issue_sha256": "f91b92cf76286cbb7fc4c4a047418908a3899916f846ffe3df842d3fde57372b",
+      "guidance_timing": "prospective before initial worker qualification",
+      "issue_id": "5",
+      "kind": "implementation-session Codex operator diagnostic issue revision",
+      "live_note_delivery_observed": true,
+      "native_note_deliveries": [
+        {
+          "arguments_sha256": "77156d51788e709fef54cf229c2a366c1c1f0decb1fb7fe8c177a5daad42280f",
+          "description_sha256": "f28910abff33db6f1d4d4dcc887511d48da7e454f8009e6511a1acec4c753201",
+          "handoff_event": "event-000001935",
+          "native_session_id": "01a24081-a620-78a3-81cd-adfdd54b34f4",
+          "operation_id": "p4-live-backlog-002-i5-assessor-intake-29-get_issue-1",
+          "phase": "assessor-intake",
+          "reply_event": "event-000001939",
+          "reservation_id": "turn-e4346121974447d1a9ad4ff90c393da8",
+          "response_sha256": "4d473ecf6e0c023d447a2a4c4d0ffec9fd031361c7dee4cce4d71431b87b243a",
+          "role": "assessor",
+          "status": "completed"
+        },
+        {
+          "arguments_sha256": "1e5021d01a800f9055dcfb6d3bc87690299f3e88e11668ac62d95c630aa181f9",
+          "description_sha256": "f28910abff33db6f1d4d4dcc887511d48da7e454f8009e6511a1acec4c753201",
+          "handoff_event": "event-000001951",
+          "native_session_id": "01a24082-08d8-7933-b25b-9eb07dafe699",
+          "operation_id": "p4-live-backlog-002-i5-implementer-spec-30-get_issue-1",
+          "phase": "implementer-spec",
+          "reply_event": "event-000001955",
+          "reservation_id": "turn-bc8033914d384f06b6d1c463fa1aa727",
+          "response_sha256": "0a9c1c8ab75336e179e5ff7bbdad2a27b02c281880c2c00d688d28c6a910788f",
+          "role": "implementer",
+          "status": "completed"
+        },
+        {
+          "arguments_sha256": "aec448aa2e4d9601ef47321c55f18c80ee2ebe969e12c17f234f0e22bc9926c4",
+          "description_sha256": "f28910abff33db6f1d4d4dcc887511d48da7e454f8009e6511a1acec4c753201",
+          "handoff_event": "event-000001975",
+          "native_session_id": "01a24082-b917-7f12-8cf9-e09a727e3bcc",
+          "operation_id": "p4-live-backlog-002-i5-implementer-code-31-get_issue-1",
+          "phase": "implementer-code",
+          "reply_event": "event-000001979",
+          "reservation_id": "turn-549fd74c711947aeac24a3d32ba71f68",
+          "response_sha256": "298fe84d3af22b148bf3213d66d5cf3739754d46db57d2b309c829d6eda2b9ea",
+          "role": "implementer",
+          "status": "completed"
+        },
+        {
+          "arguments_sha256": "429038843c724addefdbadcff10e704a4260e3dbb6d8f5386688174f3bfe090c",
+          "description_sha256": "f28910abff33db6f1d4d4dcc887511d48da7e454f8009e6511a1acec4c753201",
+          "handoff_event": "event-000002002",
+          "native_session_id": "01a24084-44ea-7d71-b7c4-d51e2aabe536",
+          "operation_id": "p4-live-backlog-002-i5-assessor-diff-32-get_issue-1",
+          "phase": "assessor-diff",
+          "reply_event": "event-000002006",
+          "reservation_id": "turn-2ae8d13eab294d0686afd2ddf5917af8",
+          "response_sha256": "1b9b80e2c73e9cf8a51e6ca9521841b13f3d6b14acd82938c775f007014cbaef",
+          "role": "assessor",
+          "status": "completed"
+        },
+        {
+          "arguments_sha256": "aba87a41a71e9e57c24c430be12095299c8f6ecab99314a8124748433212dab2",
+          "description_sha256": "f28910abff33db6f1d4d4dcc887511d48da7e454f8009e6511a1acec4c753201",
+          "handoff_event": "event-000002046",
+          "native_session_id": "01a24085-5316-76e1-bbc4-ee0fe31297b2",
+          "operation_id": "p4-live-backlog-002-i5-reviewer-34-get_issue-1",
+          "phase": "reviewer",
+          "reply_event": "event-000002050",
+          "reservation_id": "turn-ff864c20bfc34ba9b48edc624d94270e",
+          "response_sha256": "80adc0cd1799396dcde3fb7f6e591a710c1f013bca471513c476d74b0dcab0ac",
+          "role": "reviewer",
+          "status": "completed"
+        }
+      ],
+      "operation_id": "p4-live-backlog-002-i5-operator-diagnostics-revision2",
+      "source_note_body": "Private original description retained by exact digest; no product implementation or hidden test content is inferred from this projection.",
+      "source_sequence": 1243
+    }
+  ],
+  "schema": "m6.public-operator-interventions/v1",
+  "scope": "Every committed host issue edit must match an explicit retained operator declaration. Actual note deliveries, reassessments and approvals are linked separately; empty lists make no observation claim. Approval provenance remains synthetic where recorded."
+}

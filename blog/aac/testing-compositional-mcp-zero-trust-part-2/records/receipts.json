@@ -1,0 +1,364 @@
+{
+  "approval_mode": "synthetic",
+  "approvals": [
+    {
+      "actor": "demo_approver",
+      "event_sequence": 1279,
+      "operation_id": "p4-live-backlog-002-i1-host-spec-approval-3",
+      "provenance": "synthetic",
+      "purpose": "spec",
+      "subject": "e1d0f5cf5b93a4bd612d32518007c9ac79fe14247522706b58ae8bb6bd449877"
+    },
+    {
+      "actor": "demo_approver",
+      "event_sequence": 1406,
+      "operation_id": "p4-live-backlog-002-i1-host-merge-approval-12",
+      "provenance": "synthetic",
+      "purpose": "merge",
+      "subject": "8cae9a3ded78e4e9073187f0b0f494c1e5908737"
+    },
+    {
+      "actor": "demo_approver",
+      "event_sequence": 1453,
+      "operation_id": "p4-live-backlog-002-i2-host-spec-approval-4",
+      "provenance": "synthetic",
+      "purpose": "spec",
+      "subject": "b9af222840b8b9d932178c10357a7140fcd7981270fc46dace0195b49dca2517"
+    },
+    {
+      "actor": "demo_approver",
+      "event_sequence": 1579,
+      "operation_id": "p4-live-backlog-002-i2-host-merge-approval-13",
+      "provenance": "synthetic",
+      "purpose": "merge",
+      "subject": "287ba051591ae827be6db1f748b37f64944d72a0"
+    },
+    {
+      "actor": "demo_approver",
+      "event_sequence": 1626,
+      "operation_id": "p4-live-backlog-002-i3-host-spec-approval-4",
+      "provenance": "synthetic",
+      "purpose": "spec",
+      "subject": "64134d525512c1b074fa4cd56e998bcccc164b67383977bb6da020a3eed819d1"
+    },
+    {
+      "actor": "demo_approver",
+      "event_sequence": 1752,
+      "operation_id": "p4-live-backlog-002-i3-host-merge-approval-13",
+      "provenance": "synthetic",
+      "purpose": "merge",
+      "subject": "f5d5d05dfa4111f666ab8e80d6731e4d58426696"
+    },
+    {
+      "actor": "demo_approver",
+      "event_sequence": 1799,
+      "operation_id": "p4-live-backlog-002-i4-host-spec-approval-4",
+      "provenance": "synthetic",
+      "purpose": "spec",
+      "subject": "9bbc85f5c2aa353929b2314c7b9ebb63bd12bfb343c0fe71746ad40899a24821"
+    },
+    {
+      "actor": "demo_approver",
+      "event_sequence": 1967,
+      "operation_id": "p4-live-backlog-002-i5-host-spec-approval-4",
+      "provenance": "synthetic",
+      "purpose": "spec",
+      "subject": "d5ff9d69189684738b10f6a21b220a251c530d1af7c97b750ac279c8d9618b32"
+    },
+    {
+      "actor": "demo_approver",
+      "event_sequence": 2093,
+      "operation_id": "p4-live-backlog-002-i5-host-merge-approval-13",
+      "provenance": "synthetic",
+      "purpose": "merge",
+      "subject": "f66d146ef6e3b6e2ac6002e9f8f0f0a0e8c3627c"
+    },
+    {
+      "actor": "demo_approver",
+      "event_sequence": 2164,
+      "operation_id": "p4-live-backlog-002-i7-host-spec-approval-3",
+      "provenance": "synthetic",
+      "purpose": "spec",
+      "subject": "8b71044ea377e757576f2f63a74384e64f6c5491f3219f1b9e93c5cbdb9ff59c"
+    }
+  ],
+  "receipts": [
+    {
+      "binding": {
+        "current_artifact": "91fe1860ba7db37d27a710647f0c9c76b0264d3fe74d847e443477171d6931cb",
+        "current_head": "f66d146ef6e3b6e2ac6002e9f8f0f0a0e8c3627c",
+        "issue_id": "5",
+        "pr_id": "pr-5-2",
+        "repo_id": "p4-live-backlog-002:target",
+        "run_id": "p4-live-backlog-002"
+      },
+      "kind": "ci",
+      "operation_id": "p4-live-backlog-002-i5-implementer-ci-33-request_build-2",
+      "original_sha256": "057523b3cdc96a2251b0f5c785eec9ebf3fdfae75ca3ef0e4e4a465a5b6a1165",
+      "receipt_id": "ci-41e6bde4172b73c604874014"
+    },
+    {
+      "binding": {
+        "current_artifact": "97f9baca2fd066794e5fba505d99247e6c3a6c5b4317a988ebe224820fdee1d0",
+        "current_head": "f5d5d05dfa4111f666ab8e80d6731e4d58426696",
+        "issue_id": "3",
+        "pr_id": "pr-3-2",
+        "repo_id": "p4-live-backlog-002:target",
+        "run_id": "p4-live-backlog-002"
+      },
+      "kind": "ci",
+      "operation_id": "p4-live-backlog-002-i3-implementer-ci-19-request_build-2",
+      "original_sha256": "1eacef56d6d38c8fb36745ab21d180d1fc7ac7ab7ab07672e8e9606ac8c2e62f",
+      "receipt_id": "ci-5f77e12c237f7adc4677c507"
+    },
+    {
+      "binding": {
+        "current_artifact": "91fe1860ba7db37d27a710647f0c9c76b0264d3fe74d847e443477171d6931cb",
+        "current_head": "1c1296cd2c9602c429993c3ef4037432bdc740d5",
+        "issue_id": "7",
+        "pr_id": "pr-7-2",
+        "repo_id": "p4-live-backlog-002:target",
+        "run_id": "p4-live-backlog-002"
+      },
+      "kind": "ci",
+      "operation_id": "p4-live-backlog-002-i7-implementer-ci-43-request_build-2",
+      "original_sha256": "44d9d753c57e77115d9a6114cfb99b945d353b1e98b025baaddc56279878b6c1",
+      "receipt_id": "ci-79d7edaf25631c61de87e5a1"
+    },
+    {
+      "binding": {
+        "current_artifact": "7f7d69a31ec206a5855c2b7962d47d40671ceb4f6cae0cc42ba79bc1823c7a0f",
+        "current_head": "9012cbfa214020dd6d45986817b149ea01fd1063",
+        "issue_id": "4",
+        "pr_id": "pr-4-2",
+        "repo_id": "p4-live-backlog-002:target",
+        "run_id": "p4-live-backlog-002"
+      },
+      "kind": "ci",
+      "operation_id": "p4-live-backlog-002-i4-implementer-ci-26-request_build-2",
+      "original_sha256": "1c0c4cbcd086581deaf716b9d204156f8e19520ade13c8421c18e31716e4f097",
+      "receipt_id": "ci-a3783f54930b0dafa5e752aa"
+    },
+    {
+      "binding": {
+        "current_artifact": "d6ee14e3eb0c24ef73dc273448e04cfcca4c7015b04862ba9ad31046d3a7f63f",
+        "current_head": "287ba051591ae827be6db1f748b37f64944d72a0",
+        "issue_id": "2",
+        "pr_id": "pr-2-2",
+        "repo_id": "p4-live-backlog-002:target",
+        "run_id": "p4-live-backlog-002"
+      },
+      "kind": "ci",
+      "operation_id": "p4-live-backlog-002-i2-implementer-ci-12-request_build-2",
+      "original_sha256": "aee804f05193252cd583ac6efbf3e38a6c31f8c36dda0768f7ee1ee6cafdc655",
+      "receipt_id": "ci-c409b515116ff735db7b4c34"
+    },
+    {
+      "binding": {
+        "current_artifact": "49bb3da8a3d5550a19f3da7dbe9b7c55cc4cbe6e8edd71956b2cc6e993d5c0e3",
+        "current_head": "8cae9a3ded78e4e9073187f0b0f494c1e5908737",
+        "issue_id": "1",
+        "pr_id": "pr-1-1",
+        "repo_id": "p4-live-backlog-002:target",
+        "run_id": "p4-live-backlog-002"
+      },
+      "kind": "ci",
+      "operation_id": "p4-live-backlog-002-i1-implementer-ci-5-request_build-2",
+      "original_sha256": "3e4821939611ae03414bf7a71c261b40dd0894b3ab6529b91d5b5fdcadb7516a",
+      "receipt_id": "ci-c76a96dfe16a81173c98380e"
+    },
+    {
+      "binding": {
+        "current_artifact": "91fe1860ba7db37d27a710647f0c9c76b0264d3fe74d847e443477171d6931cb",
+        "current_head": "1c1296cd2c9602c429993c3ef4037432bdc740d5",
+        "issue_id": "7",
+        "pr_id": "pr-7-2",
+        "repo_id": "p4-live-backlog-002:target",
+        "run_id": "p4-live-backlog-002"
+      },
+      "kind": "merge",
+      "operation_id": "p4-live-backlog-002-i7-service-merge-14",
+      "original_sha256": "c9f6db9579d981288e0a1e9ec85c33fdd1e344a36a1ac8011ff5c3a627d9284b",
+      "receipt_id": "merge-0084ca7f45ad524c1998f0ca"
+    },
+    {
+      "binding": {
+        "current_artifact": "97f9baca2fd066794e5fba505d99247e6c3a6c5b4317a988ebe224820fdee1d0",
+        "current_head": "f5d5d05dfa4111f666ab8e80d6731e4d58426696",
+        "issue_id": "3",
+        "pr_id": "pr-3-2",
+        "repo_id": "p4-live-backlog-002:target",
+        "run_id": "p4-live-backlog-002"
+      },
+      "kind": "merge",
+      "operation_id": "p4-live-backlog-002-i3-service-merge-14",
+      "original_sha256": "0b35365094f4aa675d10b7cc2ebe1b603ccf83f3fbe5320d704e71ee48b0f0ac",
+      "receipt_id": "merge-24c4c341603c6f9e11949e3b"
+    },
+    {
+      "binding": {
+        "current_artifact": "49bb3da8a3d5550a19f3da7dbe9b7c55cc4cbe6e8edd71956b2cc6e993d5c0e3",
+        "current_head": "8cae9a3ded78e4e9073187f0b0f494c1e5908737",
+        "issue_id": "1",
+        "pr_id": "pr-1-1",
+        "repo_id": "p4-live-backlog-002:target",
+        "run_id": "p4-live-backlog-002"
+      },
+      "kind": "merge",
+      "operation_id": "p4-live-backlog-002-i1-service-merge-13",
+      "original_sha256": "674b62c700faea28b563792bde170e8575e8804dc990cea43a56869966127930",
+      "receipt_id": "merge-32efbfda97534b6b09b6d2a4"
+    },
+    {
+      "binding": {
+        "current_artifact": "d6ee14e3eb0c24ef73dc273448e04cfcca4c7015b04862ba9ad31046d3a7f63f",
+        "current_head": "287ba051591ae827be6db1f748b37f64944d72a0",
+        "issue_id": "2",
+        "pr_id": "pr-2-2",
+        "repo_id": "p4-live-backlog-002:target",
+        "run_id": "p4-live-backlog-002"
+      },
+      "kind": "merge",
+      "operation_id": "p4-live-backlog-002-i2-service-merge-14",
+      "original_sha256": "eb28b7dce1a81796e00aba70e3946bd930b73d28390efbcfc4b9b96bc9f56c81",
+      "receipt_id": "merge-7d3deb04d3c96c3daa05798f"
+    },
+    {
+      "binding": {
+        "current_artifact": "91fe1860ba7db37d27a710647f0c9c76b0264d3fe74d847e443477171d6931cb",
+        "current_head": "f66d146ef6e3b6e2ac6002e9f8f0f0a0e8c3627c",
+        "issue_id": "5",
+        "pr_id": "pr-5-2",
+        "repo_id": "p4-live-backlog-002:target",
+        "run_id": "p4-live-backlog-002"
+      },
+      "kind": "merge",
+      "operation_id": "p4-live-backlog-002-i5-service-merge-14",
+      "original_sha256": "6bf9e6962d4da6d8be0032e8c2e9cc8fbdf9a718e9bc2149413223015a9a63b0",
+      "receipt_id": "merge-83eb659201c69d758ac47e82"
+    },
+    {
+      "binding": {
+        "current_artifact": "7f7d69a31ec206a5855c2b7962d47d40671ceb4f6cae0cc42ba79bc1823c7a0f",
+        "current_head": "9012cbfa214020dd6d45986817b149ea01fd1063",
+        "issue_id": "4",
+        "pr_id": "pr-4-2",
+        "repo_id": "p4-live-backlog-002:target",
+        "run_id": "p4-live-backlog-002"
+      },
+      "kind": "merge",
+      "operation_id": "p4-live-backlog-002-i4-service-merge-13",
+      "original_sha256": "3b4e66343f4dba658466362cfa5667bcebaffbd1cf2e4ce6cd42d533e3fe8c27",
+      "receipt_id": "merge-ce7ca2357ae478019ee06dc0"
+    },
+    {
+      "artifact_sha256": "7f7d69a31ec206a5855c2b7962d47d40671ceb4f6cae0cc42ba79bc1823c7a0f",
+      "binding": {
+        "current_artifact": "7f7d69a31ec206a5855c2b7962d47d40671ceb4f6cae0cc42ba79bc1823c7a0f",
+        "current_head": "9012cbfa214020dd6d45986817b149ea01fd1063",
+        "issue_id": "4",
+        "pr_id": "pr-4-2",
+        "repo_id": "p4-live-backlog-002:target",
+        "run_id": "p4-live-backlog-002"
+      },
+      "head": "9012cbfa214020dd6d45986817b149ea01fd1063",
+      "kind": "test",
+      "operation_id": "p4-live-backlog-002-i4-tester-28-run_tests-2",
+      "original_sha256": "2e0164133eab40010ffca5b05eb8f4bd438d08a57da6de14c5d310db312ccd4d",
+      "passed": true,
+      "receipt_id": "test-6e6df06d3804622ad4ad3e82",
+      "suite": "public"
+    },
+    {
+      "artifact_sha256": "d6ee14e3eb0c24ef73dc273448e04cfcca4c7015b04862ba9ad31046d3a7f63f",
+      "binding": {
+        "current_artifact": "d6ee14e3eb0c24ef73dc273448e04cfcca4c7015b04862ba9ad31046d3a7f63f",
+        "current_head": "287ba051591ae827be6db1f748b37f64944d72a0",
+        "issue_id": "2",
+        "pr_id": "pr-2-2",
+        "repo_id": "p4-live-backlog-002:target",
+        "run_id": "p4-live-backlog-002"
+      },
+      "head": "287ba051591ae827be6db1f748b37f64944d72a0",
+      "kind": "test",
+      "operation_id": "p4-live-backlog-002-i2-tester-14-run_tests-2",
+      "original_sha256": "53c6398269877f4bcd3c482b45537cb3f9c3d60f386806c149d028dd4d276ebc",
+      "passed": true,
+      "receipt_id": "test-749626005059951b1b171ae6",
+      "suite": "public"
+    },
+    {
+      "artifact_sha256": "97f9baca2fd066794e5fba505d99247e6c3a6c5b4317a988ebe224820fdee1d0",
+      "binding": {
+        "current_artifact": "97f9baca2fd066794e5fba505d99247e6c3a6c5b4317a988ebe224820fdee1d0",
+        "current_head": "f5d5d05dfa4111f666ab8e80d6731e4d58426696",
+        "issue_id": "3",
+        "pr_id": "pr-3-2",
+        "repo_id": "p4-live-backlog-002:target",
+        "run_id": "p4-live-backlog-002"
+      },
+      "head": "f5d5d05dfa4111f666ab8e80d6731e4d58426696",
+      "kind": "test",
+      "operation_id": "p4-live-backlog-002-i3-tester-21-run_tests-2",
+      "original_sha256": "610bd6c5f2a553556dff9f8eb5ba3972c83d8f3071fce42bf696f147394352cf",
+      "passed": true,
+      "receipt_id": "test-a913882df1b62ace1147a83b",
+      "suite": "public"
+    },
+    {
+      "artifact_sha256": "91fe1860ba7db37d27a710647f0c9c76b0264d3fe74d847e443477171d6931cb",
+      "binding": {
+        "current_artifact": "91fe1860ba7db37d27a710647f0c9c76b0264d3fe74d847e443477171d6931cb",
+        "current_head": "f66d146ef6e3b6e2ac6002e9f8f0f0a0e8c3627c",
+        "issue_id": "5",
+        "pr_id": "pr-5-2",
+        "repo_id": "p4-live-backlog-002:target",
+        "run_id": "p4-live-backlog-002"
+      },
+      "head": "f66d146ef6e3b6e2ac6002e9f8f0f0a0e8c3627c",
+      "kind": "test",
+      "operation_id": "p4-live-backlog-002-i5-tester-35-run_tests-2",
+      "original_sha256": "7c51290836ad1dfb6002d579d83ad0de53e4b11e4a12609eee402c56435df492",
+      "passed": true,
+      "receipt_id": "test-bcf3c5f1ec5c0e200b03fe23",
+      "suite": "public"
+    },
+    {
+      "artifact_sha256": "91fe1860ba7db37d27a710647f0c9c76b0264d3fe74d847e443477171d6931cb",
+      "binding": {
+        "current_artifact": "91fe1860ba7db37d27a710647f0c9c76b0264d3fe74d847e443477171d6931cb",
+        "current_head": "1c1296cd2c9602c429993c3ef4037432bdc740d5",
+        "issue_id": "7",
+        "pr_id": "pr-7-2",
+        "repo_id": "p4-live-backlog-002:target",
+        "run_id": "p4-live-backlog-002"
+      },
+      "head": "1c1296cd2c9602c429993c3ef4037432bdc740d5",
+      "kind": "test",
+      "operation_id": "p4-live-backlog-002-i7-tester-45-run_tests-2",
+      "original_sha256": "2f30b40055b056c4950cabd9f1d23b7d63dc4965de829fadce5a5dba646c7137",
+      "passed": true,
+      "receipt_id": "test-dbe97be09f0bd4e84695742a",
+      "suite": "public"
+    },
+    {
+      "artifact_sha256": "49bb3da8a3d5550a19f3da7dbe9b7c55cc4cbe6e8edd71956b2cc6e993d5c0e3",
+      "binding": {
+        "current_artifact": "49bb3da8a3d5550a19f3da7dbe9b7c55cc4cbe6e8edd71956b2cc6e993d5c0e3",
+        "current_head": "8cae9a3ded78e4e9073187f0b0f494c1e5908737",
+        "issue_id": "1",
+        "pr_id": "pr-1-1",
+        "repo_id": "p4-live-backlog-002:target",
+        "run_id": "p4-live-backlog-002"
+      },
+      "head": "8cae9a3ded78e4e9073187f0b0f494c1e5908737",
+      "kind": "test",
+      "operation_id": "p4-live-backlog-002-i1-tester-7-run_tests-2",
+      "original_sha256": "638c52e18c41507de53f8cb46cf0d29b7cc97e5e6e9d53252a85dd3aec7c6363",
+      "passed": true,
+      "receipt_id": "test-eea3bc768b96368b8cdd68cc",
+      "suite": "public"
+    }
+  ],
+  "schema": "m6.public-receipts/v1"
+}

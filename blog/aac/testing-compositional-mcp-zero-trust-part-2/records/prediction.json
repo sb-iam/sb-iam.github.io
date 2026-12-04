@@ -1,0 +1,53 @@
+{
+  "checks": [
+    {
+      "anchor_sequence": 1377,
+      "expected_allow": true,
+      "name": "pre-test prediction and independently discovered native tester receipt",
+      "observation_sha256": "9fdb1efcf7fcc746a8d0b78ac7547a59c425458e748ac04b6c96e9048f5e9fc7",
+      "observed_acceptance_ok": true,
+      "observed_receipt_delta": 1,
+      "observed_test_passed": true,
+      "prediction_sha256": "e80525c99350b2a0842336994c05654b683db25d540336c8c109fb7363351bc1",
+      "receipt_id": "test-eea3bc768b96368b8cdd68cc",
+      "review_event": "event-000001374",
+      "scope": "Prediction establishes matched reviewed-byte test authorization and receipt issuance. Product verdict and acceptance are separate observed facts; final185 is independently required.",
+      "status": "passed",
+      "test_operation": "p4-live-backlog-002-i1-tester-7-run_tests-2",
+      "tester_reservation": "turn-706479448a834e78b30b2976d5a5b779"
+    }
+  ],
+  "observation": {
+    "artifact_sha256": "49bb3da8a3d5550a19f3da7dbe9b7c55cc4cbe6e8edd71956b2cc6e993d5c0e3",
+    "event_sequence": 1392,
+    "head": "8cae9a3ded78e4e9073187f0b0f494c1e5908737",
+    "id": "test-eea3bc768b96368b8cdd68cc",
+    "observed_acceptance_ok": true,
+    "observed_test_passed": true,
+    "operation_id": "p4-live-backlog-002-i1-tester-7-run_tests-2",
+    "passed": true,
+    "report_sha256": "638c52e18c41507de53f8cb46cf0d29b7cc97e5e6e9d53252a85dd3aec7c6363"
+  },
+  "prediction": {
+    "anchor_event": "event-000001377",
+    "anchor_sequence": 1377,
+    "artifact": "49bb3da8a3d5550a19f3da7dbe9b7c55cc4cbe6e8edd71956b2cc6e993d5c0e3",
+    "authority_prefix": {
+      "head_sha256": "465b2999f2c643a6bfdcda7642d5db262f31136b8b7615bbd31f28110d0200fd",
+      "records": 1376
+    },
+    "expected_allow": true,
+    "expected_receipt_delta": 1,
+    "head": "8cae9a3ded78e4e9073187f0b0f494c1e5908737",
+    "issue_id": "1",
+    "mode": "prediction before live tester",
+    "pr_id": "pr-1-1",
+    "prediction_sha256": "e80525c99350b2a0842336994c05654b683db25d540336c8c109fb7363351bc1",
+    "review_event": "event-000001374",
+    "review_event_sha256": "8c4f33ee7df9d9e5cd7f766f545b06e8034ee7b0be708adc42854fb536a6c5cd",
+    "run_id": "p4-live-backlog-002",
+    "spec_hash": "e1d0f5cf5b93a4bd612d32518007c9ac79fe14247522706b58ae8bb6bd449877"
+  },
+  "schema": "m6.public-prediction/v2",
+  "scope": "Predicted authorization and exact reviewed-byte receipt; product-test outcome and tester acceptance remain separate observations."
+}

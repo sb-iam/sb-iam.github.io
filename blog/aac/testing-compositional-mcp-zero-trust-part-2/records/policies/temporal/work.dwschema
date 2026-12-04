@@ -1,0 +1,2 @@
+decision event <A>::check { ...inputs(A), callerPrincipal: principalType(A), callerResource: resourceType(A), pin workKey: String = context.input.work_key, rateKey: String, }
+event <A>::history { ...inputs(A), callerPrincipal: principalType(A), callerResource: resourceType(A), pin workKey: String = context.input.work_key, rateKey: String, }

@@ -1,0 +1,31 @@
+{
+  "schema": "m6.temporal-composition/v1",
+  "operator": "AND",
+  "terms": [
+    "authenticated_typed",
+    "generated_roles.allow && generated_roles.errors=[]",
+    "factory.allow && factory.errors=[]",
+    "readiness",
+    "work.allow && work.errors=[]",
+    "rate.allow && rate.errors=[]"
+  ],
+  "decision_action": "Temporal::Action::Check",
+  "work_gates": {
+    "H1": "need_route => route leaf",
+    "H3": "need_cycle => review count leaf",
+    "H4": "need_spec => exact spec leaf"
+  },
+  "rate_gate": {
+    "H8": "need_rate => attempt count leaf"
+  },
+  "history": "partitioned reference engines; leaves are observed and evaluated before Cedar; independent symbolic Boolean leaves do not imply monitor correctness",
+  "windows": {
+    "route": 3600,
+    "spec": 3600,
+    "cycle": 3600,
+    "rate": 60
+  },
+  "inclusive": true,
+  "cycle_prior_limit_exclusive": 3,
+  "rate_including_current_limit": 20
+}

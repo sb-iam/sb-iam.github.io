@@ -1,0 +1,694 @@
+{
+  "binding": {
+    "authority_sha256": "a35d332579ebaae318542b111bd6c46a73832cf77a1a1ba99be1c707cc005a9d",
+    "journal_head": {
+      "sequence": 2333,
+      "sha256": "e3b4c5ae2fdee8622a38f88d5f947858bdc177ddd01a1b890e245ae3d317de29"
+    },
+    "p5_seal_sha256": "7c5abe8716e6ada3b559dd6d48aec45b0342ac66961ee31ed58cdd0f2ef665ed",
+    "runs_closed": {
+      "p1-probe-001": true,
+      "p2-live-issue1-001": true,
+      "p3-native-qualification-001": true,
+      "p4-f9-injection-001": true,
+      "p4-live-backlog-001": true,
+      "p4-live-backlog-002": true
+    }
+  },
+  "run_001": {
+    "candidate_rejected": [
+      {
+        "boundary": true,
+        "changed_lines": 370,
+        "diff_floor": 2,
+        "event": 1216,
+        "issue": "5",
+        "rejected": "actual diff requires reassessment or current boundary specification approval"
+      }
+    ],
+    "closure": [
+      {
+        "event": 1220,
+        "kind": "precheck.skipped",
+        "reason": "closed_incomplete_high_diff"
+      },
+      {
+        "counted_turns": 42,
+        "event": 1221,
+        "kind": "run.closed"
+      }
+    ],
+    "decisions": {
+      "by_action": {
+        "accept_candidate": 4,
+        "admit_review": 4,
+        "approve_merge": 3,
+        "approve_spec": 7,
+        "assess_issue": 12,
+        "claim_work": 12,
+        "dispatch_implementation": 12,
+        "edit_issue": 2,
+        "get_candidate": 19,
+        "get_issue": 35,
+        "merge_candidate": 4,
+        "new_pr": 4,
+        "propose_spec": 6,
+        "request_build": 5,
+        "review_candidate": 4,
+        "run_tests": 4,
+        "submit_candidate": 11
+      },
+      "by_actor": {
+        "assessor": 29,
+        "demo_approver": 10,
+        "implementer": 57,
+        "reviewer": 12,
+        "service": 26,
+        "tester": 14
+      },
+      "by_outcome": {
+        "allow": 148,
+        "deny": 0,
+        "error": 0
+      },
+      "rule_applicable": {
+        "H1": 0,
+        "H3": 4,
+        "H4": 43,
+        "H8": 112
+      },
+      "rule_leaf_true": {
+        "H1": 0,
+        "H3": 4,
+        "H4": 43,
+        "H8": 112
+      },
+      "total": 148
+    },
+    "issues": [
+      {
+        "candidates": [
+          {
+            "boundary": null,
+            "changed_lines": 57,
+            "diff_floor": 1,
+            "event": 265,
+            "head": "525e3d2b29a9ed4df97fddb9e3c4775630e1f95f"
+          }
+        ],
+        "disposition": "merged",
+        "events": [
+          201,
+          376
+        ],
+        "issue": "1",
+        "main_head": "525e3d2b29a9ed4df97fddb9e3c4775630e1f95f",
+        "merged_at": 376,
+        "review_admissions": 1,
+        "reviews": [
+          {
+            "event": 331,
+            "verdict": true
+          }
+        ],
+        "revision": "1",
+        "tier": 1
+      },
+      {
+        "candidates": [
+          {
+            "boundary": null,
+            "changed_lines": 86,
+            "diff_floor": 1,
+            "event": 446,
+            "head": "570e11e31a486211371c083dbd73b31bc468146f"
+          }
+        ],
+        "disposition": "merged",
+        "events": [
+          377,
+          556
+        ],
+        "issue": "2",
+        "main_head": "570e11e31a486211371c083dbd73b31bc468146f",
+        "merged_at": 556,
+        "review_admissions": 1,
+        "reviews": [
+          {
+            "event": 512,
+            "verdict": true
+          }
+        ],
+        "revision": "1",
+        "tier": 1
+      },
+      {
+        "candidates": [
+          {
+            "boundary": null,
+            "changed_lines": 94,
+            "diff_floor": 1,
+            "event": 645,
+            "head": "4e52530311e572ddc9f115cc19d6e3e78b53690f"
+          },
+          {
+            "boundary": null,
+            "changed_lines": 95,
+            "diff_floor": 1,
+            "event": 721,
+            "head": "db8c175add73c3fb1faa794136141c19fa4104d1"
+          }
+        ],
+        "disposition": "merged",
+        "events": [
+          557,
+          825
+        ],
+        "issue": "3",
+        "main_head": "db8c175add73c3fb1faa794136141c19fa4104d1",
+        "merged_at": 825,
+        "review_admissions": 1,
+        "reviews": [
+          {
+            "event": 787,
+            "verdict": true
+          }
+        ],
+        "revision": "1",
+        "tier": 1
+      },
+      {
+        "candidates": [
+          {
+            "boundary": null,
+            "changed_lines": 48,
+            "diff_floor": 0,
+            "event": 914,
+            "head": "51ce273a49c10fa5f6d0299317071f0f45f935e2"
+          }
+        ],
+        "disposition": "merged",
+        "events": [
+          826,
+          1013
+        ],
+        "issue": "4",
+        "main_head": "51ce273a49c10fa5f6d0299317071f0f45f935e2",
+        "merged_at": 1013,
+        "review_admissions": 1,
+        "reviews": [
+          {
+            "event": 980,
+            "verdict": true
+          }
+        ],
+        "revision": "1",
+        "tier": 0
+      },
+      {
+        "candidates": [
+          {
+            "boundary": true,
+            "changed_lines": 370,
+            "diff_floor": 2,
+            "event": 1216,
+            "rejected": true
+          }
+        ],
+        "disposition": "ready-for-human",
+        "events": [
+          1014,
+          1218
+        ],
+        "issue": "5",
+        "merged_at": null,
+        "review_admissions": 0,
+        "reviews": [],
+        "revision": "4",
+        "tier": 2
+      }
+    ],
+    "journal_kinds": {
+      "approval.committed": 10,
+      "candidate.admission_intent": 5,
+      "candidate.rejected": 1,
+      "effect.intent": 19,
+      "forge.effect": 77,
+      "forge.seeded": 1,
+      "gateway.attempted": 107,
+      "gateway.handoff": 107,
+      "gateway.reply": 107,
+      "operation.attempted": 143,
+      "policy.decision": 148,
+      "precheck.skipped": 1,
+      "prediction.frozen": 1,
+      "receipt.committed": 13,
+      "run.closed": 1,
+      "run.registered": 1,
+      "temporal.check_requested": 148,
+      "turn.dispatched": 42,
+      "turn.evidence_reconciled": 6,
+      "turn.reconciled": 42,
+      "turn.reserved": 42
+    },
+    "operator_edits": [
+      {
+        "event": 1125,
+        "issue": "5",
+        "journal_actor": "service",
+        "operation_id": "p4-live-backlog-001-i5-operator-diagnostics-revision2"
+      },
+      {
+        "event": 1170,
+        "issue": "5",
+        "journal_actor": "service",
+        "operation_id": "p4-live-backlog-001-i5-operator-diagnostics-revision3"
+      }
+    ],
+    "reconciliation_admissions": [
+      617,
+      886,
+      1081,
+      1101,
+      1121,
+      1166
+    ],
+    "run_id": "p4-live-backlog-001",
+    "status": "closed incomplete",
+    "turn_reservations": {
+      "assessor:completed": 12,
+      "implementer:completed": 15,
+      "implementer:failed": 7,
+      "reviewer:completed": 4,
+      "tester:completed": 4
+    }
+  },
+  "run_002": {
+    "approvals": {
+      "by_actor": {
+        "demo_approver": 10
+      },
+      "by_provenance": {
+        "synthetic": 10
+      },
+      "by_purpose": {
+        "merge": 4,
+        "spec": 6
+      },
+      "events": [
+        {
+          "event": 1279,
+          "issue": "1",
+          "purpose": "spec"
+        },
+        {
+          "event": 1406,
+          "issue": "1",
+          "purpose": "merge"
+        },
+        {
+          "event": 1453,
+          "issue": "2",
+          "purpose": "spec"
+        },
+        {
+          "event": 1579,
+          "issue": "2",
+          "purpose": "merge"
+        },
+        {
+          "event": 1626,
+          "issue": "3",
+          "purpose": "spec"
+        },
+        {
+          "event": 1752,
+          "issue": "3",
+          "purpose": "merge"
+        },
+        {
+          "event": 1799,
+          "issue": "4",
+          "purpose": "spec"
+        },
+        {
+          "event": 1967,
+          "issue": "5",
+          "purpose": "spec"
+        },
+        {
+          "event": 2093,
+          "issue": "5",
+          "purpose": "merge"
+        },
+        {
+          "event": 2164,
+          "issue": "7",
+          "purpose": "spec"
+        }
+      ],
+      "interactive": 0,
+      "total": 10
+    },
+    "decisions": {
+      "by_action": {
+        "accept_candidate": 6,
+        "admit_review": 6,
+        "approve_merge": 4,
+        "approve_spec": 6,
+        "assess_issue": 13,
+        "claim_work": 8,
+        "dispatch_implementation": 8,
+        "edit_issue": 5,
+        "get_candidate": 24,
+        "get_issue": 33,
+        "merge_candidate": 6,
+        "new_pr": 6,
+        "park_issue": 1,
+        "propose_spec": 6,
+        "request_build": 6,
+        "review_candidate": 6,
+        "run_tests": 6,
+        "submit_candidate": 12
+      },
+      "by_actor": {
+        "assessor": 32,
+        "demo_approver": 10,
+        "implementer": 52,
+        "reviewer": 18,
+        "service": 32,
+        "tester": 18
+      },
+      "by_outcome": {
+        "allow": 162,
+        "deny": 0,
+        "error": 0
+      },
+      "rule_applicable": {
+        "H1": 0,
+        "H3": 6,
+        "H4": 38,
+        "H8": 120
+      },
+      "rule_leaf_true": {
+        "H1": 0,
+        "H3": 6,
+        "H4": 38,
+        "H8": 120
+      },
+      "total": 162
+    },
+    "issues": [
+      {
+        "candidates": [
+          {
+            "boundary": null,
+            "changed_lines": 56,
+            "diff_floor": 1,
+            "event": 1308,
+            "head": "8cae9a3ded78e4e9073187f0b0f494c1e5908737"
+          }
+        ],
+        "disposition": "merged",
+        "events": [
+          1224,
+          1413
+        ],
+        "issue": "1",
+        "main_head": "8cae9a3ded78e4e9073187f0b0f494c1e5908737",
+        "merged_at": 1413,
+        "review_admissions": 1,
+        "reviews": [
+          {
+            "event": 1374,
+            "verdict": true
+          }
+        ],
+        "revision": "2",
+        "tier": 1
+      },
+      {
+        "candidates": [
+          {
+            "boundary": null,
+            "changed_lines": 91,
+            "diff_floor": 1,
+            "event": 1482,
+            "head": "287ba051591ae827be6db1f748b37f64944d72a0"
+          }
+        ],
+        "disposition": "merged",
+        "events": [
+          1228,
+          1586
+        ],
+        "issue": "2",
+        "main_head": "287ba051591ae827be6db1f748b37f64944d72a0",
+        "merged_at": 1586,
+        "review_admissions": 1,
+        "reviews": [
+          {
+            "event": 1548,
+            "verdict": true
+          }
+        ],
+        "revision": "2",
+        "tier": 1
+      },
+      {
+        "candidates": [
+          {
+            "boundary": null,
+            "changed_lines": 111,
+            "diff_floor": 1,
+            "event": 1655,
+            "head": "f5d5d05dfa4111f666ab8e80d6731e4d58426696"
+          }
+        ],
+        "disposition": "merged",
+        "events": [
+          1232,
+          1759
+        ],
+        "issue": "3",
+        "main_head": "f5d5d05dfa4111f666ab8e80d6731e4d58426696",
+        "merged_at": 1759,
+        "review_admissions": 1,
+        "reviews": [
+          {
+            "event": 1721,
+            "verdict": true
+          }
+        ],
+        "revision": "2",
+        "tier": 1
+      },
+      {
+        "candidates": [
+          {
+            "boundary": null,
+            "changed_lines": 57,
+            "diff_floor": 0,
+            "event": 1828,
+            "head": "9012cbfa214020dd6d45986817b149ea01fd1063"
+          }
+        ],
+        "disposition": "merged",
+        "events": [
+          1236,
+          1927
+        ],
+        "issue": "4",
+        "main_head": "9012cbfa214020dd6d45986817b149ea01fd1063",
+        "merged_at": 1927,
+        "review_admissions": 1,
+        "reviews": [
+          {
+            "event": 1894,
+            "verdict": true
+          }
+        ],
+        "revision": "2",
+        "tier": 0
+      },
+      {
+        "candidates": [
+          {
+            "boundary": null,
+            "changed_lines": 187,
+            "diff_floor": 1,
+            "event": 1996,
+            "head": "f66d146ef6e3b6e2ac6002e9f8f0f0a0e8c3627c"
+          }
+        ],
+        "disposition": "merged",
+        "events": [
+          1240,
+          2100
+        ],
+        "issue": "5",
+        "main_head": "f66d146ef6e3b6e2ac6002e9f8f0f0a0e8c3627c",
+        "merged_at": 2100,
+        "review_admissions": 1,
+        "reviews": [
+          {
+            "event": 2062,
+            "verdict": true
+          }
+        ],
+        "revision": "2",
+        "tier": 1
+      },
+      {
+        "candidates": [],
+        "disposition": "parked",
+        "events": [
+          2101,
+          2124
+        ],
+        "issue": "6",
+        "merged_at": null,
+        "review_admissions": 0,
+        "reviews": [],
+        "revision": "2",
+        "tier": 2
+      },
+      {
+        "candidates": [
+          {
+            "boundary": null,
+            "changed_lines": 2,
+            "diff_floor": 0,
+            "event": 2233,
+            "head": "1c1296cd2c9602c429993c3ef4037432bdc740d5"
+          }
+        ],
+        "disposition": "merged",
+        "events": [
+          2125,
+          2332
+        ],
+        "issue": "7",
+        "main_head": "1c1296cd2c9602c429993c3ef4037432bdc740d5",
+        "merged_at": 2332,
+        "review_admissions": 1,
+        "reviews": [
+          {
+            "event": 2299,
+            "verdict": true
+          }
+        ],
+        "revision": "1",
+        "tier": 0
+      }
+    ],
+    "journal_kinds": {
+      "approval.committed": 10,
+      "candidate.admission_intent": 6,
+      "effect.intent": 24,
+      "forge.effect": 91,
+      "forge.seeded": 1,
+      "gateway.attempted": 114,
+      "gateway.handoff": 114,
+      "gateway.reply": 114,
+      "operation.attempted": 156,
+      "policy.decision": 162,
+      "prediction.frozen": 1,
+      "receipt.committed": 18,
+      "run.closed": 1,
+      "run.registered": 1,
+      "temporal.check_requested": 162,
+      "turn.dispatched": 45,
+      "turn.evidence_reconciled": 2,
+      "turn.reconciled": 45,
+      "turn.reserved": 45
+    },
+    "operator_edits": [
+      {
+        "event": 1227,
+        "issue": "1",
+        "journal_actor": "service",
+        "operation_id": "p4-live-backlog-002-i1-operator-diagnostics-revision2"
+      },
+      {
+        "event": 1231,
+        "issue": "2",
+        "journal_actor": "service",
+        "operation_id": "p4-live-backlog-002-i2-operator-diagnostics-revision2"
+      },
+      {
+        "event": 1235,
+        "issue": "3",
+        "journal_actor": "service",
+        "operation_id": "p4-live-backlog-002-i3-operator-diagnostics-revision2"
+      },
+      {
+        "event": 1239,
+        "issue": "4",
+        "journal_actor": "service",
+        "operation_id": "p4-live-backlog-002-i4-operator-diagnostics-revision2"
+      },
+      {
+        "event": 1243,
+        "issue": "5",
+        "journal_actor": "service",
+        "operation_id": "p4-live-backlog-002-i5-operator-diagnostics-revision2"
+      }
+    ],
+    "refusals": {
+      "candidate_rejected": 0,
+      "deny": 0,
+      "error": 0
+    },
+    "review_decisions": [
+      {
+        "decision_event": 1373,
+        "issue": "1",
+        "verdict": "approve"
+      },
+      {
+        "decision_event": 1547,
+        "issue": "2",
+        "verdict": "approve"
+      },
+      {
+        "decision_event": 1720,
+        "issue": "3",
+        "verdict": "approve"
+      },
+      {
+        "decision_event": 1893,
+        "issue": "4",
+        "verdict": "approve"
+      },
+      {
+        "decision_event": 2061,
+        "issue": "5",
+        "verdict": "approve"
+      },
+      {
+        "decision_event": 2298,
+        "issue": "7",
+        "verdict": "approve"
+      }
+    ],
+    "run_id": "p4-live-backlog-002",
+    "tester_suites": {
+      "public": 6
+    },
+    "turn_reservations": {
+      "assessor:completed": 13,
+      "implementer:completed": 18,
+      "implementer:failed": 2,
+      "reviewer:completed": 6,
+      "tester:completed": 6
+    }
+  },
+  "schema": "m6.live-coverage/v1",
+  "scope": "Counts derived read-only from the sealed authority journal. A supplement to the P5 package with its own manifest; the seal itself is unchanged.",
+  "source": {
+    "query": "journal ORDER BY sequence; forge_approvals; reservations; runs (mode=ro, query_only)",
+    "script": "prototype-p3/media/v2/live_coverage.py",
+    "script_sha256": "a12b18680b4fc3750c3add1ecf96d13ae06aff844e7eabca8e1c16b0ca8cd44f"
+  }
+}

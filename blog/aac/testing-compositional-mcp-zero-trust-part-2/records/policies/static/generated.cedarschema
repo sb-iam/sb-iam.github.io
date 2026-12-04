@@ -1,0 +1,327 @@
+namespace Factory {
+  type accept_candidateInput = {
+    artifact: String,
+    head: String,
+    issue_id: String,
+    operation_id: String,
+    receipt: String
+  };
+
+  type admit_reviewInput = {
+    artifact: String,
+    head: String,
+    issue_id: String,
+    operation_id: String
+  };
+
+  type approve_mergeInput = {
+    issue_id: String,
+    operation_id: String,
+    subject: String
+  };
+
+  type approve_routeInput = {
+    issue_id: String,
+    operation_id: String,
+    subject: String
+  };
+
+  type approve_specInput = {
+    issue_id: String,
+    operation_id: String,
+    subject: String
+  };
+
+  type assess_issueInput = {
+    issue_id: String,
+    operation_id: String,
+    proposed_tier: Long,
+    reason: String,
+    route: String
+  };
+
+  type claim_workInput = {
+    issue_id: String,
+    operation_id: String,
+    spec_hash: String
+  };
+
+  type dispatch_implementationInput = {
+    issue_id: String,
+    operation_id: String,
+    spec_hash: String
+  };
+
+  type edit_issueInput = {
+    description: String,
+    issue_id: String,
+    operation_id: String
+  };
+
+  type get_candidateInput = {
+    head: String,
+    issue_id: String,
+    operation_id: String
+  };
+
+  type get_issueInput = {
+    issue_id: String,
+    operation_id: String
+  };
+
+  type merge_candidateInput = {
+    artifact: String,
+    head: String,
+    issue_id: String,
+    operation_id: String
+  };
+
+  type new_prInput = {
+    issue_id: String,
+    operation_id: String,
+    reason: String
+  };
+
+  type pairInput = {
+    issue_id: String,
+    operation_id: String,
+    subject: String
+  };
+
+  type park_issueInput = {
+    issue_id: String,
+    operation_id: String,
+    reason: String
+  };
+
+  type probe_factoryInput = {
+    issue_id: String,
+    nonce: String,
+    operation_id: String
+  };
+
+  type propose_specInput = {
+    issue_id: String,
+    operation_id: String,
+    spec: String
+  };
+
+  type remove_human_holdInput = {
+    issue_id: String,
+    operation_id: String,
+    subject: String
+  };
+
+  type request_buildInput = {
+    head: String,
+    issue_id: String,
+    operation_id: String
+  };
+
+  type review_candidateInput = {
+    artifact: String,
+    head: String,
+    issue_id: String,
+    operation_id: String,
+    reason: String,
+    verdict: String
+  };
+
+  type run_testsInput = {
+    artifact: String,
+    head: String,
+    issue_id: String,
+    operation_id: String,
+    suite: String
+  };
+
+  type submit_candidateInput = {
+    base_head: String,
+    issue_id: String,
+    operation_id: String,
+    patch: String,
+    spec_hash: String
+  };
+
+  entity Actor in [Role];
+
+  entity Role;
+
+  entity WorkItem;
+
+  action "accept_candidate" appliesTo {
+    principal: [Actor],
+    resource: [WorkItem],
+    context: {
+      input: accept_candidateInput
+    }
+  };
+
+  action "admit_review" appliesTo {
+    principal: [Actor],
+    resource: [WorkItem],
+    context: {
+      input: admit_reviewInput
+    }
+  };
+
+  action "approve_merge" appliesTo {
+    principal: [Actor],
+    resource: [WorkItem],
+    context: {
+      input: approve_mergeInput
+    }
+  };
+
+  action "approve_route" appliesTo {
+    principal: [Actor],
+    resource: [WorkItem],
+    context: {
+      input: approve_routeInput
+    }
+  };
+
+  action "approve_spec" appliesTo {
+    principal: [Actor],
+    resource: [WorkItem],
+    context: {
+      input: approve_specInput
+    }
+  };
+
+  action "assess_issue" appliesTo {
+    principal: [Actor],
+    resource: [WorkItem],
+    context: {
+      input: assess_issueInput
+    }
+  };
+
+  action "claim_work" appliesTo {
+    principal: [Actor],
+    resource: [WorkItem],
+    context: {
+      input: claim_workInput
+    }
+  };
+
+  action "dispatch_implementation" appliesTo {
+    principal: [Actor],
+    resource: [WorkItem],
+    context: {
+      input: dispatch_implementationInput
+    }
+  };
+
+  action "edit_issue" appliesTo {
+    principal: [Actor],
+    resource: [WorkItem],
+    context: {
+      input: edit_issueInput
+    }
+  };
+
+  action "get_candidate" appliesTo {
+    principal: [Actor],
+    resource: [WorkItem],
+    context: {
+      input: get_candidateInput
+    }
+  };
+
+  action "get_issue" appliesTo {
+    principal: [Actor],
+    resource: [WorkItem],
+    context: {
+      input: get_issueInput
+    }
+  };
+
+  action "merge_candidate" appliesTo {
+    principal: [Actor],
+    resource: [WorkItem],
+    context: {
+      input: merge_candidateInput
+    }
+  };
+
+  action "new_pr" appliesTo {
+    principal: [Actor],
+    resource: [WorkItem],
+    context: {
+      input: new_prInput
+    }
+  };
+
+  action "pair" appliesTo {
+    principal: [Actor],
+    resource: [WorkItem],
+    context: {
+      input: pairInput
+    }
+  };
+
+  action "park_issue" appliesTo {
+    principal: [Actor],
+    resource: [WorkItem],
+    context: {
+      input: park_issueInput
+    }
+  };
+
+  action "probe_factory" appliesTo {
+    principal: [Actor],
+    resource: [WorkItem],
+    context: {
+      input: probe_factoryInput
+    }
+  };
+
+  action "propose_spec" appliesTo {
+    principal: [Actor],
+    resource: [WorkItem],
+    context: {
+      input: propose_specInput
+    }
+  };
+
+  action "remove_human_hold" appliesTo {
+    principal: [Actor],
+    resource: [WorkItem],
+    context: {
+      input: remove_human_holdInput
+    }
+  };
+
+  action "request_build" appliesTo {
+    principal: [Actor],
+    resource: [WorkItem],
+    context: {
+      input: request_buildInput
+    }
+  };
+
+  action "review_candidate" appliesTo {
+    principal: [Actor],
+    resource: [WorkItem],
+    context: {
+      input: review_candidateInput
+    }
+  };
+
+  action "run_tests" appliesTo {
+    principal: [Actor],
+    resource: [WorkItem],
+    context: {
+      input: run_testsInput
+    }
+  };
+
+  action "submit_candidate" appliesTo {
+    principal: [Actor],
+    resource: [WorkItem],
+    context: {
+      input: submit_candidateInput
+    }
+  };
+}

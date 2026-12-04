@@ -1,0 +1,1 @@
+permit(principal, action == Temporal::Action::"Check", resource) when { ((!context.input.need_route) || context.policy_0__temporal_0) && ((!context.input.need_spec) || context.policy_0__temporal_1) && ((!context.input.need_cycle) || context.policy_0__temporal_2) };
