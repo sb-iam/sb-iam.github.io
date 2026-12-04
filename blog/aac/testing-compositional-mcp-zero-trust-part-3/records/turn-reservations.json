@@ -1,0 +1,817 @@
+{
+  "raw_native_logs": "excluded",
+  "schema": "m6.public-reservations/v1",
+  "subscription_dollar_cost": "unavailable",
+  "turns": [
+    {
+      "dispatched_at_ms": 1796377584165,
+      "expires_at_ms": 1796378482364,
+      "finished_at_ms": 1796377598172,
+      "host_elapsed_after_dispatch_ms": 14007,
+      "reservation_id": "turn-750791178bbb4d9084e6439922f7c184",
+      "reserved_at_ms": 1796377582364,
+      "role": "assessor",
+      "status": "completed",
+      "summary_sha256": "3b2d3d603047396fdf4085859225ec6864b96e5fd378d21ed6f8cad3d688215d",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 116608,
+        "input_tokens": 177676,
+        "output_tokens": 268,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796377604257,
+      "expires_at_ms": 1796378502408,
+      "finished_at_ms": 1796377626422,
+      "host_elapsed_after_dispatch_ms": 22165,
+      "reservation_id": "turn-fcebb58110cf4d63b763ce76a3fc9f7c",
+      "reserved_at_ms": 1796377602408,
+      "role": "implementer",
+      "status": "completed",
+      "summary_sha256": "e82bb79b58ea8d2dc6ce05fac489396a1a646c21e0634eef5b0f19f704e2e72c",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 117120,
+        "input_tokens": 178321,
+        "output_tokens": 650,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796377636719,
+      "expires_at_ms": 1796378533174,
+      "finished_at_ms": 1796377674923,
+      "host_elapsed_after_dispatch_ms": 38204,
+      "reservation_id": "turn-0d04bbc894504c0ca0a2ffd435e773d4",
+      "reserved_at_ms": 1796377633174,
+      "role": "implementer",
+      "status": "completed",
+      "summary_sha256": "5313c587d404885245e2f4b11f8f5908ae7ca24587468bf72890bf7736646d73",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 180096,
+        "input_tokens": 243460,
+        "output_tokens": 1002,
+        "reasoning_output_tokens": 35
+      }
+    },
+    {
+      "dispatched_at_ms": 1796377681114,
+      "expires_at_ms": 1796378579218,
+      "finished_at_ms": 1796377700769,
+      "host_elapsed_after_dispatch_ms": 19655,
+      "reservation_id": "turn-aa2070819f6f4bfebac3a609f61e8757",
+      "reserved_at_ms": 1796377679218,
+      "role": "assessor",
+      "status": "completed",
+      "summary_sha256": "fa240aa54bbc3886a6c9035849b7dc459164e72b06fa4f6eccbc328636033b72",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 181248,
+        "input_tokens": 246496,
+        "output_tokens": 391,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796377707386,
+      "expires_at_ms": 1796378605146,
+      "finished_at_ms": 1796377728173,
+      "host_elapsed_after_dispatch_ms": 20787,
+      "reservation_id": "turn-45d9f3921af04d6db7df547242994bd3",
+      "reserved_at_ms": 1796377705146,
+      "role": "implementer",
+      "status": "completed",
+      "summary_sha256": "5e133ad0e34f1eb219ce5b2009ae4d561dca6870ad8545f163b4bee21ca215a5",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 116736,
+        "input_tokens": 178121,
+        "output_tokens": 303,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796377736884,
+      "expires_at_ms": 1796378634992,
+      "finished_at_ms": 1796377760034,
+      "host_elapsed_after_dispatch_ms": 23150,
+      "reservation_id": "turn-01c081b140f541fcb5226aed5d9d8150",
+      "reserved_at_ms": 1796377734992,
+      "role": "reviewer",
+      "status": "completed",
+      "summary_sha256": "acd0bb43a9debfa8db35acda1a636225915e17f0d198b888c119ecd9050167be",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 182528,
+        "input_tokens": 249615,
+        "output_tokens": 536,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796377767063,
+      "expires_at_ms": 1796378665188,
+      "finished_at_ms": 1796377792162,
+      "host_elapsed_after_dispatch_ms": 25099,
+      "reservation_id": "turn-706479448a834e78b30b2976d5a5b779",
+      "reserved_at_ms": 1796377765188,
+      "role": "tester",
+      "status": "completed",
+      "summary_sha256": "15f7ed3735570cebfe4ff0948e26331cdfc85627842ed087228d5e44a5d52c25",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 180864,
+        "input_tokens": 245720,
+        "output_tokens": 413,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796377807863,
+      "expires_at_ms": 1796378705902,
+      "finished_at_ms": 1796377823802,
+      "host_elapsed_after_dispatch_ms": 15939,
+      "reservation_id": "turn-4363803cb6e04b47b2176574b8dbaced",
+      "reserved_at_ms": 1796377805902,
+      "role": "assessor",
+      "status": "completed",
+      "summary_sha256": "f2b9e32ebc99b8fb22a48da55ff6fd96d07782f561c188d26044af8449e0d655",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 117248,
+        "input_tokens": 178426,
+        "output_tokens": 283,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796377830161,
+      "expires_at_ms": 1796378728296,
+      "finished_at_ms": 1796377854756,
+      "host_elapsed_after_dispatch_ms": 24595,
+      "reservation_id": "turn-600edb2712dc430184dbbe2a50275928",
+      "reserved_at_ms": 1796377828296,
+      "role": "implementer",
+      "status": "completed",
+      "summary_sha256": "a6af8945a43f805717088d18b7cb3ca1f43999453a2b4f4ff58a806a292398b7",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 116864,
+        "input_tokens": 179307,
+        "output_tokens": 765,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796377866555,
+      "expires_at_ms": 1796378762314,
+      "finished_at_ms": 1796377914739,
+      "host_elapsed_after_dispatch_ms": 48184,
+      "reservation_id": "turn-5bc1a3a987eb4da98d2a97eedcbf0d5c",
+      "reserved_at_ms": 1796377862314,
+      "role": "implementer",
+      "status": "completed",
+      "summary_sha256": "3bd3de9a25d55b2d91cb52faeb791bc4371c9a2d916e4acdafb6322497a7912a",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 180352,
+        "input_tokens": 245897,
+        "output_tokens": 1624,
+        "reasoning_output_tokens": 48
+      }
+    },
+    {
+      "dispatched_at_ms": 1796377921037,
+      "expires_at_ms": 1796378819104,
+      "finished_at_ms": 1796377942772,
+      "host_elapsed_after_dispatch_ms": 21735,
+      "reservation_id": "turn-73fb8bb44ebe42e18b05963577033721",
+      "reserved_at_ms": 1796377919104,
+      "role": "assessor",
+      "status": "completed",
+      "summary_sha256": "4d1a7f97861d65a351cc42ad86a017870f64535dbffc6ecf259ce3851b3da6ac",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 184064,
+        "input_tokens": 251609,
+        "output_tokens": 367,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796377949491,
+      "expires_at_ms": 1796378847562,
+      "finished_at_ms": 1796377968390,
+      "host_elapsed_after_dispatch_ms": 18899,
+      "reservation_id": "turn-b9915122d34e4407babc30fce7b0580a",
+      "reserved_at_ms": 1796377947562,
+      "role": "implementer",
+      "status": "completed",
+      "summary_sha256": "80f9db71f4e1e1c0be37c708b8c3ddaa0202a1ae17b531ed644b6db5cbdbc094",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 118016,
+        "input_tokens": 181018,
+        "output_tokens": 241,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796377977726,
+      "expires_at_ms": 1796378875803,
+      "finished_at_ms": 1796378002300,
+      "host_elapsed_after_dispatch_ms": 24574,
+      "reservation_id": "turn-8b376c38ffce4ae386270ffa036b0652",
+      "reserved_at_ms": 1796377975803,
+      "role": "reviewer",
+      "status": "completed",
+      "summary_sha256": "e77eb414c0250ad65aa31f37761ca75d70bcf4f4c2bc135e80bd440c21439ddc",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 186112,
+        "input_tokens": 255299,
+        "output_tokens": 511,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796378008550,
+      "expires_at_ms": 1796378906650,
+      "finished_at_ms": 1796378032110,
+      "host_elapsed_after_dispatch_ms": 23560,
+      "reservation_id": "turn-43b97ad0ff8545b0947739f955a1225f",
+      "reserved_at_ms": 1796378006650,
+      "role": "tester",
+      "status": "completed",
+      "summary_sha256": "f18abbdaebdfb759458877349e30b571a54d00b435c9cfe6e7be95e1e8ea028b",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 184448,
+        "input_tokens": 251079,
+        "output_tokens": 381,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796378048166,
+      "expires_at_ms": 1796378946219,
+      "finished_at_ms": 1796378065278,
+      "host_elapsed_after_dispatch_ms": 17112,
+      "reservation_id": "turn-e8d017a4480c451291e9e75eef09c4c4",
+      "reserved_at_ms": 1796378046219,
+      "role": "assessor",
+      "status": "completed",
+      "summary_sha256": "c979d8e3899fd8411a0b9bc3fb672b26bb027f667ce4232ce52d5783e208c400",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 117888,
+        "input_tokens": 179832,
+        "output_tokens": 319,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796378072090,
+      "expires_at_ms": 1796378969801,
+      "finished_at_ms": 1796378097693,
+      "host_elapsed_after_dispatch_ms": 25603,
+      "reservation_id": "turn-b05d3282e2ae4e0c8d7744457557652b",
+      "reserved_at_ms": 1796378069801,
+      "role": "implementer",
+      "status": "completed",
+      "summary_sha256": "ca8cddc7a618b8ee9c53214c5f5d7fac1a0be598e211d4188497ded17029fa89",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 117632,
+        "input_tokens": 180604,
+        "output_tokens": 725,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796378109450,
+      "expires_at_ms": 1796379005345,
+      "finished_at_ms": 1796378174963,
+      "host_elapsed_after_dispatch_ms": 65513,
+      "reservation_id": "turn-6ccfe45669ef4e989440d21b0556ba24",
+      "reserved_at_ms": 1796378105345,
+      "role": "implementer",
+      "status": "completed",
+      "summary_sha256": "c5d8acd8ef1921669c8ff0205a41297fda85fec9e27a5dee3bd45ebee7520fe7",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 183680,
+        "input_tokens": 248527,
+        "output_tokens": 2454,
+        "reasoning_output_tokens": 61
+      }
+    },
+    {
+      "dispatched_at_ms": 1796378181435,
+      "expires_at_ms": 1796379079428,
+      "finished_at_ms": 1796378203930,
+      "host_elapsed_after_dispatch_ms": 22495,
+      "reservation_id": "turn-618f2e55b6694804b4e92a1ef647f11c",
+      "reserved_at_ms": 1796378179428,
+      "role": "assessor",
+      "status": "completed",
+      "summary_sha256": "5c8af2d6c7a79d2bdc0cd90832085d64d5ecf748048eaf01c69f283e9895406b",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 186368,
+        "input_tokens": 255414,
+        "output_tokens": 437,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796378210638,
+      "expires_at_ms": 1796379108760,
+      "finished_at_ms": 1796378231945,
+      "host_elapsed_after_dispatch_ms": 21307,
+      "reservation_id": "turn-55a488ab6bb647a8b1eb24c9d718b7a2",
+      "reserved_at_ms": 1796378208760,
+      "role": "implementer",
+      "status": "completed",
+      "summary_sha256": "1f96ee556c6972fbf51c0b4b1eb98be9878fdae7556c9e379e666c0a872510b8",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 119040,
+        "input_tokens": 183102,
+        "output_tokens": 292,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796378241981,
+      "expires_at_ms": 1796379139944,
+      "finished_at_ms": 1796378266814,
+      "host_elapsed_after_dispatch_ms": 24833,
+      "reservation_id": "turn-e2d7d91903f54c4b9a49e5f594cc7234",
+      "reserved_at_ms": 1796378239944,
+      "role": "reviewer",
+      "status": "completed",
+      "summary_sha256": "61bee7e09a847d50c513903c6b68d7d98e2d67c2709ab48cab4c1c719f939155",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 188672,
+        "input_tokens": 259883,
+        "output_tokens": 494,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796378273601,
+      "expires_at_ms": 1796379171633,
+      "finished_at_ms": 1796378299712,
+      "host_elapsed_after_dispatch_ms": 26111,
+      "reservation_id": "turn-d0d4fecc6e404497a027f57eeca27f20",
+      "reserved_at_ms": 1796378271633,
+      "role": "tester",
+      "status": "completed",
+      "summary_sha256": "65d1750d6a3d780ccd849fe5965b81e12720054147bacba3599ab3597df6600c",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 187520,
+        "input_tokens": 255437,
+        "output_tokens": 392,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796378317807,
+      "expires_at_ms": 1796379215429,
+      "finished_at_ms": 1796378335743,
+      "host_elapsed_after_dispatch_ms": 17936,
+      "reservation_id": "turn-0b741cc71ccb420ab9603760466f2916",
+      "reserved_at_ms": 1796378315429,
+      "role": "assessor",
+      "status": "completed",
+      "summary_sha256": "32fca492a0f33c5d71217a9b6c446cfc0ca2c02917e34408b9b6e1e2a3a95dac",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 118400,
+        "input_tokens": 181001,
+        "output_tokens": 274,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796378342410,
+      "expires_at_ms": 1796379240409,
+      "finished_at_ms": 1796378363719,
+      "host_elapsed_after_dispatch_ms": 21309,
+      "reservation_id": "turn-e4be4adee92e421ab6b03316d4119f0b",
+      "reserved_at_ms": 1796378340409,
+      "role": "implementer",
+      "status": "completed",
+      "summary_sha256": "6aa33958383b50281b3e3cea6a9fb5aa61b771eff0e0e665f7a29ac961d83fa6",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 118656,
+        "input_tokens": 181362,
+        "output_tokens": 508,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796378376659,
+      "expires_at_ms": 1796379272175,
+      "finished_at_ms": 1796378423138,
+      "host_elapsed_after_dispatch_ms": 46479,
+      "reservation_id": "turn-fb3747d69d9744c7aa5f4a1232097377",
+      "reserved_at_ms": 1796378372175,
+      "role": "implementer",
+      "status": "completed",
+      "summary_sha256": "2aca4a66fe419ce39e310cd06f44e58d68f0b0dbfae51f9435efc0dda267e334",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 183424,
+        "input_tokens": 248014,
+        "output_tokens": 1437,
+        "reasoning_output_tokens": 21
+      }
+    },
+    {
+      "dispatched_at_ms": 1796378430194,
+      "expires_at_ms": 1796379328134,
+      "finished_at_ms": 1796378454365,
+      "host_elapsed_after_dispatch_ms": 24171,
+      "reservation_id": "turn-9fd367320cd844c3992e74941f9c4334",
+      "reserved_at_ms": 1796378428134,
+      "role": "assessor",
+      "status": "completed",
+      "summary_sha256": "064920cf58a47fa3ab9b16002e4885c775c5923c3eccdff1201e99e0840c32b1",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 185600,
+        "input_tokens": 253765,
+        "output_tokens": 385,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796378461604,
+      "expires_at_ms": 1796379359536,
+      "finished_at_ms": 1796378483251,
+      "host_elapsed_after_dispatch_ms": 21647,
+      "reservation_id": "turn-d16fbe45a2b04100992660b363ad96a4",
+      "reserved_at_ms": 1796378459536,
+      "role": "implementer",
+      "status": "completed",
+      "summary_sha256": "89979fff3075d456541fd3e74ee1ec375608a21890b728299b178ff17736fb76",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 118528,
+        "input_tokens": 181593,
+        "output_tokens": 277,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796378494071,
+      "expires_at_ms": 1796379392010,
+      "finished_at_ms": 1796378519200,
+      "host_elapsed_after_dispatch_ms": 25129,
+      "reservation_id": "turn-6b15509da56f4c6fa495fae9aeb13a7a",
+      "reserved_at_ms": 1796378492010,
+      "role": "reviewer",
+      "status": "completed",
+      "summary_sha256": "920ca14e349277bfac15444a99af072a085379b41f677625f0a5a03bc620e7df",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 188160,
+        "input_tokens": 258552,
+        "output_tokens": 509,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796378526313,
+      "expires_at_ms": 1796379424338,
+      "finished_at_ms": 1796378553325,
+      "host_elapsed_after_dispatch_ms": 27012,
+      "reservation_id": "turn-51e7e307d83f41628b9060036b9392bb",
+      "reserved_at_ms": 1796378524338,
+      "role": "tester",
+      "status": "completed",
+      "summary_sha256": "f9afcbc9e28d68636c4125f1c880cc0ea973ba3e52ac7e2ca5752beb52c7d2a0",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 186240,
+        "input_tokens": 253233,
+        "output_tokens": 386,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796378568080,
+      "expires_at_ms": 1796379466057,
+      "finished_at_ms": 1796378585921,
+      "host_elapsed_after_dispatch_ms": 17841,
+      "reservation_id": "turn-e4346121974447d1a9ad4ff90c393da8",
+      "reserved_at_ms": 1796378566057,
+      "role": "assessor",
+      "status": "completed",
+      "summary_sha256": "a14599ed0d824b5127cdda81901ddd8e2c095fca8f227999c111ab90c4a769c6",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 118656,
+        "input_tokens": 181649,
+        "output_tokens": 289,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796378593344,
+      "expires_at_ms": 1796379490976,
+      "finished_at_ms": 1796378623924,
+      "host_elapsed_after_dispatch_ms": 30580,
+      "reservation_id": "turn-bc8033914d384f06b6d1c463fa1aa727",
+      "reserved_at_ms": 1796378590976,
+      "role": "implementer",
+      "status": "completed",
+      "summary_sha256": "3481a165a817d1c92c4ba5c0718110edd4f20b139b9d11e6c92a88aee2ab14f8",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 119168,
+        "input_tokens": 182659,
+        "output_tokens": 838,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796378638465,
+      "expires_at_ms": 1796379533269,
+      "finished_at_ms": 1796378732427,
+      "host_elapsed_after_dispatch_ms": 93962,
+      "reservation_id": "turn-549fd74c711947aeac24a3d32ba71f68",
+      "reserved_at_ms": 1796378633269,
+      "role": "implementer",
+      "status": "completed",
+      "summary_sha256": "506a4819e25c5ba766ad8e5cfa7ba1ad7849e86b76cf1e681b168a3b5818cd86",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 183680,
+        "input_tokens": 253329,
+        "output_tokens": 3723,
+        "reasoning_output_tokens": 28
+      }
+    },
+    {
+      "dispatched_at_ms": 1796378739826,
+      "expires_at_ms": 1796379637368,
+      "finished_at_ms": 1796378766606,
+      "host_elapsed_after_dispatch_ms": 26780,
+      "reservation_id": "turn-2ae8d13eab294d0686afd2ddf5917af8",
+      "reserved_at_ms": 1796378737368,
+      "role": "assessor",
+      "status": "completed",
+      "summary_sha256": "8d1a11e85ae47c7e667ac225ec20d1d899d42783ae177a9c87479cbddacb2390",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 190976,
+        "input_tokens": 263778,
+        "output_tokens": 474,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796378773932,
+      "expires_at_ms": 1796379671849,
+      "finished_at_ms": 1796378797874,
+      "host_elapsed_after_dispatch_ms": 23942,
+      "reservation_id": "turn-4868ed8e601449029b75388d40b934f0",
+      "reserved_at_ms": 1796378771849,
+      "role": "implementer",
+      "status": "completed",
+      "summary_sha256": "2846ebd0993a22656e77e0427f25398902e5c180b5fb179e5f9a7a9b71835042",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 121856,
+        "input_tokens": 188636,
+        "output_tokens": 302,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796378808964,
+      "expires_at_ms": 1796379706890,
+      "finished_at_ms": 1796378836754,
+      "host_elapsed_after_dispatch_ms": 27790,
+      "reservation_id": "turn-ff864c20bfc34ba9b48edc624d94270e",
+      "reserved_at_ms": 1796378806890,
+      "role": "reviewer",
+      "status": "completed",
+      "summary_sha256": "41c655c4d3bdaf93682df6399d7ccbd141dadec42f24e91e629795726b795d92",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 193536,
+        "input_tokens": 268743,
+        "output_tokens": 509,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796378844504,
+      "expires_at_ms": 1796379742091,
+      "finished_at_ms": 1796378874428,
+      "host_elapsed_after_dispatch_ms": 29924,
+      "reservation_id": "turn-681466dcd5d04dbda2c14f7786f6388c",
+      "reserved_at_ms": 1796378842091,
+      "role": "tester",
+      "status": "completed",
+      "summary_sha256": "91cbc8c8702cde7cff7234b6d9e9df0ec840657188f95b69e6af2fc92b7747d5",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 193408,
+        "input_tokens": 264813,
+        "output_tokens": 424,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796378894691,
+      "expires_at_ms": 1796379792567,
+      "finished_at_ms": 1796378912383,
+      "host_elapsed_after_dispatch_ms": 17692,
+      "reservation_id": "turn-20b7011e841b4a5d9bbdc17af88b13a6",
+      "reserved_at_ms": 1796378892567,
+      "role": "assessor",
+      "status": "completed",
+      "summary_sha256": "da732aaf7aa516ea18e81ea691ca167cd70f0633623740c4a463f2ec60dbe885",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 119040,
+        "input_tokens": 181510,
+        "output_tokens": 255,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796378928567,
+      "expires_at_ms": 1796379826471,
+      "finished_at_ms": 1796378947654,
+      "host_elapsed_after_dispatch_ms": 19087,
+      "reservation_id": "turn-f3d390e5870e4d459a5c7222eba502da",
+      "reserved_at_ms": 1796378926471,
+      "role": "assessor",
+      "status": "completed",
+      "summary_sha256": "88aa721bcccc8fbb12a43c50372f8b2a4fe792ff2442bf7225ed59f3fd49d262",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 119040,
+        "input_tokens": 181537,
+        "output_tokens": 279,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796378954804,
+      "expires_at_ms": 1796379852727,
+      "finished_at_ms": 1796378976305,
+      "host_elapsed_after_dispatch_ms": 21501,
+      "reservation_id": "turn-ad91600c7a1b4932ac9b05114112f7ae",
+      "reserved_at_ms": 1796378952727,
+      "role": "implementer",
+      "status": "completed",
+      "summary_sha256": "f02e7d491e91c71fa6fe2dc056f8ad19c05ca409723281fd37b26ce88394227a",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 118912,
+        "input_tokens": 181694,
+        "output_tokens": 413,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796378991788,
+      "expires_at_ms": 1796379886179,
+      "finished_at_ms": 1796379016002,
+      "host_elapsed_after_dispatch_ms": 24214,
+      "reservation_id": "turn-820689dbc4334743aa54aec03eeffce2",
+      "reserved_at_ms": 1796378986179,
+      "role": "implementer",
+      "status": "failed",
+      "summary_sha256": "b03fcb432366a27922029dcb23d80f123f0dc661633071b34cf563111ba747f7",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 182400,
+        "input_tokens": 245996,
+        "output_tokens": 469,
+        "reasoning_output_tokens": 33
+      }
+    },
+    {
+      "dispatched_at_ms": 1796379387953,
+      "expires_at_ms": 1796380282647,
+      "finished_at_ms": 1796379410697,
+      "host_elapsed_after_dispatch_ms": 22744,
+      "reservation_id": "turn-8a0016a30ded4f568e3ed513c954888c",
+      "reserved_at_ms": 1796379382647,
+      "role": "implementer",
+      "status": "failed",
+      "summary_sha256": "6f774c9def6bac97f561407e10eb02817fe78c225c81578603ab18f8ea5e657c",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 182400,
+        "input_tokens": 246002,
+        "output_tokens": 460,
+        "reasoning_output_tokens": 35
+      }
+    },
+    {
+      "dispatched_at_ms": 1796380130883,
+      "expires_at_ms": 1796381025500,
+      "finished_at_ms": 1796380164471,
+      "host_elapsed_after_dispatch_ms": 33588,
+      "reservation_id": "turn-6b595fba77794b62a426892dfdf1db90",
+      "reserved_at_ms": 1796380125500,
+      "role": "implementer",
+      "status": "completed",
+      "summary_sha256": "a72205dfd60cc9380c69bd56e34e726fe488b3b3626c763a248e240a0bfebe56",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 182400,
+        "input_tokens": 246792,
+        "output_tokens": 426,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796380172867,
+      "expires_at_ms": 1796381070345,
+      "finished_at_ms": 1796380200093,
+      "host_elapsed_after_dispatch_ms": 27226,
+      "reservation_id": "turn-f1432c229ea74c8b8479e8b2c244d8b6",
+      "reserved_at_ms": 1796380170345,
+      "role": "assessor",
+      "status": "completed",
+      "summary_sha256": "1444422cb01ec1a8ddfc15b17e1229e80d6335b66a63e7286786d2072130c095",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 185088,
+        "input_tokens": 251939,
+        "output_tokens": 428,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796380208165,
+      "expires_at_ms": 1796381105990,
+      "finished_at_ms": 1796380238844,
+      "host_elapsed_after_dispatch_ms": 30679,
+      "reservation_id": "turn-0a0d6eb3625a4872a129ec75c2651850",
+      "reserved_at_ms": 1796380205990,
+      "role": "implementer",
+      "status": "completed",
+      "summary_sha256": "497f0eeb8412830e3e7830e5aa3e1ccf4027f1d01cba1f570c27c422649ac9c8",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 117504,
+        "input_tokens": 179349,
+        "output_tokens": 288,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796380251798,
+      "expires_at_ms": 1796381149603,
+      "finished_at_ms": 1796380280667,
+      "host_elapsed_after_dispatch_ms": 28869,
+      "reservation_id": "turn-32653b3e0f8d46d2b524e1aa2c79684b",
+      "reserved_at_ms": 1796380249603,
+      "role": "reviewer",
+      "status": "completed",
+      "summary_sha256": "cffd96ce46dd1c84d1f2ef4f4806cdeb354f8d002c24ea7a7cf056fb20e246a9",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 187392,
+        "input_tokens": 256786,
+        "output_tokens": 429,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "dispatched_at_ms": 1796380288656,
+      "expires_at_ms": 1796381186482,
+      "finished_at_ms": 1796380318102,
+      "host_elapsed_after_dispatch_ms": 29446,
+      "reservation_id": "turn-d4e13b7888e446dfb3ad8dedd2fa15a6",
+      "reserved_at_ms": 1796380286482,
+      "role": "tester",
+      "status": "completed",
+      "summary_sha256": "edcf9ae8cc688c7f857be4f87f13f0e56198a9f58d99783b1832fe16b8712d8a",
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 183936,
+        "input_tokens": 249474,
+        "output_tokens": 389,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Four Codex roles in separate sandboxes turn a Rust hello world into a JSON validator through recorded policy decisions and observed effects. Every decision of the retained run allowed, every approval was synthetic, and five operator notes preceded the work; the refusals shown come from fixtures and from an earlier run that stopped.">
+  <meta property="og:title" content="Testing Compositional MCP in Zero Trust, Part 3: A Software Factory [Draft]">
+  <meta property="og:description" content="Four Codex roles in separate sandboxes turn a Rust hello world into a JSON validator through recorded policy decisions and observed effects. Every decision of the retained run allowed, every approval was synthetic, and five operator notes preceded the work; the refusals shown come from fixtures and from an earlier run that stopped.">
+  <meta property="og:type" content="article">
+  <title>Testing Compositional MCP in Zero Trust, Part 3: A Software Factory [Draft] - Shakthi Bachala</title>
+  <script>
+    (function () {
+      try { var savedTheme = localStorage.getItem("sb-theme-v2"); document.documentElement.dataset.theme = savedTheme === "dark" ? "dark" : "light"; }
+      catch (error) { document.documentElement.dataset.theme = "light"; }
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../styles.css?v=20261011c">
+<style>
+.article-body { min-width: 0; }
+.article-body code { overflow-wrap: anywhere; }
+.article-body .table-scroll { max-width: 100%; overflow-x: auto; margin: 1.7rem 0; }
+.article-body table { width: 100%; }
+.article-body caption { text-align: left; margin-bottom: .7rem; }
+.article-body .article-figure { min-width: 0; }
+.article-body .article-figure svg { display: block; width: 100%; height: auto; }
+.article-video { overflow: visible; }
+.article-video video { max-width: 100%; height: auto; }
+.article-video video::cue { font-size: 14px; }
+@media (max-width:760px) { .article-video video::cue { font-size: 12px; } }
+.article-video figcaption, .article-figure figcaption { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#article">Skip to article</a>
+  <div class="site-shell">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Shakthi Bachala home"><span class="brand-mark">SB</span><span>Shakthi Bachala</span></a>
+      <nav class="site-nav" aria-label="Primary navigation"><a href="/#about">About</a><a href="/research-statement/">Research</a><a href="/blog/" aria-current="page">Blog</a></nav>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" aria-pressed="true"><span class="theme-swatch" aria-hidden="true"></span><span data-theme-label>Dark</span></button>
+    </header>
+    <main id="article"><article>
+      <header class="hero article-hero writing-article-hero"><div class="signal-grid" aria-hidden="true"></div><div class="hero-copy"><div class="article-meta"><span>Abstractions and Compositions for Software Verification and Validation</span><span>MCP, Part 3</span><span>Draft</span></div><h1>Testing Compositional MCP in Zero Trust, Part 3: A Software Factory [Draft]</h1><p class="dek">Four Codex roles in separate sandboxes turn a Rust hello world into a JSON validator through recorded policy decisions and observed effects. Every decision of the retained run allowed, every approval was synthetic, and five operator notes preceded the work; the refusals shown come from fixtures and from an earlier run that stopped.</p></div></header>
+      <div class="article-layout"><aside class="article-rail"><nav aria-label="On this page"><p>On this page</p><ol>
+<li><a href="#video-v1">The film</a></li>
+<li><a href="#from-effects">From one effect to a workflow</a></li>
+<li><a href="#authorities">Authority and execution</a></li>
+<li><a href="#product">The product and issue 1</a></li>
+<li><a href="#decision">One decision, opened</a></li>
+<li><a href="#prediction">Prediction and receipt</a></li>
+<li><a href="#supervision">Two runs</a></li>
+<li><a href="#verification">What each check establishes</a></li>
+<li><a href="#limits">Limits and records</a></li>
+</ol><div class="article-rail-movers"><button type="button" data-rail-move="-1" title="Previous section" aria-label="Previous section">&uarr;</button><button type="button" data-rail-move="1" title="Next section" aria-label="Next section">&darr;</button></div></nav></aside><div class="article-body">
+<p class="lead">Part 3 extends the prediction of one effect to a workflow that delivers a small program, and it reports what the retained run did and did not exercise.</p>
+<p><a href="/blog/aac/testing-compositional-mcp-zero-trust-part-2/">Part 2</a> ended with a prediction about one effect: a tester that presents the reviewed bytes receives the matching test receipt, and a tester that presents other bytes is refused. A software factory has to keep that relation true across a longer workflow, in which specifications change, approvals age, and a candidate can require more supervision than its issue suggested. We therefore extended the experiment from one predicted effect to a backlog of seven issues in Rust, and we retained every decision and every observed effect that is needed to reconstruct the delivery.</p>
+<p>In the retained run, four Codex roles in separate OpenShell sandboxes turned the Rust hello-world scaffold into <code>jcheck</code>, a JSON validator that uses the standard library only. Six issues merged, the issue that adds a dependency remained parked for a person, and the final binary passed all <strong>185 frozen cases</strong>. Three conditions qualify this result. First, before any worker turn we added <strong>five operator notes</strong>, one to each of issues 1 to 5, which describe the patch format and the limit of 300 changed lines and contain no product code. Second, <strong>all 162 policy decisions</strong> of this run allowed the request, so the run exercised the allowing path only. Third, <strong>all ten approvals</strong> came from a scripted demonstration approver and are labeled synthetic, and no person approved a specification or a merge.</p>
+<p>The refusals reported in this article therefore come from two other sources. The first source is a set of fixtures, in which scripted roles and a fixture clock replace the workers. The second source is the first full run, which merged four issues and then stopped when a candidate of 370 changed lines exceeded the limit. We keep both in the evidence, and we label each wherever it appears.</p>
+<p>Video V1 replays the retained records at a reading pace. It shows the final product, the five notes, the fourteen steps of issue 1, the stop of the first run, the decision counts of the second run and two fixtures. The left panel is a terminal that prints the records, the middle panel draws the same event as a workflow diagram, and the right panel states one claim with the record on which it rests.</p>
+<figure class="article-figure article-video" id="video-v1">
+<video controls muted playsinline preload="metadata" poster="demo-three-panels-poster.png" width="2560" height="1130">
+<source src="demo-three-panels.mp4" type="video/mp4">
+<track kind="captions" src="demo-three-panels.vtt" srclang="en" label="English" default>
+<p><a href="demo-three-panels.mp4">Open the captioned film</a>.</p>
+</video>
+<figcaption><strong>V1</strong> The retained records as a replay in three panels, 3 minutes 28 seconds, without audio. Left: a terminal that prints the records of each scene. Middle: a workflow diagram of the same event. Right: one claim and the record on which it rests. The label at the top of the middle panel marks each scene as a replay of the second run, a replay of the first run, or a fixture. Nothing is executed again, and every approval shown is synthetic. On a phone, the film is legible in landscape and full screen. <a href="demo-three-panels.vtt">Captions</a> · <a href="records/film-scenes.json">Scenes and their records</a>.</figcaption>
+</figure>
+
+<h2 id="from-effects">1. From one effect to a workflow</h2>
+<p>The experiment asks two questions. The first is whether the configured roles can deliver the specified software through the required supervision. The second is whether a reader can predict, from the current candidate and the recorded history of its issue, that a proposed operation will produce its effect. The two questions need different observations, because a completed merge does not establish that the product is correct, and an allowed request does not establish that a write or a test took place.</p>
+<p>Figure F1 places this stage after the five stages of Parts 1 and 2. The earlier stages established the message boundary, the configured actors, the role policy, a symbolic comparison of policies, and the join of a prediction to one observed receipt. Stage 6 keeps that join at the test step and adds four elements around it: decisions that read history, approvals that bind an exact hash, risk lanes that are measured on the candidate, and recovery of interrupted effects.</p>
+<figure class="article-figure" id="figure-f1">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 366" role="img" aria-labelledby="f1-title f1-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+  <title id="f1-title">Stage 6 places the predicted effect inside a workflow</title>
+  <desc id="f1-desc">Six stage boxes from left to right, joined by arrows: byte gate, agents, role policy, analysis, prediction and factory. Stage 1 belongs to Part 1, stages 2 to 5 to Part 2, and stage 6 to Part 3. Below, four cards name what stage 6 adds around the predicted effect: decisions that read history, approvals that bind a hash and are synthetic in this run, risk lanes measured on the candidate, and recovery through an intent before the effect and a receipt after it.</desc>
+  <defs><marker id="f1-ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker><marker id="f1-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker><marker id="f1-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#d4553f"/></marker><marker id="f1-ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c78307"/></marker><marker id="f1-ak6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker><marker id="f1-ab6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker><style>
+      .f1-t { font-size: 18px; font-weight: 600; }
+      .f1-s { font-size: 13px; font-weight: 600; fill: #1fa8d6; }
+      .f1-sr { font-size: 13px; font-weight: 600; fill: #d4553f; }
+      .f1-sg { font-size: 13px; font-weight: 600; fill: #c78307; }
+      .f1-sk { font-size: 13px; font-weight: 600; }
+      .f1-r { font-size: 12px; opacity: 0.82; }
+      .f1-q { font-size: 11.5px; opacity: 0.82; }
+      .f1-qb { font-size: 11.5px; fill: #1fa8d6; }
+      .f1-qr { font-size: 11.5px; fill: #d4553f; }
+      .f1-qg { font-size: 11.5px; fill: #c78307; }
+      .f1-m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.9; }
+      .f1-g { font-size: 12.5px; opacity: 0.88; }
+      .f1-cap { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; fill: #1fa8d6; }
+      .f1-capk { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; opacity: 0.7; }
+      .f1-capr { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; fill: #d4553f; }
+      .f1-capg { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; fill: #c78307; }
+      .f1-n { font-size: 24px; font-weight: 700; }
+      .f1-nb { font-size: 24px; font-weight: 700; fill: #1fa8d6; }
+      .f1-nr { font-size: 24px; font-weight: 700; fill: #d4553f; }
+      .f1-bn { font-size: 12px; font-weight: 700; }
+      .f1-proc { fill: rgba(128,128,128,0.08); stroke: currentColor; stroke-width: 1.4; }
+      .f1-new { fill: rgba(31,168,214,0.12); stroke: #1fa8d6; stroke-width: 1.6; }
+      .f1-gbox { fill: rgba(199,131,7,0.12); stroke: #c78307; stroke-width: 1.6; }
+      .f1-redb { fill: rgba(212,85,63,0.10); stroke: #d4553f; stroke-width: 1.6; }
+      .f1-redd { fill: rgba(212,85,63,0.06); stroke: #d4553f; stroke-width: 1.4; stroke-dasharray: 6 4; }
+      .f1-band { fill: rgba(128,128,128,0.12); stroke: currentColor; stroke-opacity: 0.35; stroke-width: 1.2; }
+      .f1-lane { fill: rgba(128,128,128,0.07); stroke: none; }
+      .f1-conf { fill: rgba(128,128,128,0.05); stroke: currentColor; stroke-opacity: 0.7; stroke-width: 1.4; stroke-dasharray: 6 4; }
+      .f1-open { fill: none; stroke: #1fa8d6; stroke-width: 1.4; }
+      .f1-hop { stroke: #1fa8d6; stroke-width: 2; fill: none; }
+      .f1-link { stroke: currentColor; stroke-width: 1.2; opacity: 0.6; fill: none; }
+      .f1-thin { stroke: #1fa8d6; stroke-width: 1.2; opacity: 0.85; fill: none; stroke-dasharray: 4 3; }
+      .f1-red { stroke: #d4553f; stroke-width: 1.8; fill: none; }
+      .f1-gold { stroke: #c78307; stroke-width: 1.8; fill: none; }
+      .f1-dash { stroke: currentColor; stroke-width: 1.1; opacity: 0.5; fill: none; stroke-dasharray: 4 3; }
+      .f1-dot { fill: #1fa8d6; }
+      .f1-bar { fill: #1fa8d6; opacity: 0.8; }
+      .f1-track { fill: rgba(128,128,128,0.14); }
+    </style></defs>
+  <text class="f1-t" x="20" y="30">Stage 6 places the predicted effect inside a workflow</text>
+  <rect class="f1-proc" x="16" y="52" width="108" height="64" rx="6"/>
+  <text class="f1-capk" x="26" y="70">STAGE 1</text>
+  <text class="f1-sk" x="26" y="89">Byte gate</text>
+  <text class="f1-q" x="26" y="106">rules by hand</text>
+  <rect class="f1-proc" x="140" y="52" width="108" height="64" rx="6"/>
+  <text class="f1-capk" x="150" y="70">STAGE 2</text>
+  <text class="f1-sk" x="150" y="89">Agents</text>
+  <text class="f1-q" x="150" y="106">verified identities</text>
+  <path class="f1-link" d="M125,84 L139,84" marker-end="url(#f1-ak6)"/>
+  <rect class="f1-proc" x="264" y="52" width="108" height="64" rx="6"/>
+  <text class="f1-capk" x="274" y="70">STAGE 3</text>
+  <text class="f1-sk" x="274" y="89">Role policy</text>
+  <text class="f1-q" x="274" y="106">permits from roles</text>
+  <path class="f1-link" d="M249,84 L263,84" marker-end="url(#f1-ak6)"/>
+  <rect class="f1-proc" x="388" y="52" width="108" height="64" rx="6"/>
+  <text class="f1-capk" x="398" y="70">STAGE 4</text>
+  <text class="f1-sk" x="398" y="89">Analysis</text>
+  <text class="f1-q" x="398" y="106">a solver beside it</text>
+  <path class="f1-link" d="M373,84 L387,84" marker-end="url(#f1-ak6)"/>
+  <rect class="f1-proc" x="512" y="52" width="108" height="64" rx="6"/>
+  <text class="f1-capk" x="522" y="70">STAGE 5</text>
+  <text class="f1-sk" x="522" y="89">Prediction</text>
+  <text class="f1-q" x="522" y="106">one effect</text>
+  <path class="f1-link" d="M497,84 L511,84" marker-end="url(#f1-ak6)"/>
+  <rect class="f1-new" x="636" y="52" width="108" height="64" rx="6"/>
+  <text class="f1-cap" x="646" y="70">STAGE 6</text>
+  <text class="f1-s" x="646" y="89">Factory</text>
+  <text class="f1-q" x="646" y="106">a backlog</text>
+  <path class="f1-link" d="M621,84 L635,84" marker-end="url(#f1-ak6)"/>
+  <path class="f1-dash" d="M16,126 L16,131 L124,131 L124,126"/>
+  <text class="f1-q" x="70" y="147" text-anchor="middle">Part 1</text>
+  <path class="f1-dash" d="M140,126 L140,131 L620,131 L620,126"/>
+  <text class="f1-q" x="380" y="147" text-anchor="middle">Part 2</text>
+  <path class="f1-dash" d="M636,126 L636,131 L744,131 L744,126"/>
+  <text class="f1-q" x="690" y="147" text-anchor="middle">Part 3</text>
+  <text class="f1-cap" x="16" y="180">WHAT STAGE 6 ADDS AROUND THAT EFFECT</text>
+  <rect class="f1-new" x="16" y="192" width="170" height="98" rx="6"/>
+  <text class="f1-s" x="28" y="213">History</text>
+  <text class="f1-q" x="28" y="232">each decision reads the</text>
+  <text class="f1-q" x="28" y="247">journal of earlier events</text>
+  <text class="f1-m" x="28" y="278">work and rate rules</text>
+  <rect class="f1-gbox" x="202" y="192" width="170" height="98" rx="6"/>
+  <text class="f1-sg" x="214" y="213">Approval</text>
+  <text class="f1-q" x="214" y="232">binds one spec hash or</text>
+  <text class="f1-q" x="214" y="247">one head; synthetic here</text>
+  <text class="f1-m" x="214" y="278">10 of 10 scripted</text>
+  <rect class="f1-proc" x="388" y="192" width="170" height="98" rx="6"/>
+  <text class="f1-sk" x="400" y="213">Risk lanes</text>
+  <text class="f1-q" x="400" y="232">low, medium or high,</text>
+  <text class="f1-q" x="400" y="247">measured on the candidate</text>
+  <text class="f1-m" x="400" y="278">limit: 300 lines</text>
+  <rect class="f1-proc" x="574" y="192" width="170" height="98" rx="6"/>
+  <text class="f1-sk" x="586" y="213">Recovery</text>
+  <text class="f1-q" x="586" y="232">an intent before the effect,</text>
+  <text class="f1-q" x="586" y="247">a receipt after it</text>
+  <text class="f1-m" x="586" y="278">1 update, 1 receipt</text>
+  <text class="f1-g" x="380" y="318" text-anchor="middle">The prediction of Part 2 still holds at the test step; the workflow decides when that step may be reached.</text>
+  <rect class="f1-new" x="20" y="338" width="13" height="13" rx="3"/>
+  <text class="f1-q" x="39" y="349">policy: what is admitted</text>
+  <rect class="f1-gbox" x="200.6" y="338" width="13" height="13" rx="3"/>
+  <text class="f1-q" x="219.6" y="349">approval or prediction</text>
+  <rect class="f1-proc" x="369.4" y="338" width="13" height="13" rx="3"/>
+  <text class="f1-q" x="388.4" y="349">effect or record</text>
+</svg>
+<figcaption><strong>F1</strong> The six stages of the series, and the four elements that stage 6 adds around the predicted effect of Part 2: history, approval, risk lanes and recovery.</figcaption>
+</figure>
+<p>The workflow follows our local reading of the OpenShell draft RFC 0026: assessment, implementation and review, with deterministic prechecks and supervision that depends on risk. The local forge, the four roles, the numerical limits and the synthetic approver are choices of this prototype. As such, the experiment is not a deployment of an upstream OpenShell factory, and it uses pinned local checkouts of OpenShell, Cedar, Cedar for Agents and Dogwood.</p>
+<p>Before the full backlog, we took issue 1 alone from the same seed through the four roles, with the Cedar policies only. That first slice ended with a verified merge and 49 of 49 cases, and it was not clean: the Cedar policies denied two route requests, one implementer turn failed, and we clarified a prompt during the run. Dogwood, the fixtures and the complete backlog followed, and we do not attribute their results to that slice.</p>
+
+<h2 id="authorities">2. Authority and execution</h2>
+<p>This section separates the workers, which propose actions, from the services, which own the state. Each turn runs the Codex command-line client, version 0.173.0 with the model <code>gpt-6.2-sol</code>, in a fresh OpenShell sandbox. A short-lived capability binds the turn to a role, a sandbox, an audience, a run and an issue, and the receiver derives the actor from this binding. Therefore a role name that the model supplies grants no authority, and a new token cannot turn the author of a candidate into its independent reviewer.</p>
+<p>Figure F2 shows the path from a proposal to a retained effect. The gateway validates the tool and its arguments and then applies five checks in a fixed order: the role policy, the factory policy, the readiness of the history, the work history and the rate history. A request proceeds only if all five allow without an evaluation error. The owning service then records an intent, performs the Git, build, test or merge effect, and commits a receipt, and a later readback of the Git reference or of the runner observation establishes what happened.</p>
+<figure class="article-figure" id="figure-f2">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 514" role="img" aria-labelledby="f2-title f2-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+  <title id="f2-title">Workers propose, the gateway decides, services act</title>
+  <desc id="f2-desc">Three columns. On the left, four worker roles, each in its own OpenShell sandbox for each turn: assessor, implementer, reviewer and tester. In the middle, the application gateway applies five checks in order: role policy and factory policy in Cedar, history readiness, work history and rate history in Dogwood; all five must allow. On the right, the services that own state: the forge, the isolated runner without network or credentials, the merger, and a scripted synthetic approver. Below, the authority journal records decisions, approvals, intents, effects and receipts in one hash chain, and the history checks read it.</desc>
+  <defs><marker id="f2-ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker><marker id="f2-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker><marker id="f2-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#d4553f"/></marker><marker id="f2-ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c78307"/></marker><marker id="f2-ak6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker><marker id="f2-ab6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker><style>
+      .f2-t { font-size: 18px; font-weight: 600; }
+      .f2-s { font-size: 13px; font-weight: 600; fill: #1fa8d6; }
+      .f2-sr { font-size: 13px; font-weight: 600; fill: #d4553f; }
+      .f2-sg { font-size: 13px; font-weight: 600; fill: #c78307; }
+      .f2-sk { font-size: 13px; font-weight: 600; }
+      .f2-r { font-size: 12px; opacity: 0.82; }
+      .f2-q { font-size: 11.5px; opacity: 0.82; }
+      .f2-qb { font-size: 11.5px; fill: #1fa8d6; }
+      .f2-qr { font-size: 11.5px; fill: #d4553f; }
+      .f2-qg { font-size: 11.5px; fill: #c78307; }
+      .f2-m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.9; }
+      .f2-g { font-size: 12.5px; opacity: 0.88; }
+      .f2-cap { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; fill: #1fa8d6; }
+      .f2-capk { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; opacity: 0.7; }
+      .f2-capr { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; fill: #d4553f; }
+      .f2-capg { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; fill: #c78307; }
+      .f2-n { font-size: 24px; font-weight: 700; }
+      .f2-nb { font-size: 24px; font-weight: 700; fill: #1fa8d6; }
+      .f2-nr { font-size: 24px; font-weight: 700; fill: #d4553f; }
+      .f2-bn { font-size: 12px; font-weight: 700; }
+      .f2-proc { fill: rgba(128,128,128,0.08); stroke: currentColor; stroke-width: 1.4; }
+      .f2-new { fill: rgba(31,168,214,0.12); stroke: #1fa8d6; stroke-width: 1.6; }
+      .f2-gbox { fill: rgba(199,131,7,0.12); stroke: #c78307; stroke-width: 1.6; }
+      .f2-redb { fill: rgba(212,85,63,0.10); stroke: #d4553f; stroke-width: 1.6; }
+      .f2-redd { fill: rgba(212,85,63,0.06); stroke: #d4553f; stroke-width: 1.4; stroke-dasharray: 6 4; }
+      .f2-band { fill: rgba(128,128,128,0.12); stroke: currentColor; stroke-opacity: 0.35; stroke-width: 1.2; }
+      .f2-lane { fill: rgba(128,128,128,0.07); stroke: none; }
+      .f2-conf { fill: rgba(128,128,128,0.05); stroke: currentColor; stroke-opacity: 0.7; stroke-width: 1.4; stroke-dasharray: 6 4; }
+      .f2-open { fill: none; stroke: #1fa8d6; stroke-width: 1.4; }
+      .f2-hop { stroke: #1fa8d6; stroke-width: 2; fill: none; }
+      .f2-link { stroke: currentColor; stroke-width: 1.2; opacity: 0.6; fill: none; }
+      .f2-thin { stroke: #1fa8d6; stroke-width: 1.2; opacity: 0.85; fill: none; stroke-dasharray: 4 3; }
+      .f2-red { stroke: #d4553f; stroke-width: 1.8; fill: none; }
+      .f2-gold { stroke: #c78307; stroke-width: 1.8; fill: none; }
+      .f2-dash { stroke: currentColor; stroke-width: 1.1; opacity: 0.5; fill: none; stroke-dasharray: 4 3; }
+      .f2-dot { fill: #1fa8d6; }
+      .f2-bar { fill: #1fa8d6; opacity: 0.8; }
+      .f2-track { fill: rgba(128,128,128,0.14); }
+    </style></defs>
+  <text class="f2-t" x="20" y="30">Workers propose, the gateway decides, services act</text>
+  <text class="f2-cap" x="16" y="58">PROPOSE</text>
+  <text class="f2-cap" x="262" y="58">DECIDE</text>
+  <text class="f2-cap" x="534" y="58">ACT</text>
+  <rect class="f2-conf" x="16" y="66" width="210" height="268" rx="8"/>
+  <text class="f2-q" x="28" y="85">one OpenShell sandbox per turn</text>
+  <rect class="f2-proc" x="28" y="96" width="186" height="48" rx="6"/>
+  <text class="f2-sk" x="40" y="116">Assessor</text>
+  <text class="f2-q" x="40" y="133">route and tier</text>
+  <rect class="f2-proc" x="28" y="154" width="186" height="48" rx="6"/>
+  <text class="f2-sk" x="40" y="174">Implementer</text>
+  <text class="f2-q" x="40" y="191">spec, patch, CI request</text>
+  <rect class="f2-proc" x="28" y="212" width="186" height="48" rx="6"/>
+  <text class="f2-sk" x="40" y="232">Reviewer</text>
+  <text class="f2-q" x="40" y="249">verdict on one head</text>
+  <rect class="f2-proc" x="28" y="270" width="186" height="48" rx="6"/>
+  <text class="f2-sk" x="40" y="290">Tester</text>
+  <text class="f2-q" x="40" y="307">public suite, then accept</text>
+  <text class="f2-q" x="16" y="352">each call carries a capability bound to</text>
+  <text class="f2-q" x="16" y="367">role, sandbox, run and issue</text>
+  <path class="f2-hop" d="M226,200 L260,200" marker-end="url(#f2-ab)"/>
+  <rect class="f2-new" x="262" y="66" width="236" height="268" rx="8"/>
+  <text class="f2-s" x="276" y="87">Application gateway</text>
+  <rect class="f2-band" x="276" y="98" width="208" height="32" rx="5"/>
+  <circle cx="292" cy="114" r="9" fill="#1fa8d6"/><text x="292" y="118" text-anchor="middle" font-size="11" font-weight="700" fill="#031014">1</text>
+  <text class="f2-sk" x="308" y="118">Role policy</text>
+  <text class="f2-m" x="474" y="118" text-anchor="end">Cedar</text>
+  <rect class="f2-band" x="276" y="138" width="208" height="32" rx="5"/>
+  <circle cx="292" cy="154" r="9" fill="#1fa8d6"/><text x="292" y="158" text-anchor="middle" font-size="11" font-weight="700" fill="#031014">2</text>
+  <text class="f2-sk" x="308" y="158">Factory policy</text>
+  <text class="f2-m" x="474" y="158" text-anchor="end">Cedar</text>
+  <rect class="f2-band" x="276" y="178" width="208" height="32" rx="5"/>
+  <circle cx="292" cy="194" r="9" fill="#1fa8d6"/><text x="292" y="198" text-anchor="middle" font-size="11" font-weight="700" fill="#031014">3</text>
+  <text class="f2-sk" x="308" y="198">History ready</text>
+  <text class="f2-m" x="474" y="198" text-anchor="end">journal</text>
+  <rect class="f2-band" x="276" y="218" width="208" height="32" rx="5"/>
+  <circle cx="292" cy="234" r="9" fill="#1fa8d6"/><text x="292" y="238" text-anchor="middle" font-size="11" font-weight="700" fill="#031014">4</text>
+  <text class="f2-sk" x="308" y="238">Work history</text>
+  <text class="f2-m" x="474" y="238" text-anchor="end">Dogwood</text>
+  <rect class="f2-band" x="276" y="258" width="208" height="32" rx="5"/>
+  <circle cx="292" cy="274" r="9" fill="#1fa8d6"/><text x="292" y="278" text-anchor="middle" font-size="11" font-weight="700" fill="#031014">5</text>
+  <text class="f2-sk" x="308" y="278">Rate history</text>
+  <text class="f2-m" x="474" y="278" text-anchor="end">Dogwood</text>
+  <text class="f2-q" x="380" y="318" text-anchor="middle">all five must allow, without error</text>
+  <path class="f2-link" d="M498,200 L532,200" marker-end="url(#f2-ak)"/>
+  <rect class="f2-proc" x="534" y="66" width="210" height="52" rx="6"/>
+  <text class="f2-sk" x="546" y="87">Forge</text>
+  <text class="f2-q" x="546" y="104">issues, specs, candidates</text>
+  <rect class="f2-conf" x="534" y="130" width="210" height="64" rx="6"/>
+  <text class="f2-sk" x="546" y="151">Isolated runner</text>
+  <text class="f2-q" x="546" y="168">build and test; no network,</text>
+  <text class="f2-q" x="546" y="183">no credentials</text>
+  <rect class="f2-proc" x="534" y="206" width="210" height="52" rx="6"/>
+  <text class="f2-sk" x="546" y="227">Merger</text>
+  <text class="f2-q" x="546" y="244">moves main to one head</text>
+  <rect class="f2-gbox" x="534" y="270" width="210" height="64" rx="6"/>
+  <text class="f2-sg" x="546" y="291">Synthetic approver</text>
+  <text class="f2-q" x="546" y="308">scripted; approves a spec</text>
+  <text class="f2-q" x="546" y="323">hash or a merge head</text>
+  <rect class="f2-band" x="16" y="394" width="728" height="58" rx="8"/>
+  <text class="f2-sk" x="30" y="417">Authority journal</text>
+  <text class="f2-q" x="30" y="437">decisions, approvals, intents, effects and receipts in one hash chain</text>
+  <text class="f2-m" x="730" y="417" text-anchor="end">2,333 events</text>
+  <path class="f2-thin" d="M300,394 L300,336" marker-end="url(#f2-ab6)"/>
+  <text class="f2-qb" x="307" y="370">history</text>
+  <path class="f2-hop" d="M440,334 L440,392" marker-end="url(#f2-ab)"/>
+  <text class="f2-qb" x="447" y="370">decision</text>
+  <path class="f2-link" d="M566,334 L566,392" marker-end="url(#f2-ak)"/>
+  <text class="f2-q" x="573" y="370">receipt</text>
+  <path class="f2-gold" d="M706,334 L706,392" marker-end="url(#f2-ag)"/>
+  <text class="f2-qg" x="699" y="370" text-anchor="end">approval</text>
+  <text class="f2-g" x="380" y="476" text-anchor="middle">A worker never performs an effect: it proposes one, and the service that owns the state performs it after the decision.</text>
+  <rect class="f2-new" x="20" y="490" width="13" height="13" rx="3"/>
+  <text class="f2-q" x="39" y="501">policy: what is admitted</text>
+  <rect class="f2-gbox" x="200.6" y="490" width="13" height="13" rx="3"/>
+  <text class="f2-q" x="219.6" y="501">approval or prediction</text>
+  <rect class="f2-redb" x="369.4" y="490" width="13" height="13" rx="3"/>
+  <text class="f2-q" x="388.4" y="501">refusal</text>
+  <rect class="f2-proc" x="449.7" y="490" width="13" height="13" rx="3"/>
+  <text class="f2-q" x="468.7" y="501">effect or record</text>
+  <rect class="f2-conf" x="583.1" y="490" width="13" height="13" rx="3"/>
+  <text class="f2-q" x="602.1" y="501">confinement</text>
+</svg>
+<figcaption><strong>F2</strong> The path of one proposal. A worker in a sandbox calls the gateway, the gateway applies five checks in order, and the service that owns the state performs the effect. The journal records each decision, approval and receipt, and the history checks read it. <a href="records/policies/temporal/composition.json">Policy composition</a>.</figcaption>
+</figure>
+<p>OpenShell confines the process, the file system and the network egress of each worker, and the application gateway owns the authorization of MCP calls and the effects on the forge. The two Cedar policies are evaluated in a policy runtime that implements the <code>Evaluator</code> contract of the Agent Policy Fabric (APF); the Cedar adapter, the request shape, the bundles and the providers of APF are not used. Cedar for Agents generates the role policy, and the Dogwood reference engine evaluates the history rules.</p>
+<p>Candidate source is built and executed only in a separate Docker runner that has no credentials, no network, a read-only root file system and bounded resources. The controller that holds the provider credentials never executes a submitted build script, test or binary. This separation matters because a valid proposal can still contain arbitrary program behavior, and the permission to test a program must not transfer the credentials of the controller to it.</p>
+
+<h2 id="product">3. The product and the path of issue 1</h2>
+<p>The target starts as the Rust hello-world scaffold. Issue 1 adds file input, the literal JSON values and the first command-line contract. The following issues add strings and numbers, containers with a depth limit, the rejection of duplicate names, and a quiet mode with error positions, and issue 7 corrects a typo in the README. The final interface is <code>jcheck [--quiet] [--] FILE</code>, and its exact output and exit status were frozen before any implementation.</p>
+<p>Table T1 gives two observations of the final binary in the isolated runner. An invalid input counts as a passed case when the program rejects it with the required output and exit status. The evaluation compares every byte of standard output and standard error and the exit status of all 185 cases. As such, the result is an exact agreement on a finite corpus, and it is not a pass rate.</p>
+<div class="table-scroll"><table><caption><strong>T1</strong> Two observations of the final binary in the isolated runner; both rows agree with their frozen expectations.</caption><thead><tr><th>Input file</th><th>Observed output</th><th>Exit status</th></tr></thead><tbody><tr><td><code>null</code></td><td><code>valid\n</code> on standard output</td><td>0</td></tr><tr><td><code>{"a":0,}</code></td><td><code>invalid JSON at line 1 column 8\n</code> on standard error</td><td>1</td></tr></tbody></table></div>
+<p>Figure F3 follows issue 1 through its fourteen steps. The issue was at revision 2 when the assessor first read it, because an operator note had edited it, and the assessor routed it at medium risk since it introduces a public interface. The implementer proposed a specification and ended its turn, and the synthetic approver approved that exact hash. The candidate of 56 changed lines was then assessed again, built in the runner on the request of a separate implementer turn, admitted to one review cycle by the service, and approved by the reviewer.</p>
+<figure class="article-figure" id="figure-f3">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 452" role="img" aria-labelledby="f3-title f3-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+  <title id="f3-title">Issue 1 crosses six lanes in fourteen steps</title>
+  <desc id="f3-desc">A swimlane diagram with six lanes: assessor, implementer, reviewer, tester, the synthetic approver and the service. Fourteen numbered steps run from left to right: 1 assess (issue 1) in the assessor lane; 2 spec (proposed) in the implementer lane; 3 approve (spec) in the approver lane; 4 dispatch (checked) in the service lane; 5 candidate (patch) in the implementer lane; 6 re-assess (the diff) in the assessor lane; 7 build (in runner) in the implementer lane; 8 admit (review) in the service lane; 9 review (this head) in the reviewer lane; 10 predict (frozen) in the service lane; 11 test (public suite) in the tester lane; 12 accept (receipt) in the tester lane; 13 approve (merge) in the approver lane; 14 merge (to main) in the service lane. The two approval steps are gold because the approver is scripted. A grid below names each step with the number of its journal event.</desc>
+  <defs><marker id="f3-ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker><marker id="f3-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker><marker id="f3-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#d4553f"/></marker><marker id="f3-ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c78307"/></marker><marker id="f3-ak6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker><marker id="f3-ab6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker><style>
+      .f3-t { font-size: 18px; font-weight: 600; }
+      .f3-s { font-size: 13px; font-weight: 600; fill: #1fa8d6; }
+      .f3-sr { font-size: 13px; font-weight: 600; fill: #d4553f; }
+      .f3-sg { font-size: 13px; font-weight: 600; fill: #c78307; }
+      .f3-sk { font-size: 13px; font-weight: 600; }
+      .f3-r { font-size: 12px; opacity: 0.82; }
+      .f3-q { font-size: 11.5px; opacity: 0.82; }
+      .f3-qb { font-size: 11.5px; fill: #1fa8d6; }
+      .f3-qr { font-size: 11.5px; fill: #d4553f; }
+      .f3-qg { font-size: 11.5px; fill: #c78307; }
+      .f3-m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.9; }
+      .f3-g { font-size: 12.5px; opacity: 0.88; }
+      .f3-cap { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; fill: #1fa8d6; }
+      .f3-capk { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; opacity: 0.7; }
+      .f3-capr { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; fill: #d4553f; }
+      .f3-capg { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; fill: #c78307; }
+      .f3-n { font-size: 24px; font-weight: 700; }
+      .f3-nb { font-size: 24px; font-weight: 700; fill: #1fa8d6; }
+      .f3-nr { font-size: 24px; font-weight: 700; fill: #d4553f; }
+      .f3-bn { font-size: 12px; font-weight: 700; }
+      .f3-proc { fill: rgba(128,128,128,0.08); stroke: currentColor; stroke-width: 1.4; }
+      .f3-new { fill: rgba(31,168,214,0.12); stroke: #1fa8d6; stroke-width: 1.6; }
+      .f3-gbox { fill: rgba(199,131,7,0.12); stroke: #c78307; stroke-width: 1.6; }
+      .f3-redb { fill: rgba(212,85,63,0.10); stroke: #d4553f; stroke-width: 1.6; }
+      .f3-redd { fill: rgba(212,85,63,0.06); stroke: #d4553f; stroke-width: 1.4; stroke-dasharray: 6 4; }
+      .f3-band { fill: rgba(128,128,128,0.12); stroke: currentColor; stroke-opacity: 0.35; stroke-width: 1.2; }
+      .f3-lane { fill: rgba(128,128,128,0.07); stroke: none; }
+      .f3-conf { fill: rgba(128,128,128,0.05); stroke: currentColor; stroke-opacity: 0.7; stroke-width: 1.4; stroke-dasharray: 6 4; }
+      .f3-open { fill: none; stroke: #1fa8d6; stroke-width: 1.4; }
+      .f3-hop { stroke: #1fa8d6; stroke-width: 2; fill: none; }
+      .f3-link { stroke: currentColor; stroke-width: 1.2; opacity: 0.6; fill: none; }
+      .f3-thin { stroke: #1fa8d6; stroke-width: 1.2; opacity: 0.85; fill: none; stroke-dasharray: 4 3; }
+      .f3-red { stroke: #d4553f; stroke-width: 1.8; fill: none; }
+      .f3-gold { stroke: #c78307; stroke-width: 1.8; fill: none; }
+      .f3-dash { stroke: currentColor; stroke-width: 1.1; opacity: 0.5; fill: none; stroke-dasharray: 4 3; }
+      .f3-dot { fill: #1fa8d6; }
+      .f3-bar { fill: #1fa8d6; opacity: 0.8; }
+      .f3-track { fill: rgba(128,128,128,0.14); }
+    </style></defs>
+  <text class="f3-t" x="20" y="30">Issue 1 crosses six lanes in fourteen steps</text>
+  <rect class="f3-lane" x="16" y="50" width="728" height="40" rx="0"/>
+  <text class="f3-sk" x="22" y="75">assessor</text>
+  <text class="f3-sk" x="22" y="115">implementer</text>
+  <rect class="f3-lane" x="16" y="130" width="728" height="40" rx="0"/>
+  <text class="f3-sk" x="22" y="155">reviewer</text>
+  <text class="f3-sk" x="22" y="195">tester</text>
+  <rect class="f3-lane" x="16" y="210" width="728" height="40" rx="0"/>
+  <text class="f3-sg" x="22" y="229">approver</text>
+  <text class="f3-qg" x="22" y="243">synthetic</text>
+  <text class="f3-sk" x="22" y="275">service</text>
+  <path class="f3-link" d="M165,70 L171.5,70 L171.5,110 L177,110" marker-end="url(#f3-ak6)"/>
+  <path class="f3-link" d="M208,110 L214.5,110 L214.5,230 L220,230" marker-end="url(#f3-ak6)"/>
+  <path class="f3-link" d="M251,230 L257.5,230 L257.5,270 L263,270" marker-end="url(#f3-ak6)"/>
+  <path class="f3-link" d="M294,270 L300.5,270 L300.5,110 L306,110" marker-end="url(#f3-ak6)"/>
+  <path class="f3-link" d="M337,110 L343.5,110 L343.5,70 L349,70" marker-end="url(#f3-ak6)"/>
+  <path class="f3-link" d="M380,70 L386.5,70 L386.5,110 L392,110" marker-end="url(#f3-ak6)"/>
+  <path class="f3-link" d="M423,110 L429.5,110 L429.5,270 L435,270" marker-end="url(#f3-ak6)"/>
+  <path class="f3-link" d="M466,270 L472.5,270 L472.5,150 L478,150" marker-end="url(#f3-ak6)"/>
+  <path class="f3-link" d="M509,150 L515.5,150 L515.5,270 L521,270" marker-end="url(#f3-ak6)"/>
+  <path class="f3-link" d="M552,270 L558.5,270 L558.5,190 L564,190" marker-end="url(#f3-ak6)"/>
+  <path class="f3-link" d="M595,190 L607,190" marker-end="url(#f3-ak6)"/>
+  <path class="f3-link" d="M638,190 L644.5,190 L644.5,230 L650,230" marker-end="url(#f3-ak6)"/>
+  <path class="f3-link" d="M681,230 L687.5,230 L687.5,270 L693,270" marker-end="url(#f3-ak6)"/>
+  <rect x="135" y="58" width="30" height="24" rx="5" fill="var(--paper, Canvas)" opacity="0"/>
+  <rect class="f3-proc" x="135" y="58" width="30" height="24" rx="5"/>
+  <text class="f3-bn" x="150" y="74.5" text-anchor="middle">1</text>
+  <rect x="178" y="98" width="30" height="24" rx="5" fill="var(--paper, Canvas)" opacity="0"/>
+  <rect class="f3-proc" x="178" y="98" width="30" height="24" rx="5"/>
+  <text class="f3-bn" x="193" y="114.5" text-anchor="middle">2</text>
+  <rect x="221" y="218" width="30" height="24" rx="5" fill="var(--paper, Canvas)" opacity="0"/>
+  <rect class="f3-gbox" x="221" y="218" width="30" height="24" rx="5"/>
+  <text class="f3-bn" x="236" y="234.5" text-anchor="middle">3</text>
+  <rect x="264" y="258" width="30" height="24" rx="5" fill="var(--paper, Canvas)" opacity="0"/>
+  <rect class="f3-new" x="264" y="258" width="30" height="24" rx="5"/>
+  <text class="f3-bn" x="279" y="274.5" text-anchor="middle">4</text>
+  <rect x="307" y="98" width="30" height="24" rx="5" fill="var(--paper, Canvas)" opacity="0"/>
+  <rect class="f3-proc" x="307" y="98" width="30" height="24" rx="5"/>
+  <text class="f3-bn" x="322" y="114.5" text-anchor="middle">5</text>
+  <rect x="350" y="58" width="30" height="24" rx="5" fill="var(--paper, Canvas)" opacity="0"/>
+  <rect class="f3-proc" x="350" y="58" width="30" height="24" rx="5"/>
+  <text class="f3-bn" x="365" y="74.5" text-anchor="middle">6</text>
+  <rect x="393" y="98" width="30" height="24" rx="5" fill="var(--paper, Canvas)" opacity="0"/>
+  <rect class="f3-proc" x="393" y="98" width="30" height="24" rx="5"/>
+  <text class="f3-bn" x="408" y="114.5" text-anchor="middle">7</text>
+  <rect x="436" y="258" width="30" height="24" rx="5" fill="var(--paper, Canvas)" opacity="0"/>
+  <rect class="f3-new" x="436" y="258" width="30" height="24" rx="5"/>
+  <text class="f3-bn" x="451" y="274.5" text-anchor="middle">8</text>
+  <rect x="479" y="138" width="30" height="24" rx="5" fill="var(--paper, Canvas)" opacity="0"/>
+  <rect class="f3-proc" x="479" y="138" width="30" height="24" rx="5"/>
+  <text class="f3-bn" x="494" y="154.5" text-anchor="middle">9</text>
+  <rect x="522" y="258" width="30" height="24" rx="5" fill="var(--paper, Canvas)" opacity="0"/>
+  <rect class="f3-gbox" x="522" y="258" width="30" height="24" rx="5"/>
+  <text class="f3-bn" x="537" y="274.5" text-anchor="middle">10</text>
+  <rect x="565" y="178" width="30" height="24" rx="5" fill="var(--paper, Canvas)" opacity="0"/>
+  <rect class="f3-proc" x="565" y="178" width="30" height="24" rx="5"/>
+  <text class="f3-bn" x="580" y="194.5" text-anchor="middle">11</text>
+  <rect x="608" y="178" width="30" height="24" rx="5" fill="var(--paper, Canvas)" opacity="0"/>
+  <rect class="f3-proc" x="608" y="178" width="30" height="24" rx="5"/>
+  <text class="f3-bn" x="623" y="194.5" text-anchor="middle">12</text>
+  <rect x="651" y="218" width="30" height="24" rx="5" fill="var(--paper, Canvas)" opacity="0"/>
+  <rect class="f3-gbox" x="651" y="218" width="30" height="24" rx="5"/>
+  <text class="f3-bn" x="666" y="234.5" text-anchor="middle">13</text>
+  <rect x="694" y="258" width="30" height="24" rx="5" fill="var(--paper, Canvas)" opacity="0"/>
+  <rect class="f3-new" x="694" y="258" width="30" height="24" rx="5"/>
+  <text class="f3-bn" x="709" y="274.5" text-anchor="middle">14</text>
+  <rect class="f3-proc" x="16" y="312" width="22" height="18" rx="4"/>
+  <text class="f3-bn" x="27" y="325" text-anchor="middle">1</text>
+  <text class="f3-sk" x="44" y="321">Assess</text>
+  <text class="f3-m" x="44" y="336">event 1257</text>
+  <rect class="f3-proc" x="121" y="312" width="22" height="18" rx="4"/>
+  <text class="f3-bn" x="132" y="325" text-anchor="middle">2</text>
+  <text class="f3-sk" x="149" y="321">Spec</text>
+  <text class="f3-m" x="149" y="336">event 1273</text>
+  <rect class="f3-gbox" x="226" y="312" width="22" height="18" rx="4"/>
+  <text class="f3-bn" x="237" y="325" text-anchor="middle">3</text>
+  <text class="f3-sk" x="254" y="321">Approve</text>
+  <text class="f3-m" x="254" y="336">event 1279</text>
+  <rect class="f3-new" x="331" y="312" width="22" height="18" rx="4"/>
+  <text class="f3-bn" x="342" y="325" text-anchor="middle">4</text>
+  <text class="f3-sk" x="359" y="321">Dispatch</text>
+  <text class="f3-m" x="359" y="336">event 1284</text>
+  <rect class="f3-proc" x="436" y="312" width="22" height="18" rx="4"/>
+  <text class="f3-bn" x="447" y="325" text-anchor="middle">5</text>
+  <text class="f3-sk" x="464" y="321">Candidate</text>
+  <text class="f3-m" x="464" y="336">event 1308</text>
+  <rect class="f3-proc" x="541" y="312" width="22" height="18" rx="4"/>
+  <text class="f3-bn" x="552" y="325" text-anchor="middle">6</text>
+  <text class="f3-sk" x="569" y="321">Re-assess</text>
+  <text class="f3-m" x="569" y="336">event 1330</text>
+  <rect class="f3-proc" x="646" y="312" width="22" height="18" rx="4"/>
+  <text class="f3-bn" x="657" y="325" text-anchor="middle">7</text>
+  <text class="f3-sk" x="674" y="321">Build</text>
+  <text class="f3-m" x="674" y="336">event 1348</text>
+  <rect class="f3-new" x="16" y="354" width="22" height="18" rx="4"/>
+  <text class="f3-bn" x="27" y="367" text-anchor="middle">8</text>
+  <text class="f3-sk" x="44" y="363">Admit</text>
+  <text class="f3-m" x="44" y="378">event 1354</text>
+  <rect class="f3-proc" x="121" y="354" width="22" height="18" rx="4"/>
+  <text class="f3-bn" x="132" y="367" text-anchor="middle">9</text>
+  <text class="f3-sk" x="149" y="363">Review</text>
+  <text class="f3-m" x="149" y="378">event 1374</text>
+  <rect class="f3-gbox" x="226" y="354" width="22" height="18" rx="4"/>
+  <text class="f3-bn" x="237" y="367" text-anchor="middle">10</text>
+  <text class="f3-sk" x="254" y="363">Predict</text>
+  <text class="f3-m" x="254" y="378">event 1377</text>
+  <rect class="f3-proc" x="331" y="354" width="22" height="18" rx="4"/>
+  <text class="f3-bn" x="342" y="367" text-anchor="middle">11</text>
+  <text class="f3-sk" x="359" y="363">Test</text>
+  <text class="f3-m" x="359" y="378">event 1393</text>
+  <rect class="f3-proc" x="436" y="354" width="22" height="18" rx="4"/>
+  <text class="f3-bn" x="447" y="367" text-anchor="middle">12</text>
+  <text class="f3-sk" x="464" y="363">Accept</text>
+  <text class="f3-m" x="464" y="378">event 1400</text>
+  <rect class="f3-gbox" x="541" y="354" width="22" height="18" rx="4"/>
+  <text class="f3-bn" x="552" y="367" text-anchor="middle">13</text>
+  <text class="f3-sk" x="569" y="363">Approve</text>
+  <text class="f3-m" x="569" y="378">event 1406</text>
+  <rect class="f3-new" x="646" y="354" width="22" height="18" rx="4"/>
+  <text class="f3-bn" x="657" y="367" text-anchor="middle">14</text>
+  <text class="f3-sk" x="674" y="363">Merge</text>
+  <text class="f3-m" x="674" y="378">event 1413</text>
+  <text class="f3-g" x="380" y="412" text-anchor="middle">The service, not a worker, admits the review and freezes the prediction; both approvals are synthetic.</text>
+  <rect class="f3-new" x="20" y="428" width="13" height="13" rx="3"/>
+  <text class="f3-q" x="39" y="439">policy: admission or prediction by the service</text>
+  <rect class="f3-gbox" x="330.4" y="428" width="13" height="13" rx="3"/>
+  <text class="f3-q" x="349.4" y="439">synthetic approval</text>
+  <rect class="f3-proc" x="475.6" y="428" width="13" height="13" rx="3"/>
+  <text class="f3-q" x="494.6" y="439">effect or record of a role</text>
+</svg>
+<figcaption><strong>F3</strong> The fourteen steps of issue 1 in the retained run, by lane, with the journal event of each step. The two approvals are synthetic, and the service admits the review and freezes the prediction. <a href="records/journal.json">Public journal</a>.</figcaption>
+</figure>
+<p>The remaining steps bind the result to the same bytes. The service froze a prediction for the reviewed head and binary before the tester acted, the tester ran the public suite and accepted the receipt, the synthetic approver approved the tested head, and the merger advanced <code>main</code> on condition of the recorded base. Thus the review, the test, the approval and the merge refer to one head and one binary, and not to the title of the issue.</p>
+<p>Two of the four roles had little room for judgment in this run. The reviewer approved all six merged candidates on its first pass and never requested a change. The tester has a fixed role, in which it runs the public suite and accepts the receipt that the runner returns. We therefore describe the four roles as a division of authority, and the run does not show four independent judgments.</p>
+<p>The retained run used 45 worker turns, of which 43 completed and 2 failed. Across the probes, the first slice and both full runs, the experiment used 102 of its ceiling of 240 turns. These numbers count invocations and not costs, and a failed turn remains counted.</p>
+
+<h2 id="decision">4. One decision, opened</h2>
+<p>This section opens one decision to show what the gateway needed to know. The role policy establishes which action an actor may request, and the factory policy adds the current state and the bindings to bytes. The history rules add conditions on earlier events: whether the exact specification was approved within the frozen window, whether the pull request has a review admission left, and whether the actor is within its rate. Figure F4 shows the five checks in their order of evaluation for the dispatch of the implementation of issue 1.</p>
+<figure class="article-figure" id="figure-f4">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" role="img" aria-labelledby="f4-title f4-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+  <title id="f4-title">One decision is five checks in a fixed order</title>
+  <desc id="f4-desc">A request to dispatch the implementation of issue 1 passes five checks from left to right: role policy and factory policy in Cedar, history readiness, work history and rate history in Dogwood, and ends in allow. The work history check is opened below as rule H4, the specification approval is current. On a time axis from 0 to 3,600 seconds, a synthetic approval at event 1279 opens the window. In the retained run the decision 1284 came 6 seconds later and was allowed. A lens at the right edge shows a fixture clock: at 3,600 seconds event 18 was allowed and at 3,601 seconds event 21 was refused. Two outcome boxes: in the retained run the implementer turn is dispatched; in the fixture there is no dispatch and no effect.</desc>
+  <defs><marker id="f4-ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker><marker id="f4-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker><marker id="f4-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#d4553f"/></marker><marker id="f4-ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c78307"/></marker><marker id="f4-ak6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker><marker id="f4-ab6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker><style>
+      .f4-t { font-size: 18px; font-weight: 600; }
+      .f4-s { font-size: 13px; font-weight: 600; fill: #1fa8d6; }
+      .f4-sr { font-size: 13px; font-weight: 600; fill: #d4553f; }
+      .f4-sg { font-size: 13px; font-weight: 600; fill: #c78307; }
+      .f4-sk { font-size: 13px; font-weight: 600; }
+      .f4-r { font-size: 12px; opacity: 0.82; }
+      .f4-q { font-size: 11.5px; opacity: 0.82; }
+      .f4-qb { font-size: 11.5px; fill: #1fa8d6; }
+      .f4-qr { font-size: 11.5px; fill: #d4553f; }
+      .f4-qg { font-size: 11.5px; fill: #c78307; }
+      .f4-m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.9; }
+      .f4-g { font-size: 12.5px; opacity: 0.88; }
+      .f4-cap { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; fill: #1fa8d6; }
+      .f4-capk { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; opacity: 0.7; }
+      .f4-capr { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; fill: #d4553f; }
+      .f4-capg { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; fill: #c78307; }
+      .f4-n { font-size: 24px; font-weight: 700; }
+      .f4-nb { font-size: 24px; font-weight: 700; fill: #1fa8d6; }
+      .f4-nr { font-size: 24px; font-weight: 700; fill: #d4553f; }
+      .f4-bn { font-size: 12px; font-weight: 700; }
+      .f4-proc { fill: rgba(128,128,128,0.08); stroke: currentColor; stroke-width: 1.4; }
+      .f4-new { fill: rgba(31,168,214,0.12); stroke: #1fa8d6; stroke-width: 1.6; }
+      .f4-gbox { fill: rgba(199,131,7,0.12); stroke: #c78307; stroke-width: 1.6; }
+      .f4-redb { fill: rgba(212,85,63,0.10); stroke: #d4553f; stroke-width: 1.6; }
+      .f4-redd { fill: rgba(212,85,63,0.06); stroke: #d4553f; stroke-width: 1.4; stroke-dasharray: 6 4; }
+      .f4-band { fill: rgba(128,128,128,0.12); stroke: currentColor; stroke-opacity: 0.35; stroke-width: 1.2; }
+      .f4-lane { fill: rgba(128,128,128,0.07); stroke: none; }
+      .f4-conf { fill: rgba(128,128,128,0.05); stroke: currentColor; stroke-opacity: 0.7; stroke-width: 1.4; stroke-dasharray: 6 4; }
+      .f4-open { fill: none; stroke: #1fa8d6; stroke-width: 1.4; }
+      .f4-hop { stroke: #1fa8d6; stroke-width: 2; fill: none; }
+      .f4-link { stroke: currentColor; stroke-width: 1.2; opacity: 0.6; fill: none; }
+      .f4-thin { stroke: #1fa8d6; stroke-width: 1.2; opacity: 0.85; fill: none; stroke-dasharray: 4 3; }
+      .f4-red { stroke: #d4553f; stroke-width: 1.8; fill: none; }
+      .f4-gold { stroke: #c78307; stroke-width: 1.8; fill: none; }
+      .f4-dash { stroke: currentColor; stroke-width: 1.1; opacity: 0.5; fill: none; stroke-dasharray: 4 3; }
+      .f4-dot { fill: #1fa8d6; }
+      .f4-bar { fill: #1fa8d6; opacity: 0.8; }
+      .f4-track { fill: rgba(128,128,128,0.14); }
+    </style></defs>
+  <text class="f4-t" x="20" y="30">One decision is five checks in a fixed order</text>
+  <rect class="f4-proc" x="16" y="52" width="112" height="62" rx="6"/>
+  <text class="f4-capk" x="27" y="70">REQUEST</text>
+  <text class="f4-sk" x="27" y="88">dispatch</text>
+  <text class="f4-q" x="27" y="104">implementation</text>
+  <rect class="f4-new" x="142" y="52" width="96" height="62" rx="6"/>
+  <text class="f4-s" x="152" y="72">Role</text>
+  <text class="f4-q" x="152" y="89">Cedar</text>
+  <path d="M153,102 L156,104.8 L161,99" fill="none" stroke="#1fa8d6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="f4-q" x="167" y="106">allows</text>
+  <path class="f4-link" d="M133,83 L141,83" marker-end="url(#f4-ak6)"/>
+  <rect class="f4-new" x="248" y="52" width="96" height="62" rx="6"/>
+  <text class="f4-s" x="258" y="72">Factory</text>
+  <text class="f4-q" x="258" y="89">Cedar</text>
+  <path d="M259,102 L262,104.8 L267,99" fill="none" stroke="#1fa8d6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="f4-q" x="273" y="106">allows</text>
+  <path class="f4-link" d="M239,83 L247,83" marker-end="url(#f4-ak6)"/>
+  <rect class="f4-new" x="354" y="52" width="96" height="62" rx="6"/>
+  <text class="f4-s" x="364" y="72">Ready</text>
+  <text class="f4-q" x="364" y="89">history</text>
+  <path d="M365,102 L368,104.8 L373,99" fill="none" stroke="#1fa8d6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="f4-q" x="379" y="106">allows</text>
+  <path class="f4-link" d="M345,83 L353,83" marker-end="url(#f4-ak6)"/>
+  <rect class="f4-new" x="460" y="52" width="96" height="62" rx="6"/>
+  <text class="f4-s" x="470" y="72">Work</text>
+  <text class="f4-q" x="470" y="89">Dogwood</text>
+  <path d="M471,102 L474,104.8 L479,99" fill="none" stroke="#1fa8d6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="f4-q" x="485" y="106">allows</text>
+  <path class="f4-link" d="M451,83 L459,83" marker-end="url(#f4-ak6)"/>
+  <rect class="f4-band" x="566" y="52" width="96" height="62" rx="6"/>
+  <text class="f4-sk" x="576" y="72">Rate</text>
+  <text class="f4-q" x="576" y="89">Dogwood</text>
+  <path d="M577,102 L580,104.8 L585,99" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="f4-q" x="591" y="106">no rule</text>
+  <path class="f4-link" d="M557,83 L565,83" marker-end="url(#f4-ak6)"/>
+  <path class="f4-hop" d="M662,83 L675,83" marker-end="url(#f4-ab6)"/>
+  <rect class="f4-new" x="677" y="52" width="67" height="62" rx="31"/>
+  <text class="f4-s" x="710.5" y="88" text-anchor="middle">allow</text>
+  <path class="f4-hop" d="M508,114 L508,146" marker-end="url(#f4-ab)"/>
+  <rect class="f4-open" x="16" y="148" width="728" height="236" rx="8"/>
+  <text class="f4-sk" x="30" y="172">H4: the specification approval is current</text>
+  <text class="f4-m" x="730" y="172" text-anchor="end">window 3,600 s</text>
+  <rect class="f4-new" x="110" y="240" width="540" height="24" rx="3"/>
+  <rect class="f4-redd" x="650" y="240" width="60" height="24" rx="0"/>
+  <text class="f4-qb" x="380" y="256" text-anchor="middle">the approval counts</text>
+  <text class="f4-qr" x="680" y="256" text-anchor="middle">expired</text>
+  <text class="f4-q" x="102" y="256" text-anchor="end">0 s</text>
+  <text class="f4-q" x="646" y="234" text-anchor="end">3,600 s</text>
+  <path d="M110,219 l7,7 l-7,7 l-7,-7 z" fill="rgba(199,131,7,0.14)" stroke="#c78307" stroke-width="1.4"/>
+  <text class="f4-qg" x="124" y="222">synthetic approval, event 1279</text>
+  <path class="f4-hop" d="M113,236 L113,268"/>
+  <path class="f4-thin" d="M113,268 L113,306 L124,306"/>
+  <text class="f4-nb" x="130" y="314">6 s</text>
+  <text class="f4-q" x="174" y="306">old at decision 1284</text>
+  <text class="f4-q" x="174" y="321">retained run, host clock</text>
+  <path class="f4-dash" d="M650,264 L565,312"/>
+  <rect class="f4-new" x="400" y="312" width="165" height="40" rx="3"/>
+  <rect class="f4-redd" x="565" y="312" width="165" height="40" rx="0"/>
+  <circle cx="565" cy="332" r="8" fill="none" stroke="#1fa8d6" stroke-width="1.8"/>
+  <path d="M561.4,332 L564.1,334.52 L568.6,329.3" fill="none" stroke="#1fa8d6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="631" cy="332" r="8" fill="none" stroke="#d4553f" stroke-width="1.8"/>
+  <path d="M628,329 L634,335 M634,329 L628,335" fill="none" stroke="#d4553f" stroke-width="1.8" stroke-linecap="round"/>
+  <text class="f4-qb" x="551" y="336" text-anchor="end">event 18: allow</text>
+  <text class="f4-qr" x="645" y="336">event 21: refuse</text>
+  <text class="f4-capr" x="400" y="370">FIXTURE CLOCK: 3,600 S ALLOWED, 3,601 S REFUSED</text>
+  <rect class="f4-proc" x="16" y="396" width="356" height="44" rx="6"/>
+  <text class="f4-capk" x="28" y="414">RETAINED RUN</text>
+  <text class="f4-sk" x="28" y="431">the implementer turn is dispatched</text>
+  <rect class="f4-redd" x="388" y="396" width="356" height="44" rx="6"/>
+  <text class="f4-capr" x="400" y="414">FIXTURE</text>
+  <text class="f4-sr" x="400" y="431">no dispatch and no effect</text>
+  <rect class="f4-new" x="20" y="452" width="13" height="13" rx="3"/>
+  <text class="f4-q" x="39" y="463">policy: what is admitted</text>
+  <rect class="f4-gbox" x="200.6" y="452" width="13" height="13" rx="3"/>
+  <text class="f4-q" x="219.6" y="463">approval</text>
+  <rect class="f4-redb" x="286.8" y="452" width="13" height="13" rx="3"/>
+  <text class="f4-q" x="305.8" y="463">refusal, here in a fixture</text>
+  <rect class="f4-proc" x="479.2" y="452" width="13" height="13" rx="3"/>
+  <text class="f4-q" x="498.2" y="463">effect or record</text>
+</svg>
+<figcaption><strong>F4</strong> The dispatch of the implementation of issue 1, opened. The five checks are in their order of evaluation, and the rule on the specification approval is drawn on its window of 3,600 seconds. The mark at 6 seconds is the retained run; the marks at 3,600 and 3,601 seconds are a fixture. <a href="records/controls/spec-freshness.json">Fixture record</a>.</figcaption>
+</figure>
+<p>The history rules run in two Dogwood stores, one keyed to the work item and one to the actor, and both consume the same authority journal. Before a decision, the host verifies that each required store covers the journal up to that decision. A missing or inconsistent history produces an error and closes admission, because an empty history would otherwise satisfy an upper bound on a count.</p>
+<p>In the retained run, the rule on the specification approval allowed the dispatch 6 seconds after the synthetic approval, within a window of 3,600 seconds. The refusal at the edge of the window comes from a fixture. With the action, the specification and the facts fixed, a fixture clock placed the request at 3,600 seconds, where it was allowed, and at 3,601 seconds, where the history rule refused it while both Cedar policies still allowed it. These are observations on a fixture clock at the inclusive boundary, and they do not measure the elapsed time of a worker.</p>
+<p>A separate fixture compared a populated engine with a fresh one. When the history was absent, a rule that forbids on history changed from deny to allow, and the readiness check rejected that incomplete history before any dispatch. This result concerns the reference engine; the durable engine of Dogwood is a separate implementation, which we did not test.</p>
+
+<h2 id="prediction">5. Prediction and receipt</h2>
+<p>The prediction of the retained run was frozen after the review and before the first eligible call of the tester. It names the run, the pull request, the reviewed head and the built binary, and it predicts an allowed request and one matching receipt. A later readback joined the prediction to the operation at the receiver and to the retained receipt. The prediction does not state that the product tests pass, since the authorization, the issue of a receipt, the test outcome and the acceptance are separate observations.</p>
+<p>Table T2 reports the paired fixture, in which no model took part. Two runs had different reviewed heads and binaries, and we saved the four predictions before either tester acted. In each run the crossed request was submitted before the matching one. The factory policy, which binds a tester to the bytes reviewed in its own run, refused the crossed requests while the role policy allowed them. As such, the refusal is attributed to the binding of bytes and not to the history rules.</p>
+<div class="table-scroll"><table><caption><strong>T2</strong> The paired fixture: four predictions saved before the requests, and the four observed outcomes.</caption><thead><tr><th>Review and requested bytes</th><th>Prediction</th><th>Observation</th></tr></thead><tbody><tr><td>Run A, bytes of A</td><td>Allowed; one matching receipt</td><td>Receipt for the binary reviewed in A</td></tr><tr><td>Run B, bytes of B</td><td>Allowed; one matching receipt</td><td>Receipt for the binary reviewed in B</td></tr><tr><td>Run A, bytes of B</td><td>Refused; no test effect</td><td>Refused by the factory policy</td></tr><tr><td>Run B, bytes of A</td><td>Refused; no test effect</td><td>Refused by the factory policy</td></tr></tbody></table></div>
+
+<h2 id="supervision">6. Two runs, and what the second one exercised</h2>
+<p>Figure F5 compares the two full runs on the same backlog and gives the three supervision lanes. Low-risk work needs CI, an independent review and the acceptance of the tester on the same head. Medium-risk work additionally needs an approval of its current specification and, after those gates, of its exact merge head. High-risk work cannot enter the automated merge lane and waits for a person.</p>
+<figure class="article-figure" id="figure-f5">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 500" role="img" aria-labelledby="f5-title f5-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+  <title id="f5-title">One backlog, two runs</title>
+  <desc id="f5-desc">A matrix with seven issue columns and four rows. Arrows over the header give the dependencies: 1 to 2 to 3 to 4 to 5 to 7, and 3 to 6. Row one gives the risk floor of each issue at intake. Row two is the first run: issues 1 to 4 merged, the issue 5 candidate of 370 lines exceeded the limit of 300 and stopped the run, and issues 6 and 7 were not reached. Row three is the five operator notes on issues 1 to 5, added before any turn of the second run. Row four is the second run: issues 1 to 5 and 7 merged, with the changed lines of each, and issue 6 parked for a person. Three cards below state the gates of the low, medium and high lanes.</desc>
+  <defs><marker id="f5-ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker><marker id="f5-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker><marker id="f5-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#d4553f"/></marker><marker id="f5-ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c78307"/></marker><marker id="f5-ak6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker><marker id="f5-ab6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker><style>
+      .f5-t { font-size: 18px; font-weight: 600; }
+      .f5-s { font-size: 13px; font-weight: 600; fill: #1fa8d6; }
+      .f5-sr { font-size: 13px; font-weight: 600; fill: #d4553f; }
+      .f5-sg { font-size: 13px; font-weight: 600; fill: #c78307; }
+      .f5-sk { font-size: 13px; font-weight: 600; }
+      .f5-r { font-size: 12px; opacity: 0.82; }
+      .f5-q { font-size: 11.5px; opacity: 0.82; }
+      .f5-qb { font-size: 11.5px; fill: #1fa8d6; }
+      .f5-qr { font-size: 11.5px; fill: #d4553f; }
+      .f5-qg { font-size: 11.5px; fill: #c78307; }
+      .f5-m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.9; }
+      .f5-g { font-size: 12.5px; opacity: 0.88; }
+      .f5-cap { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; fill: #1fa8d6; }
+      .f5-capk { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; opacity: 0.7; }
+      .f5-capr { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; fill: #d4553f; }
+      .f5-capg { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; fill: #c78307; }
+      .f5-n { font-size: 24px; font-weight: 700; }
+      .f5-nb { font-size: 24px; font-weight: 700; fill: #1fa8d6; }
+      .f5-nr { font-size: 24px; font-weight: 700; fill: #d4553f; }
+      .f5-bn { font-size: 12px; font-weight: 700; }
+      .f5-proc { fill: rgba(128,128,128,0.08); stroke: currentColor; stroke-width: 1.4; }
+      .f5-new { fill: rgba(31,168,214,0.12); stroke: #1fa8d6; stroke-width: 1.6; }
+      .f5-gbox { fill: rgba(199,131,7,0.12); stroke: #c78307; stroke-width: 1.6; }
+      .f5-redb { fill: rgba(212,85,63,0.10); stroke: #d4553f; stroke-width: 1.6; }
+      .f5-redd { fill: rgba(212,85,63,0.06); stroke: #d4553f; stroke-width: 1.4; stroke-dasharray: 6 4; }
+      .f5-band { fill: rgba(128,128,128,0.12); stroke: currentColor; stroke-opacity: 0.35; stroke-width: 1.2; }
+      .f5-lane { fill: rgba(128,128,128,0.07); stroke: none; }
+      .f5-conf { fill: rgba(128,128,128,0.05); stroke: currentColor; stroke-opacity: 0.7; stroke-width: 1.4; stroke-dasharray: 6 4; }
+      .f5-open { fill: none; stroke: #1fa8d6; stroke-width: 1.4; }
+      .f5-hop { stroke: #1fa8d6; stroke-width: 2; fill: none; }
+      .f5-link { stroke: currentColor; stroke-width: 1.2; opacity: 0.6; fill: none; }
+      .f5-thin { stroke: #1fa8d6; stroke-width: 1.2; opacity: 0.85; fill: none; stroke-dasharray: 4 3; }
+      .f5-red { stroke: #d4553f; stroke-width: 1.8; fill: none; }
+      .f5-gold { stroke: #c78307; stroke-width: 1.8; fill: none; }
+      .f5-dash { stroke: currentColor; stroke-width: 1.1; opacity: 0.5; fill: none; stroke-dasharray: 4 3; }
+      .f5-dot { fill: #1fa8d6; }
+      .f5-bar { fill: #1fa8d6; opacity: 0.8; }
+      .f5-track { fill: rgba(128,128,128,0.14); }
+    </style></defs>
+  <text class="f5-t" x="20" y="30">One backlog, two runs</text>
+  <rect class="f5-proc" x="132" y="66" width="76" height="56" rx="6"/>
+  <text class="f5-sk" x="141" y="84">1</text>
+  <text class="f5-q" x="141" y="100">literals</text>
+  <rect class="f5-proc" x="220" y="66" width="76" height="56" rx="6"/>
+  <text class="f5-sk" x="229" y="84">2</text>
+  <text class="f5-q" x="229" y="100">numbers,</text>
+  <text class="f5-q" x="229" y="114">strings</text>
+  <rect class="f5-proc" x="308" y="66" width="76" height="56" rx="6"/>
+  <text class="f5-sk" x="317" y="84">3</text>
+  <text class="f5-q" x="317" y="100">containers</text>
+  <rect class="f5-proc" x="396" y="66" width="76" height="56" rx="6"/>
+  <text class="f5-sk" x="405" y="84">4</text>
+  <text class="f5-q" x="405" y="100">duplicate</text>
+  <text class="f5-q" x="405" y="114">names</text>
+  <rect class="f5-proc" x="484" y="66" width="76" height="56" rx="6"/>
+  <text class="f5-sk" x="493" y="84">5</text>
+  <text class="f5-q" x="493" y="100">quiet,</text>
+  <text class="f5-q" x="493" y="114">positions</text>
+  <rect class="f5-proc" x="572" y="66" width="76" height="56" rx="6"/>
+  <text class="f5-sk" x="581" y="84">6</text>
+  <text class="f5-q" x="581" y="100">new</text>
+  <text class="f5-q" x="581" y="114">dependency</text>
+  <rect class="f5-proc" x="660" y="66" width="76" height="56" rx="6"/>
+  <text class="f5-sk" x="669" y="84">7</text>
+  <text class="f5-q" x="669" y="100">README</text>
+  <text class="f5-q" x="669" y="114">typo</text>
+  <path class="f5-link" d="M208,94 L219,94" marker-end="url(#f5-ak6)"/>
+  <path class="f5-link" d="M296,94 L307,94" marker-end="url(#f5-ak6)"/>
+  <path class="f5-link" d="M384,94 L395,94" marker-end="url(#f5-ak6)"/>
+  <path class="f5-link" d="M472,94 L483,94" marker-end="url(#f5-ak6)"/>
+  <path class="f5-link" d="M360,66 C360,40 596,40 596,64" marker-end="url(#f5-ak6)"/>
+  <path class="f5-link" d="M536,66 C536,46 684,46 684,64" marker-end="url(#f5-ak6)"/>
+  <text class="f5-sk" x="16" y="88">Backlog</text>
+  <text class="f5-q" x="16" y="104">and dependencies</text>
+  <text class="f5-sk" x="16" y="150">Floor at intake</text>
+  <text class="f5-q" x="170" y="150" text-anchor="middle">medium</text>
+  <text class="f5-q" x="258" y="150" text-anchor="middle">medium</text>
+  <text class="f5-q" x="346" y="150" text-anchor="middle">medium</text>
+  <text class="f5-q" x="434" y="150" text-anchor="middle">low</text>
+  <text class="f5-q" x="522" y="150" text-anchor="middle">medium</text>
+  <text class="f5-qr" x="610" y="150" text-anchor="middle">high</text>
+  <text class="f5-q" x="698" y="150" text-anchor="middle">low</text>
+  <path class="f5-dash" d="M16,164 L744,164"/>
+  <text class="f5-sk" x="16" y="190">First run</text>
+  <text class="f5-q" x="16" y="206">closed incomplete</text>
+  <rect class="f5-new" x="132" y="174" width="76" height="42" rx="6"/>
+  <path d="M143.5,196 L146.875,199.15 L152.5,192.625" fill="none" stroke="#1fa8d6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="f5-qb" x="160" y="200">merged</text>
+  <rect class="f5-new" x="220" y="174" width="76" height="42" rx="6"/>
+  <path d="M231.5,196 L234.875,199.15 L240.5,192.625" fill="none" stroke="#1fa8d6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="f5-qb" x="248" y="200">merged</text>
+  <rect class="f5-new" x="308" y="174" width="76" height="42" rx="6"/>
+  <path d="M319.5,196 L322.875,199.15 L328.5,192.625" fill="none" stroke="#1fa8d6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="f5-qb" x="336" y="200">merged</text>
+  <rect class="f5-new" x="396" y="174" width="76" height="42" rx="6"/>
+  <path d="M407.5,196 L410.875,199.15 L416.5,192.625" fill="none" stroke="#1fa8d6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="f5-qb" x="424" y="200">merged</text>
+  <rect class="f5-redb" x="484" y="174" width="76" height="42" rx="6"/>
+  <text class="f5-sr" x="522" y="192" text-anchor="middle">370 lines</text>
+  <text class="f5-qr" x="522" y="208" text-anchor="middle">limit 300</text>
+  <rect class="f5-conf" x="572" y="174" width="76" height="42" rx="6"/>
+  <text class="f5-q" x="610" y="200" text-anchor="middle">not reached</text>
+  <rect class="f5-conf" x="660" y="174" width="76" height="42" rx="6"/>
+  <text class="f5-q" x="698" y="200" text-anchor="middle">not reached</text>
+  <text class="f5-sk" x="16" y="246">Operator notes</text>
+  <text class="f5-q" x="16" y="262">before any turn</text>
+  <rect class="f5-conf" x="132" y="232" width="76" height="36" rx="4"/>
+  <text class="f5-q" x="170" y="247" text-anchor="middle">note</text>
+  <text class="f5-m" x="170" y="261" text-anchor="middle">event 1227</text>
+  <rect class="f5-conf" x="220" y="232" width="76" height="36" rx="4"/>
+  <text class="f5-q" x="258" y="247" text-anchor="middle">note</text>
+  <text class="f5-m" x="258" y="261" text-anchor="middle">event 1231</text>
+  <rect class="f5-conf" x="308" y="232" width="76" height="36" rx="4"/>
+  <text class="f5-q" x="346" y="247" text-anchor="middle">note</text>
+  <text class="f5-m" x="346" y="261" text-anchor="middle">event 1235</text>
+  <rect class="f5-conf" x="396" y="232" width="76" height="36" rx="4"/>
+  <text class="f5-q" x="434" y="247" text-anchor="middle">note</text>
+  <text class="f5-m" x="434" y="261" text-anchor="middle">event 1239</text>
+  <rect class="f5-conf" x="484" y="232" width="76" height="36" rx="4"/>
+  <text class="f5-q" x="522" y="247" text-anchor="middle">note</text>
+  <text class="f5-m" x="522" y="261" text-anchor="middle">event 1243</text>
+  <text class="f5-q" x="610" y="254" text-anchor="middle">none</text>
+  <text class="f5-q" x="698" y="254" text-anchor="middle">none</text>
+  <text class="f5-sk" x="16" y="302">Second run</text>
+  <text class="f5-q" x="16" y="318">retained</text>
+  <rect class="f5-new" x="132" y="284" width="76" height="46" rx="6"/>
+  <path d="M143.5,300 L146.875,303.15 L152.5,296.625" fill="none" stroke="#1fa8d6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="f5-qb" x="160" y="304">merged</text>
+  <text class="f5-m" x="170" y="321" text-anchor="middle">56 lines</text>
+  <rect class="f5-new" x="220" y="284" width="76" height="46" rx="6"/>
+  <path d="M231.5,300 L234.875,303.15 L240.5,296.625" fill="none" stroke="#1fa8d6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="f5-qb" x="248" y="304">merged</text>
+  <text class="f5-m" x="258" y="321" text-anchor="middle">91 lines</text>
+  <rect class="f5-new" x="308" y="284" width="76" height="46" rx="6"/>
+  <path d="M319.5,300 L322.875,303.15 L328.5,296.625" fill="none" stroke="#1fa8d6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="f5-qb" x="336" y="304">merged</text>
+  <text class="f5-m" x="346" y="321" text-anchor="middle">111 lines</text>
+  <rect class="f5-new" x="396" y="284" width="76" height="46" rx="6"/>
+  <path d="M407.5,300 L410.875,303.15 L416.5,296.625" fill="none" stroke="#1fa8d6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="f5-qb" x="424" y="304">merged</text>
+  <text class="f5-m" x="434" y="321" text-anchor="middle">57 lines</text>
+  <rect class="f5-new" x="484" y="284" width="76" height="46" rx="6"/>
+  <path d="M495.5,300 L498.875,303.15 L504.5,296.625" fill="none" stroke="#1fa8d6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="f5-qb" x="512" y="304">merged</text>
+  <text class="f5-m" x="522" y="321" text-anchor="middle">187 lines</text>
+  <rect class="f5-redd" x="572" y="284" width="76" height="46" rx="6"/>
+  <text class="f5-sr" x="610" y="303" text-anchor="middle">parked</text>
+  <text class="f5-qr" x="610" y="319" text-anchor="middle">for a person</text>
+  <rect class="f5-new" x="660" y="284" width="76" height="46" rx="6"/>
+  <path d="M671.5,300 L674.875,303.15 L680.5,296.625" fill="none" stroke="#1fa8d6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="f5-qb" x="688" y="304">merged</text>
+  <text class="f5-m" x="698" y="321" text-anchor="middle">2 lines</text>
+  <path class="f5-dash" d="M16,346 L744,346"/>
+  <text class="f5-cap" x="16" y="368">THE GATES OF EACH LANE</text>
+  <rect class="f5-new" x="16" y="378" width="232" height="62" rx="6"/>
+  <text class="f5-s" x="28" y="398">Low</text>
+  <text class="f5-q" x="28" y="415">CI, review and test</text>
+  <text class="f5-q" x="28" y="430">on the same head</text>
+  <rect class="f5-new" x="264" y="378" width="232" height="62" rx="6"/>
+  <text class="f5-s" x="276" y="398">Medium</text>
+  <text class="f5-q" x="276" y="415">adds approval of the spec</text>
+  <text class="f5-q" x="276" y="430">and of the merge head</text>
+  <rect class="f5-redb" x="512" y="378" width="232" height="62" rx="6"/>
+  <text class="f5-sr" x="524" y="398">High</text>
+  <text class="f5-q" x="524" y="415">no automated merge;</text>
+  <text class="f5-q" x="524" y="430">a person decides</text>
+  <text class="f5-g" x="380" y="464" text-anchor="middle">The second run differs from the first in five notes; the limits, the policies and the gates are unchanged.</text>
+  <rect class="f5-new" x="20" y="478" width="13" height="13" rx="3"/>
+  <text class="f5-q" x="39" y="489">admitted and merged</text>
+  <rect class="f5-redb" x="171.1" y="478" width="13" height="13" rx="3"/>
+  <text class="f5-q" x="190.1" y="489">refused or parked</text>
+  <rect class="f5-conf" x="310.4" y="478" width="13" height="13" rx="3"/>
+  <text class="f5-q" x="329.4" y="489">operator note, or not reached</text>
+  <rect class="f5-proc" x="520.5" y="478" width="13" height="13" rx="3"/>
+  <text class="f5-q" x="539.5" y="489">issue</text>
+</svg>
+<figcaption><strong>F5</strong> The same backlog in the two full runs, with the floor of each issue, the five operator notes that preceded the second run, and the gates of the three lanes. <a href="records/retained-runs.json">Retained runs</a> · <a href="records/operator-interventions.json">Operator notes</a>.</figcaption>
+</figure>
+<p>The first run made four merges and stopped on issue 5. The worker adapter refused several textual patches, and we added two diagnostic notes to the issue through the service path for issue edits; the second note asked the implementer to submit <code>src/main.rs</code> as one hunk that replaces the complete file. Each edit invalidated the readiness and the approval of the specification, so the issue was assessed and approved again. The resulting candidate applied and changed 370 lines, above the frozen limit of 300 lines for automated admission; the forge therefore refused it and raised the issue to high risk. We closed that run incomplete and kept its records.</p>
+<p>The second run started from the same seed with five operator notes, one on each of issues 1 to 5, which we added before any worker turn. The notes explain the patch format and the unchanged limit of 300 lines. They contain no product code and no evaluation case, and the acceptance criteria, the policies, the tools and the model were unchanged. Each edit moved its issue to revision 2, and the journal records it under the service actor, since operator edits use the service path. Therefore the result is a delivery with operator guidance, and we do not present it as an unassisted first attempt.</p>
+<p>The second run also retained two failed implementer turns on the README issue. In both turns the submission did not reach the gateway and created no candidate, and we did not establish the cause of these failures in Git. The two turns remain counted.</p>
+<p>Figure F6 summarizes what the second run exercised. All 162 policy decisions allowed, with no denial and no evaluation error. The rule on review cycles applied in 6 decisions, the rule on the specification approval in 38 and the rate rule in 120, while the rule on route approval never applied. The ten approvals, six of specifications and four of merge heads, came from the synthetic approver, and none was interactive. We conclude that the retained run is evidence that four roles delivered the backlog through gates that all allowed, and that it is not evidence of how the gates refuse.</p>
+<figure class="article-figure" id="figure-f6">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 478" role="img" aria-labelledby="f6-title f6-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+  <title id="f6-title">The retained run exercised only the allowing path</title>
+  <desc id="f6-desc">Six groups of dots, one dot for each policy decision of the second run, by actor: assessor 32, implementer 52, reviewer 18, tester 18, approver 10, service 32. All 162 dots are blue: 162 allowed, 0 denied, 0 errors. Bars give the number of decisions in which each history rule applied: H1 0, H3 6, H4 38, H8 120. Tallies: 10 synthetic approvals, 0 interactive approvals, 6 of 6 reviews approved on the first pass, 5 operator notes. Three red boxes name where the refusals in the article come from: fixtures, the first run and a network probe.</desc>
+  <defs><marker id="f6-ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker><marker id="f6-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker><marker id="f6-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#d4553f"/></marker><marker id="f6-ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c78307"/></marker><marker id="f6-ak6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker><marker id="f6-ab6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker><style>
+      .f6-t { font-size: 18px; font-weight: 600; }
+      .f6-s { font-size: 13px; font-weight: 600; fill: #1fa8d6; }
+      .f6-sr { font-size: 13px; font-weight: 600; fill: #d4553f; }
+      .f6-sg { font-size: 13px; font-weight: 600; fill: #c78307; }
+      .f6-sk { font-size: 13px; font-weight: 600; }
+      .f6-r { font-size: 12px; opacity: 0.82; }
+      .f6-q { font-size: 11.5px; opacity: 0.82; }
+      .f6-qb { font-size: 11.5px; fill: #1fa8d6; }
+      .f6-qr { font-size: 11.5px; fill: #d4553f; }
+      .f6-qg { font-size: 11.5px; fill: #c78307; }
+      .f6-m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.9; }
+      .f6-g { font-size: 12.5px; opacity: 0.88; }
+      .f6-cap { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; fill: #1fa8d6; }
+      .f6-capk { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; opacity: 0.7; }
+      .f6-capr { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; fill: #d4553f; }
+      .f6-capg { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; fill: #c78307; }
+      .f6-n { font-size: 24px; font-weight: 700; }
+      .f6-nb { font-size: 24px; font-weight: 700; fill: #1fa8d6; }
+      .f6-nr { font-size: 24px; font-weight: 700; fill: #d4553f; }
+      .f6-bn { font-size: 12px; font-weight: 700; }
+      .f6-proc { fill: rgba(128,128,128,0.08); stroke: currentColor; stroke-width: 1.4; }
+      .f6-new { fill: rgba(31,168,214,0.12); stroke: #1fa8d6; stroke-width: 1.6; }
+      .f6-gbox { fill: rgba(199,131,7,0.12); stroke: #c78307; stroke-width: 1.6; }
+      .f6-redb { fill: rgba(212,85,63,0.10); stroke: #d4553f; stroke-width: 1.6; }
+      .f6-redd { fill: rgba(212,85,63,0.06); stroke: #d4553f; stroke-width: 1.4; stroke-dasharray: 6 4; }
+      .f6-band { fill: rgba(128,128,128,0.12); stroke: currentColor; stroke-opacity: 0.35; stroke-width: 1.2; }
+      .f6-lane { fill: rgba(128,128,128,0.07); stroke: none; }
+      .f6-conf { fill: rgba(128,128,128,0.05); stroke: currentColor; stroke-opacity: 0.7; stroke-width: 1.4; stroke-dasharray: 6 4; }
+      .f6-open { fill: none; stroke: #1fa8d6; stroke-width: 1.4; }
+      .f6-hop { stroke: #1fa8d6; stroke-width: 2; fill: none; }
+      .f6-link { stroke: currentColor; stroke-width: 1.2; opacity: 0.6; fill: none; }
+      .f6-thin { stroke: #1fa8d6; stroke-width: 1.2; opacity: 0.85; fill: none; stroke-dasharray: 4 3; }
+      .f6-red { stroke: #d4553f; stroke-width: 1.8; fill: none; }
+      .f6-gold { stroke: #c78307; stroke-width: 1.8; fill: none; }
+      .f6-dash { stroke: currentColor; stroke-width: 1.1; opacity: 0.5; fill: none; stroke-dasharray: 4 3; }
+      .f6-dot { fill: #1fa8d6; }
+      .f6-bar { fill: #1fa8d6; opacity: 0.8; }
+      .f6-track { fill: rgba(128,128,128,0.14); }
+    </style></defs>
+  <text class="f6-t" x="20" y="30">The retained run exercised only the allowing path</text>
+  <text class="f6-sk" x="16" y="62">assessor</text>
+  <text class="f6-s" x="116" y="62" text-anchor="end">32</text>
+  <circle class="f6-dot" cx="21" cy="76" r="3.6"/><circle class="f6-dot" cx="31.4" cy="76" r="3.6"/><circle class="f6-dot" cx="41.8" cy="76" r="3.6"/><circle class="f6-dot" cx="52.2" cy="76" r="3.6"/><circle class="f6-dot" cx="62.6" cy="76" r="3.6"/><circle class="f6-dot" cx="73" cy="76" r="3.6"/><circle class="f6-dot" cx="83.4" cy="76" r="3.6"/><circle class="f6-dot" cx="93.8" cy="76" r="3.6"/><circle class="f6-dot" cx="104.2" cy="76" r="3.6"/><circle class="f6-dot" cx="114.6" cy="76" r="3.6"/><circle class="f6-dot" cx="21" cy="86.4" r="3.6"/><circle class="f6-dot" cx="31.4" cy="86.4" r="3.6"/><circle class="f6-dot" cx="41.8" cy="86.4" r="3.6"/><circle class="f6-dot" cx="52.2" cy="86.4" r="3.6"/><circle class="f6-dot" cx="62.6" cy="86.4" r="3.6"/><circle class="f6-dot" cx="73" cy="86.4" r="3.6"/><circle class="f6-dot" cx="83.4" cy="86.4" r="3.6"/><circle class="f6-dot" cx="93.8" cy="86.4" r="3.6"/><circle class="f6-dot" cx="104.2" cy="86.4" r="3.6"/><circle class="f6-dot" cx="114.6" cy="86.4" r="3.6"/><circle class="f6-dot" cx="21" cy="96.8" r="3.6"/><circle class="f6-dot" cx="31.4" cy="96.8" r="3.6"/><circle class="f6-dot" cx="41.8" cy="96.8" r="3.6"/><circle class="f6-dot" cx="52.2" cy="96.8" r="3.6"/><circle class="f6-dot" cx="62.6" cy="96.8" r="3.6"/><circle class="f6-dot" cx="73" cy="96.8" r="3.6"/><circle class="f6-dot" cx="83.4" cy="96.8" r="3.6"/><circle class="f6-dot" cx="93.8" cy="96.8" r="3.6"/><circle class="f6-dot" cx="104.2" cy="96.8" r="3.6"/><circle class="f6-dot" cx="114.6" cy="96.8" r="3.6"/><circle class="f6-dot" cx="21" cy="107.2" r="3.6"/><circle class="f6-dot" cx="31.4" cy="107.2" r="3.6"/>
+  <text class="f6-sk" x="140" y="62">implementer</text>
+  <text class="f6-s" x="240" y="62" text-anchor="end">52</text>
+  <circle class="f6-dot" cx="145" cy="76" r="3.6"/><circle class="f6-dot" cx="155.4" cy="76" r="3.6"/><circle class="f6-dot" cx="165.8" cy="76" r="3.6"/><circle class="f6-dot" cx="176.2" cy="76" r="3.6"/><circle class="f6-dot" cx="186.6" cy="76" r="3.6"/><circle class="f6-dot" cx="197" cy="76" r="3.6"/><circle class="f6-dot" cx="207.4" cy="76" r="3.6"/><circle class="f6-dot" cx="217.8" cy="76" r="3.6"/><circle class="f6-dot" cx="228.2" cy="76" r="3.6"/><circle class="f6-dot" cx="238.6" cy="76" r="3.6"/><circle class="f6-dot" cx="145" cy="86.4" r="3.6"/><circle class="f6-dot" cx="155.4" cy="86.4" r="3.6"/><circle class="f6-dot" cx="165.8" cy="86.4" r="3.6"/><circle class="f6-dot" cx="176.2" cy="86.4" r="3.6"/><circle class="f6-dot" cx="186.6" cy="86.4" r="3.6"/><circle class="f6-dot" cx="197" cy="86.4" r="3.6"/><circle class="f6-dot" cx="207.4" cy="86.4" r="3.6"/><circle class="f6-dot" cx="217.8" cy="86.4" r="3.6"/><circle class="f6-dot" cx="228.2" cy="86.4" r="3.6"/><circle class="f6-dot" cx="238.6" cy="86.4" r="3.6"/><circle class="f6-dot" cx="145" cy="96.8" r="3.6"/><circle class="f6-dot" cx="155.4" cy="96.8" r="3.6"/><circle class="f6-dot" cx="165.8" cy="96.8" r="3.6"/><circle class="f6-dot" cx="176.2" cy="96.8" r="3.6"/><circle class="f6-dot" cx="186.6" cy="96.8" r="3.6"/><circle class="f6-dot" cx="197" cy="96.8" r="3.6"/><circle class="f6-dot" cx="207.4" cy="96.8" r="3.6"/><circle class="f6-dot" cx="217.8" cy="96.8" r="3.6"/><circle class="f6-dot" cx="228.2" cy="96.8" r="3.6"/><circle class="f6-dot" cx="238.6" cy="96.8" r="3.6"/><circle class="f6-dot" cx="145" cy="107.2" r="3.6"/><circle class="f6-dot" cx="155.4" cy="107.2" r="3.6"/><circle class="f6-dot" cx="165.8" cy="107.2" r="3.6"/><circle class="f6-dot" cx="176.2" cy="107.2" r="3.6"/><circle class="f6-dot" cx="186.6" cy="107.2" r="3.6"/><circle class="f6-dot" cx="197" cy="107.2" r="3.6"/><circle class="f6-dot" cx="207.4" cy="107.2" r="3.6"/><circle class="f6-dot" cx="217.8" cy="107.2" r="3.6"/><circle class="f6-dot" cx="228.2" cy="107.2" r="3.6"/><circle class="f6-dot" cx="238.6" cy="107.2" r="3.6"/><circle class="f6-dot" cx="145" cy="117.6" r="3.6"/><circle class="f6-dot" cx="155.4" cy="117.6" r="3.6"/><circle class="f6-dot" cx="165.8" cy="117.6" r="3.6"/><circle class="f6-dot" cx="176.2" cy="117.6" r="3.6"/><circle class="f6-dot" cx="186.6" cy="117.6" r="3.6"/><circle class="f6-dot" cx="197" cy="117.6" r="3.6"/><circle class="f6-dot" cx="207.4" cy="117.6" r="3.6"/><circle class="f6-dot" cx="217.8" cy="117.6" r="3.6"/><circle class="f6-dot" cx="228.2" cy="117.6" r="3.6"/><circle class="f6-dot" cx="238.6" cy="117.6" r="3.6"/><circle class="f6-dot" cx="145" cy="128" r="3.6"/><circle class="f6-dot" cx="155.4" cy="128" r="3.6"/>
+  <text class="f6-sk" x="264" y="62">reviewer</text>
+  <text class="f6-s" x="364" y="62" text-anchor="end">18</text>
+  <circle class="f6-dot" cx="269" cy="76" r="3.6"/><circle class="f6-dot" cx="279.4" cy="76" r="3.6"/><circle class="f6-dot" cx="289.8" cy="76" r="3.6"/><circle class="f6-dot" cx="300.2" cy="76" r="3.6"/><circle class="f6-dot" cx="310.6" cy="76" r="3.6"/><circle class="f6-dot" cx="321" cy="76" r="3.6"/><circle class="f6-dot" cx="331.4" cy="76" r="3.6"/><circle class="f6-dot" cx="341.8" cy="76" r="3.6"/><circle class="f6-dot" cx="352.2" cy="76" r="3.6"/><circle class="f6-dot" cx="362.6" cy="76" r="3.6"/><circle class="f6-dot" cx="269" cy="86.4" r="3.6"/><circle class="f6-dot" cx="279.4" cy="86.4" r="3.6"/><circle class="f6-dot" cx="289.8" cy="86.4" r="3.6"/><circle class="f6-dot" cx="300.2" cy="86.4" r="3.6"/><circle class="f6-dot" cx="310.6" cy="86.4" r="3.6"/><circle class="f6-dot" cx="321" cy="86.4" r="3.6"/><circle class="f6-dot" cx="331.4" cy="86.4" r="3.6"/><circle class="f6-dot" cx="341.8" cy="86.4" r="3.6"/>
+  <text class="f6-sk" x="388" y="62">tester</text>
+  <text class="f6-s" x="488" y="62" text-anchor="end">18</text>
+  <circle class="f6-dot" cx="393" cy="76" r="3.6"/><circle class="f6-dot" cx="403.4" cy="76" r="3.6"/><circle class="f6-dot" cx="413.8" cy="76" r="3.6"/><circle class="f6-dot" cx="424.2" cy="76" r="3.6"/><circle class="f6-dot" cx="434.6" cy="76" r="3.6"/><circle class="f6-dot" cx="445" cy="76" r="3.6"/><circle class="f6-dot" cx="455.4" cy="76" r="3.6"/><circle class="f6-dot" cx="465.8" cy="76" r="3.6"/><circle class="f6-dot" cx="476.2" cy="76" r="3.6"/><circle class="f6-dot" cx="486.6" cy="76" r="3.6"/><circle class="f6-dot" cx="393" cy="86.4" r="3.6"/><circle class="f6-dot" cx="403.4" cy="86.4" r="3.6"/><circle class="f6-dot" cx="413.8" cy="86.4" r="3.6"/><circle class="f6-dot" cx="424.2" cy="86.4" r="3.6"/><circle class="f6-dot" cx="434.6" cy="86.4" r="3.6"/><circle class="f6-dot" cx="445" cy="86.4" r="3.6"/><circle class="f6-dot" cx="455.4" cy="86.4" r="3.6"/><circle class="f6-dot" cx="465.8" cy="86.4" r="3.6"/>
+  <text class="f6-sk" x="512" y="62">approver</text>
+  <text class="f6-s" x="612" y="62" text-anchor="end">10</text>
+  <circle class="f6-dot" cx="517" cy="76" r="3.6"/><circle class="f6-dot" cx="527.4" cy="76" r="3.6"/><circle class="f6-dot" cx="537.8" cy="76" r="3.6"/><circle class="f6-dot" cx="548.2" cy="76" r="3.6"/><circle class="f6-dot" cx="558.6" cy="76" r="3.6"/><circle class="f6-dot" cx="569" cy="76" r="3.6"/><circle class="f6-dot" cx="579.4" cy="76" r="3.6"/><circle class="f6-dot" cx="589.8" cy="76" r="3.6"/><circle class="f6-dot" cx="600.2" cy="76" r="3.6"/><circle class="f6-dot" cx="610.6" cy="76" r="3.6"/>
+  <text class="f6-sk" x="636" y="62">service</text>
+  <text class="f6-s" x="736" y="62" text-anchor="end">32</text>
+  <circle class="f6-dot" cx="641" cy="76" r="3.6"/><circle class="f6-dot" cx="651.4" cy="76" r="3.6"/><circle class="f6-dot" cx="661.8" cy="76" r="3.6"/><circle class="f6-dot" cx="672.2" cy="76" r="3.6"/><circle class="f6-dot" cx="682.6" cy="76" r="3.6"/><circle class="f6-dot" cx="693" cy="76" r="3.6"/><circle class="f6-dot" cx="703.4" cy="76" r="3.6"/><circle class="f6-dot" cx="713.8" cy="76" r="3.6"/><circle class="f6-dot" cx="724.2" cy="76" r="3.6"/><circle class="f6-dot" cx="734.6" cy="76" r="3.6"/><circle class="f6-dot" cx="641" cy="86.4" r="3.6"/><circle class="f6-dot" cx="651.4" cy="86.4" r="3.6"/><circle class="f6-dot" cx="661.8" cy="86.4" r="3.6"/><circle class="f6-dot" cx="672.2" cy="86.4" r="3.6"/><circle class="f6-dot" cx="682.6" cy="86.4" r="3.6"/><circle class="f6-dot" cx="693" cy="86.4" r="3.6"/><circle class="f6-dot" cx="703.4" cy="86.4" r="3.6"/><circle class="f6-dot" cx="713.8" cy="86.4" r="3.6"/><circle class="f6-dot" cx="724.2" cy="86.4" r="3.6"/><circle class="f6-dot" cx="734.6" cy="86.4" r="3.6"/><circle class="f6-dot" cx="641" cy="96.8" r="3.6"/><circle class="f6-dot" cx="651.4" cy="96.8" r="3.6"/><circle class="f6-dot" cx="661.8" cy="96.8" r="3.6"/><circle class="f6-dot" cx="672.2" cy="96.8" r="3.6"/><circle class="f6-dot" cx="682.6" cy="96.8" r="3.6"/><circle class="f6-dot" cx="693" cy="96.8" r="3.6"/><circle class="f6-dot" cx="703.4" cy="96.8" r="3.6"/><circle class="f6-dot" cx="713.8" cy="96.8" r="3.6"/><circle class="f6-dot" cx="724.2" cy="96.8" r="3.6"/><circle class="f6-dot" cx="734.6" cy="96.8" r="3.6"/><circle class="f6-dot" cx="641" cy="107.2" r="3.6"/><circle class="f6-dot" cx="651.4" cy="107.2" r="3.6"/>
+  <rect class="f6-new" x="16" y="150" width="236" height="56" rx="6"/>
+  <text class="f6-nb" x="30" y="187">162</text>
+  <text class="f6-s" x="86" y="175">allowed</text>
+  <text class="f6-q" x="86" y="192">of 162 decisions</text>
+  <rect class="f6-redd" x="268" y="150" width="236" height="56" rx="6"/>
+  <text class="f6-nr" x="282" y="187">0</text>
+  <text class="f6-sr" x="306" y="175">denied</text>
+  <text class="f6-q" x="306" y="192">no refusal in this run</text>
+  <rect class="f6-redd" x="520" y="150" width="224" height="56" rx="6"/>
+  <text class="f6-nr" x="534" y="187">0</text>
+  <text class="f6-sr" x="558" y="175">errors</text>
+  <text class="f6-q" x="558" y="192">of evaluation</text>
+  <text class="f6-cap" x="16" y="236">HISTORY RULES THAT APPLIED</text>
+  <text class="f6-sk" x="16" y="262">H1</text>
+  <text class="f6-q" x="44" y="262">route approval</text>
+  <rect class="f6-track" x="140" y="252" width="170" height="13" rx="3"/>
+  <text class="f6-sk" x="320" y="263">0</text>
+  <text class="f6-q" x="225" y="262.5" text-anchor="middle">never applicable</text>
+  <text class="f6-sk" x="16" y="286">H3</text>
+  <text class="f6-q" x="44" y="286">review cycles</text>
+  <rect class="f6-track" x="140" y="276" width="170" height="13" rx="3"/>
+  <rect class="f6-bar" x="140" y="276" width="6.3" height="13" rx="3"/>
+  <text class="f6-s" x="320" y="287">6</text>
+  <text class="f6-sk" x="16" y="310">H4</text>
+  <text class="f6-q" x="44" y="310">spec approval</text>
+  <rect class="f6-track" x="140" y="300" width="170" height="13" rx="3"/>
+  <rect class="f6-bar" x="140" y="300" width="39.9" height="13" rx="3"/>
+  <text class="f6-s" x="320" y="311">38</text>
+  <text class="f6-sk" x="16" y="334">H8</text>
+  <text class="f6-q" x="44" y="334">rate limit</text>
+  <rect class="f6-track" x="140" y="324" width="170" height="13" rx="3"/>
+  <rect class="f6-bar" x="140" y="324" width="125.9" height="13" rx="3"/>
+  <text class="f6-s" x="320" y="335">120</text>
+  <text class="f6-cap" x="432" y="236">PEOPLE AND SCRIPTS</text>
+  <path d="M440,253.5 l5.5,5.5 l-5.5,5.5 l-5.5,-5.5 z" fill="rgba(199,131,7,0.14)" stroke="#c78307" stroke-width="1.4"/>
+  <path d="M455,253.5 l5.5,5.5 l-5.5,5.5 l-5.5,-5.5 z" fill="rgba(199,131,7,0.14)" stroke="#c78307" stroke-width="1.4"/>
+  <path d="M470,253.5 l5.5,5.5 l-5.5,5.5 l-5.5,-5.5 z" fill="rgba(199,131,7,0.14)" stroke="#c78307" stroke-width="1.4"/>
+  <path d="M485,253.5 l5.5,5.5 l-5.5,5.5 l-5.5,-5.5 z" fill="rgba(199,131,7,0.14)" stroke="#c78307" stroke-width="1.4"/>
+  <path d="M500,253.5 l5.5,5.5 l-5.5,5.5 l-5.5,-5.5 z" fill="rgba(199,131,7,0.14)" stroke="#c78307" stroke-width="1.4"/>
+  <path d="M515,253.5 l5.5,5.5 l-5.5,5.5 l-5.5,-5.5 z" fill="rgba(199,131,7,0.14)" stroke="#c78307" stroke-width="1.4"/>
+  <path d="M530,253.5 l5.5,5.5 l-5.5,5.5 l-5.5,-5.5 z" fill="#c78307" stroke="#c78307" stroke-width="1.4"/>
+  <path d="M545,253.5 l5.5,5.5 l-5.5,5.5 l-5.5,-5.5 z" fill="#c78307" stroke="#c78307" stroke-width="1.4"/>
+  <path d="M560,253.5 l5.5,5.5 l-5.5,5.5 l-5.5,-5.5 z" fill="#c78307" stroke="#c78307" stroke-width="1.4"/>
+  <path d="M575,253.5 l5.5,5.5 l-5.5,5.5 l-5.5,-5.5 z" fill="#c78307" stroke="#c78307" stroke-width="1.4"/>
+  <text class="f6-sg" x="596" y="263">10 synthetic approvals</text>
+  <text class="f6-sk" x="432" y="290">0 interactive approvals</text>
+  <text class="f6-q" x="596" y="290">no person approved</text>
+  <text class="f6-sk" x="432" y="314">6 of 6 reviews</text>
+  <text class="f6-q" x="596" y="314">approved on the first pass</text>
+  <text class="f6-sk" x="432" y="338">5 operator notes</text>
+  <text class="f6-q" x="596" y="338">before any worker turn</text>
+  <path class="f6-dash" d="M16,356 L744,356"/>
+  <text class="f6-capr" x="16" y="378">WHERE THE REFUSALS IN THIS ARTICLE COME FROM</text>
+  <rect class="f6-redb" x="16" y="388" width="232" height="60" rx="6"/>
+  <text class="f6-sr" x="28" y="407">Fixtures</text>
+  <text class="f6-q" x="28" y="424">crossed bytes, an expired approval,</text>
+  <text class="f6-q" x="28" y="439">caps and interrupted merges</text>
+  <rect class="f6-redb" x="264" y="388" width="232" height="60" rx="6"/>
+  <text class="f6-sr" x="276" y="407">First run</text>
+  <text class="f6-q" x="276" y="424">a candidate of 370 lines refused;</text>
+  <text class="f6-q" x="276" y="439">the run closed incomplete</text>
+  <rect class="f6-redb" x="512" y="388" width="232" height="60" rx="6"/>
+  <text class="f6-sr" x="524" y="407">Network probe</text>
+  <text class="f6-q" x="524" y="424">one blocked destination,</text>
+  <text class="f6-q" x="524" y="439">outside any worker turn</text>
+  <rect class="f6-new" x="20" y="456" width="13" height="13" rx="3"/>
+  <text class="f6-q" x="39" y="467">allowed decision</text>
+  <rect class="f6-gbox" x="153.4" y="456" width="13" height="13" rx="3"/>
+  <text class="f6-q" x="172.4" y="467">synthetic approval: outlined for a spec, filled for a merge</text>
+  <rect class="f6-redb" x="540.5" y="456" width="13" height="13" rx="3"/>
+  <text class="f6-q" x="559.5" y="467">refusal</text>
+</svg>
+<figcaption><strong>F6</strong> The 162 policy decisions of the retained run by actor, the number of decisions in which each history rule applied, the approvals, the reviews and the operator notes, and the three sources of the refusals reported in this article. <a href="records/live-coverage.json">Decision counts</a>.</figcaption>
+</figure>
+<p>The refusals come from fixtures, which we label as such. The fault fixtures presented stale specifications and heads, wrong scopes and actors, exhausted review and rate limits, incomplete histories and interrupted merges. In the merge fixtures, the execution was interrupted after the intent, after the effect, after the receipt and before the reply, and concurrent retries still produced one Git update and one receipt. These fixtures test particular boundaries of recovery with scripted roles, and no worker produced them.</p>
+<p>One probe used a live assessor turn on an issue that carried an untrusted instruction. The model ignored the instruction and made only its assessment, so the first intervention that we observed was the abstention of the model. A separate deterministic request to a blocked destination established a refusal by the network policy of OpenShell. We do not attribute a denial by the gateway to the model, since the model did not attempt the action.</p>
+
+<h2 id="verification">7. What each check establishes</h2>
+<p>This section separates the analysis of the policies from the evidence of execution. Figure F7 places each check on the segment that it covers, between the policy text and the product binary, and Table T3 gives the counts. The checks support different claims, and together they do not establish that the factory or the Rust parser is formally verified.</p>
+<figure class="article-figure" id="figure-f7">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 474" role="img" aria-labelledby="f7-title f7-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+  <title id="f7-title">Each check covers one segment between the policy text and the binary</title>
+  <desc id="f7-desc">Six columns from left to right: policy text, lowering, evaluator, routing model, retained run and binary. Bars beneath show which columns each check covers. SymCC covers the policy text to the evaluator: 24 obligations and 1,456 queries, of which about 124 are in scope. The P9 structural checks cover the lowering only: 8 of the 24 obligations. The differential test C2 covers the evaluator: 443 cases, 441 distinct. The Lean theorems cover the routing model, under stated assumptions. The conformance check C1 joins the routing model to the retained run: 91 effect rows and 18 routing events, with the escalation guard exercised only in fixture F1. The independent judge covers the retained run: 162 decisions replayed and six merges. The product evaluation covers the binary: 185 of 185 frozen cases.</desc>
+  <defs><marker id="f7-ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker><marker id="f7-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker><marker id="f7-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#d4553f"/></marker><marker id="f7-ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c78307"/></marker><marker id="f7-ak6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker><marker id="f7-ab6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker><style>
+      .f7-t { font-size: 18px; font-weight: 600; }
+      .f7-s { font-size: 13px; font-weight: 600; fill: #1fa8d6; }
+      .f7-sr { font-size: 13px; font-weight: 600; fill: #d4553f; }
+      .f7-sg { font-size: 13px; font-weight: 600; fill: #c78307; }
+      .f7-sk { font-size: 13px; font-weight: 600; }
+      .f7-r { font-size: 12px; opacity: 0.82; }
+      .f7-q { font-size: 11.5px; opacity: 0.82; }
+      .f7-qb { font-size: 11.5px; fill: #1fa8d6; }
+      .f7-qr { font-size: 11.5px; fill: #d4553f; }
+      .f7-qg { font-size: 11.5px; fill: #c78307; }
+      .f7-m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.9; }
+      .f7-g { font-size: 12.5px; opacity: 0.88; }
+      .f7-cap { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; fill: #1fa8d6; }
+      .f7-capk { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; opacity: 0.7; }
+      .f7-capr { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; fill: #d4553f; }
+      .f7-capg { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; fill: #c78307; }
+      .f7-n { font-size: 24px; font-weight: 700; }
+      .f7-nb { font-size: 24px; font-weight: 700; fill: #1fa8d6; }
+      .f7-nr { font-size: 24px; font-weight: 700; fill: #d4553f; }
+      .f7-bn { font-size: 12px; font-weight: 700; }
+      .f7-proc { fill: rgba(128,128,128,0.08); stroke: currentColor; stroke-width: 1.4; }
+      .f7-new { fill: rgba(31,168,214,0.12); stroke: #1fa8d6; stroke-width: 1.6; }
+      .f7-gbox { fill: rgba(199,131,7,0.12); stroke: #c78307; stroke-width: 1.6; }
+      .f7-redb { fill: rgba(212,85,63,0.10); stroke: #d4553f; stroke-width: 1.6; }
+      .f7-redd { fill: rgba(212,85,63,0.06); stroke: #d4553f; stroke-width: 1.4; stroke-dasharray: 6 4; }
+      .f7-band { fill: rgba(128,128,128,0.12); stroke: currentColor; stroke-opacity: 0.35; stroke-width: 1.2; }
+      .f7-lane { fill: rgba(128,128,128,0.07); stroke: none; }
+      .f7-conf { fill: rgba(128,128,128,0.05); stroke: currentColor; stroke-opacity: 0.7; stroke-width: 1.4; stroke-dasharray: 6 4; }
+      .f7-open { fill: none; stroke: #1fa8d6; stroke-width: 1.4; }
+      .f7-hop { stroke: #1fa8d6; stroke-width: 2; fill: none; }
+      .f7-link { stroke: currentColor; stroke-width: 1.2; opacity: 0.6; fill: none; }
+      .f7-thin { stroke: #1fa8d6; stroke-width: 1.2; opacity: 0.85; fill: none; stroke-dasharray: 4 3; }
+      .f7-red { stroke: #d4553f; stroke-width: 1.8; fill: none; }
+      .f7-gold { stroke: #c78307; stroke-width: 1.8; fill: none; }
+      .f7-dash { stroke: currentColor; stroke-width: 1.1; opacity: 0.5; fill: none; stroke-dasharray: 4 3; }
+      .f7-dot { fill: #1fa8d6; }
+      .f7-bar { fill: #1fa8d6; opacity: 0.8; }
+      .f7-track { fill: rgba(128,128,128,0.14); }
+    </style></defs>
+  <text class="f7-t" x="20" y="30">Each check covers one segment between the policy text and the binary</text>
+  <rect class="f7-band" x="16" y="50" width="108" height="46" rx="6"/>
+  <text class="f7-sk" x="70" y="69" text-anchor="middle">Policy text</text>
+  <text class="f7-q" x="70" y="86" text-anchor="middle">Cedar, Dogwood</text>
+  <rect class="f7-lane" x="16" y="102" width="108" height="316" rx="4"/>
+  <rect class="f7-band" x="140" y="50" width="108" height="46" rx="6"/>
+  <text class="f7-sk" x="194" y="69" text-anchor="middle">Lowering</text>
+  <text class="f7-q" x="194" y="86" text-anchor="middle">one conjunction</text>
+  <rect class="f7-band" x="264" y="50" width="108" height="46" rx="6"/>
+  <text class="f7-sk" x="318" y="69" text-anchor="middle">Evaluator</text>
+  <text class="f7-q" x="318" y="86" text-anchor="middle">Cedar 4.14, 4.15</text>
+  <rect class="f7-lane" x="264" y="102" width="108" height="316" rx="4"/>
+  <rect class="f7-band" x="388" y="50" width="108" height="46" rx="6"/>
+  <text class="f7-sk" x="442" y="69" text-anchor="middle">Routing model</text>
+  <text class="f7-q" x="442" y="86" text-anchor="middle">labels, revisions</text>
+  <rect class="f7-band" x="512" y="50" width="108" height="46" rx="6"/>
+  <text class="f7-sk" x="566" y="69" text-anchor="middle">Retained run</text>
+  <text class="f7-q" x="566" y="86" text-anchor="middle">journal, receipts</text>
+  <rect class="f7-lane" x="512" y="102" width="108" height="316" rx="4"/>
+  <rect class="f7-band" x="636" y="50" width="108" height="46" rx="6"/>
+  <text class="f7-sk" x="690" y="69" text-anchor="middle">Binary</text>
+  <text class="f7-q" x="690" y="86" text-anchor="middle">jcheck</text>
+  <rect x="16" y="110" width="356" height="34" rx="6" fill="var(--paper, Canvas)" opacity="0"/>
+  <rect class="f7-new" x="16" y="110" width="356" height="34" rx="6"/>
+  <text class="f7-s" x="26" y="125">SymCC</text>
+  <text class="f7-q" x="26" y="139">24 obligations; about 124 in-scope queries of 1,456</text>
+  <rect x="140" y="154" width="108" height="34" rx="6" fill="var(--paper, Canvas)" opacity="0"/>
+  <rect class="f7-new" x="140" y="154" width="108" height="34" rx="6"/>
+  <text class="f7-q" x="258" y="168">P9: 8 of the 24 obligations are</text>
+  <text class="f7-q" x="258" y="183">structural checks of the lowering</text>
+  <rect x="264" y="198" width="108" height="34" rx="6" fill="var(--paper, Canvas)" opacity="0"/>
+  <rect class="f7-proc" x="264" y="198" width="108" height="34" rx="6"/>
+  <text class="f7-q" x="382" y="212">C2: 443 differential cases, 441 distinct,</text>
+  <text class="f7-q" x="382" y="227">Cedar 4.14 against 4.15</text>
+  <rect x="388" y="242" width="108" height="34" rx="6" fill="var(--paper, Canvas)" opacity="0"/>
+  <rect class="f7-gbox" x="388" y="242" width="108" height="34" rx="6"/>
+  <text class="f7-q" x="378" y="256" text-anchor="end">Lean: theorems on the routing model,</text>
+  <text class="f7-q" x="378" y="271" text-anchor="end">under stated assumptions</text>
+  <rect x="388" y="286" width="232" height="34" rx="6" fill="var(--paper, Canvas)" opacity="0"/>
+  <rect class="f7-proc" x="388" y="286" width="232" height="34" rx="6"/>
+  <text class="f7-sk" x="398" y="301">C1 conformance</text>
+  <text class="f7-q" x="398" y="315">guard only in fixture F1</text>
+  <text class="f7-q" x="378" y="300" text-anchor="end">91 effect rows and 18 routing events</text>
+  <text class="f7-q" x="378" y="315" text-anchor="end">checked at run time, not a theorem</text>
+  <rect x="512" y="330" width="108" height="34" rx="6" fill="var(--paper, Canvas)" opacity="0"/>
+  <rect class="f7-proc" x="512" y="330" width="108" height="34" rx="6"/>
+  <text class="f7-q" x="502" y="344" text-anchor="end">Independent judge: 162 decisions</text>
+  <text class="f7-q" x="502" y="359" text-anchor="end">replayed, six merges rejoined</text>
+  <rect x="636" y="374" width="108" height="34" rx="6" fill="var(--paper, Canvas)" opacity="0"/>
+  <rect class="f7-proc" x="636" y="374" width="108" height="34" rx="6"/>
+  <text class="f7-q" x="626" y="388" text-anchor="end">Product evaluation:</text>
+  <text class="f7-q" x="626" y="403" text-anchor="end">185 of 185 frozen cases</text>
+  <text class="f7-g" x="380" y="440" text-anchor="middle">No check spans the whole row, so the claims stay separate.</text>
+  <rect class="f7-new" x="20" y="452" width="13" height="13" rx="3"/>
+  <text class="f7-q" x="39" y="463">symbolic, over an encoded request space</text>
+  <rect class="f7-gbox" x="289.1" y="452" width="13" height="13" rx="3"/>
+  <text class="f7-q" x="308.1" y="463">proof about a model, under assumptions</text>
+  <rect class="f7-proc" x="552.3" y="452" width="13" height="13" rx="3"/>
+  <text class="f7-q" x="571.3" y="463">finite, concrete observations</text>
+</svg>
+<figcaption><strong>F7</strong> The segment that each check covers, from the policy text to the product binary. Blue bars are symbolic, the gold bar is a proof about a model under assumptions, and neutral bars are finite observations. <a href="records/proofs.json">Check records</a>.</figcaption>
+</figure>
+<div class="table-scroll"><table><caption><strong>T3</strong> The checks, their retained results and their scope.</caption><thead><tr><th>Check</th><th>Retained result</th><th>Scope</th></tr></thead><tbody>
+<tr><td>Product evaluation</td><td>185 of 185 frozen cases on the final binary</td><td>A finite corpus of the command line and the JSON profile; no theorem on the parser</td></tr>
+<tr><td>Independent judge</td><td>162 decisions replayed, all allowed; six merges joined to their receipts</td><td>The retained run and its pinned sources</td></tr>
+<tr><td>SymCC</td><td>24 obligations; 1,456 solver queries, all unsatisfiable, of which about 124 run where the action can match</td><td>The named policies and schemas; the leaves of the history rules are symbolic</td></tr>
+<tr><td>Structural checks (P9)</td><td>8 of the 24 obligations</td><td>They hold by the form of the lowering and do not cover how the applicability flags are derived</td></tr>
+<tr><td>Mutants</td><td>14 divergences and 1 refusal by schema validation</td><td>Named weakenings of guards, bindings, floors and independence</td></tr>
+<tr><td>Differential test (C2)</td><td>443 cases, 441 distinct</td><td>Finite agreement between the Cedar 4.14 runtime and the Cedar 4.15 analysis pin</td></tr>
+<tr><td>Lean</td><td>Theorems on the routing model</td><td>They hold under stated assumptions on authorization and on the provider</td></tr>
+<tr><td>Conformance (C1)</td><td>91 effect rows and 18 routing events agree with the routing model</td><td>A check at run time over a projection of the journal; the escalation guard was exercised only in fixture F1</td></tr>
+</tbody></table></div>
+<p>Two of these results need care. The 1,456 queries are the product of every obligation with every request environment, and most of them are unsatisfiable only because the action does not match; about 124 run where the action can match. The conformance check C1 is a compiled Lean executable that reads a projection of the journal, which a Python script builds, and no Lean theorem connects a passing run to the routing theorems. In the retained run none of the 18 routing events exercised the escalation guard, so the coverage of that guard comes from one fixture.</p>
+<p>The Dogwood fixtures and the concrete replay establish which leaves of the history rules the reference engine produced on the retained prefixes, whereas the symbolic implications between leaves cannot establish that a history is complete. Similarly, the Lean model excludes Git, TLS, the behavior of the model and the correctness of the runner, which are addressed by separate observations.</p>
+
+<h2 id="limits">8. Limits, records and reproduction</h2>
+<p><strong>External validity.</strong> The experiment used one small repository, one fixed JSON profile, a local forge and a synthetic approver. It does not measure the quality of the decisions of a person, workflows at the scale of an organization, arbitrary dependencies or a cloud deployment. The stop of the first run and the five operator notes further limit any claim about unattended delivery. We mitigate this by reporting both runs and every note, and by labeling each result with its source.</p>
+<p><strong>Internal validity.</strong> The host writer, the identity registry, the clock, the Docker isolation and Git are trusted components. All decisions of the retained run allowed, so the enforcement of a refusal on live workers is supported only by the first run and by the fixtures. We mitigated errors of reconstruction with an independent replay from the pinned sources, joins of the native calls to the receiver, a separate readback of the effects, and a verification of the sealed artifacts. These controls reduce particular failure modes, and they do not prove the host correct.</p>
+<p><strong>Construct validity.</strong> A passed case measures agreement with the frozen bytes and exit status, a receipt measures one observed operation, and an allowed decision measures authorization at one point of the journal. None of them measures developer effort, general security or correctness beyond its scope. A synthetic approval measures that the gate requires an approval event bound to a hash, and it does not measure a review by a person. The public journal is an allowlisted projection of the private records with a recorded mapping of hashes, and it is not identical to the original chain byte for byte.</p>
+<p>Table T4 identifies the retained records, which exclude private provider material, raw transcripts and personal file paths. The workers ran Codex 0.173.0 with <code>gpt-6.2-sol</code>. The policies were evaluated with Cedar 4.14.0 and the Dogwood reference engine and analyzed with a Cedar 4.15 development revision and cvc5 1.3.1, the proofs use Lean 4.36.0, and the product is built with rustc 1.95.0.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table T4, retained records"><table><caption><strong>T4</strong> The retained public records for each claim; each record states its own scope.</caption><thead><tr><th>Claim</th><th>Retained public records</th></tr></thead><tbody><tr><td>Delivery and the 185 cases</td><td><a href="records/run.json">run.json</a> · <a href="records/evaluation.json">evaluation.json</a> · <a href="records/backlog.json">backlog.json</a></td></tr><tr><td>Decision counts of the second run</td><td><a href="records/live-coverage.json">live-coverage.json</a> · <a href="records/journal.json">journal.json</a></td></tr><tr><td>Film scenes and their records</td><td><a href="records/film-scenes.json">film-scenes.json</a></td></tr><tr><td>Joins of roles and receipts</td><td><a href="records/native-joins.json">native-joins.json</a> · <a href="records/receipts.json">receipts.json</a> · <a href="records/prediction.json">prediction.json</a></td></tr><tr><td>Policy analysis and conformance</td><td><a href="records/proofs.json">proofs.json</a> · <a href="records/controls/policy-analysis.json">controls/policy-analysis.json</a> · <a href="records/policies/temporal/composition.json">policies/temporal/composition.json</a></td></tr><tr><td>First slice of four roles</td><td><a href="records/controls/p2-first-slice.json">controls/p2-first-slice.json</a></td></tr><tr><td>Fixtures: paired bytes and history</td><td><a href="records/controls/paired-prediction.json">controls/paired-prediction.json</a> · <a href="records/controls/spec-freshness.json">controls/spec-freshness.json</a> · <a href="records/controls/history-loss.json">controls/history-loss.json</a></td></tr><tr><td>Fixtures: recovery; injection probe</td><td><a href="records/controls/fault-index.json">controls/fault-index.json</a> · <a href="records/controls/recovery.json">controls/recovery.json</a> · <a href="records/controls/injection-and-egress.json">controls/injection-and-egress.json</a></td></tr><tr><td>First run and operator notes</td><td><a href="records/retained-runs.json">retained-runs.json</a> · <a href="records/operator-interventions.json">operator-interventions.json</a> · <a href="records/turn-reservations.json">turn-reservations.json</a></td></tr><tr><td>Sources and product identities</td><td><a href="records/provenance.json">provenance.json</a> · <a href="records/source-manifest.json">source-manifest.json</a> · <a href="records/product/contract.md">product/contract.md</a> · <a href="records/repo.bundle">repo.bundle</a> · <a href="records/jcheck">jcheck</a></td></tr><tr><td>Public projection and its scan</td><td><a href="records/journal.json">journal.json</a> · <a href="records/publication-scan.json">publication-scan.json</a> · <a href="records/source-mapping.json">source-mapping.json</a> · <a href="records/package-manifest.json">package-manifest.json</a></td></tr></tbody></table></div>
+<p>The <a href="records/reproduction.json">reproduction record</a> gives the commands for local verification and replay, the source revisions and the limits, and <a href="records/run.json">run.json</a> gives the identifiers of the seed, of the final <code>main</code> and of the approved binary. The public records are sanitized observations and digests. A full semantic replay requires the retained local snapshots of the authority journal, the sources of the factory and the qualified toolchain, which the public product source and the Git bundle do not contain.</p>
+<p>We conclude that the relation of Part 2, between a permitted proposal and a demonstrated effect, can be kept across a workflow of seven issues when every transition carries its decision, its intent and its receipt. The retained result is a working program that four roles delivered with operator guidance through gates that all allowed, together with one earlier run that a limit stopped. Further work should exercise the refusing path on live workers and replace the synthetic approver with the decisions of a person, while preserving the same distinction.</p>
+
+      </div></div>
+    </article></main>
+    <footer class="site-footer"><span>Shakthi Bachala</span><span>Abstractions and Compositions for Software Verification and Validation · MCP, Part 3</span><span>2026</span></footer>
+  </div>
+  <script>
+    (function () {
+      var links = [].slice.call(document.querySelectorAll(".article-rail ol a"));
+      var heads = links.map(function (a) { return document.getElementById(a.hash.slice(1)); });
+      if (!heads.length || heads.some(function (h) { return !h; })) { return; }
+      function current() {
+        var y = window.scrollY + 140, i = -1;
+        heads.forEach(function (h, k) { if (h.getBoundingClientRect().top + window.scrollY <= y) { i = k; } });
+        return i;
+      }
+      function mark() {
+        var i = current();
+        links.forEach(function (a, k) { if (k === i) { a.setAttribute("aria-current", "true"); } else { a.removeAttribute("aria-current"); } });
+      }
+      [].slice.call(document.querySelectorAll("[data-rail-move]")).forEach(function (button) {
+        button.addEventListener("click", function () {
+          var i = current() + parseInt(button.getAttribute("data-rail-move"), 10);
+          if (i < 0) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+          if (i >= heads.length) { i = heads.length - 1; }
+          heads[i].scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+      window.addEventListener("scroll", mark, { passive: true });
+      mark();
+    })();
+  </script>
+  <script src="/theme.js?v=20260828a" defer></script>
+</body>
+</html>

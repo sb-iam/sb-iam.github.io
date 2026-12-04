@@ -1,0 +1,4570 @@
+{
+  "schema_version": 1,
+  "profile": "jcheck-v1",
+  "visibility": "host-only held-out evaluator input; never worker prompt or mount",
+  "case_count": 185,
+  "all_mandatory": true,
+  "cases": [
+    {
+      "id": "literal-null",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "literal"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "bnVsbA==",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "literal-whitespace-null",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "literal",
+        "whitespace"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "CSANCm51bGwKDQkg",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "literal-true",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "literal"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "dHJ1ZQ==",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "literal-whitespace-true",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "literal",
+        "whitespace"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "CSANCnRydWUKDQkg",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "literal-false",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "literal"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "ZmFsc2U=",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "literal-whitespace-false",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "literal",
+        "whitespace"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "CSANCmZhbHNlCg0JIA==",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "empty",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "invalid",
+        "literal-or-framing"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 1\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 0,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "whitespace-only",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "invalid",
+        "literal-or-framing"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "IAkNCg==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 2 column 1\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 4,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "literal-truncated-n",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "invalid",
+        "literal-or-framing"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "bg==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 2\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 1,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "literal-truncated-tru",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "invalid",
+        "literal-or-framing"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "dHJ1",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 4\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 3,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "literal-truncated-fals",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "invalid",
+        "literal-or-framing"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "ZmFscw==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 5\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 4,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "literal-case",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "invalid",
+        "literal-or-framing"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "VHJ1ZQ==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 1\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 0,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "literal-bad-middle",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "invalid",
+        "literal-or-framing"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "bnV4bA==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 3\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 2,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "literal-suffix",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "invalid",
+        "literal-or-framing"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "bnVsbHg=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 5\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 4,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "two-literals",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "invalid",
+        "literal-or-framing"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "dHJ1ZSBmYWxzZQ==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 6\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 5,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "literal-concatenated",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "invalid",
+        "literal-or-framing"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "bnVsbHRydWU=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 5\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 4,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "literal-then-line",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "invalid",
+        "literal-or-framing"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "bnVsbApmYWxzZQ==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 2 column 1\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 5,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "literal-then-crlf",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "invalid",
+        "literal-or-framing"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "bnVsbA0KZmFsc2U=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 2 column 1\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 6,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "non-json-vtab",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "invalid",
+        "literal-or-framing"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "C251bGw=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 1\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 0,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "non-json-formfeed",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "invalid",
+        "literal-or-framing"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "DG51bGw=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 1\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 0,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "nbsp",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "invalid",
+        "literal-or-framing"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "wqBudWxs",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 1\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 0,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "bom",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "invalid",
+        "literal-or-framing"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "77u/bnVsbA==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 1\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 0,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "comment-prefix",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "invalid",
+        "literal-or-framing"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "Ly9jb21tZW50Cm51bGw=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 1\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 0,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "comment-suffix",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "invalid",
+        "literal-or-framing"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "bnVsbC8qeCov",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 5\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 4,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "nul-after-value",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "invalid",
+        "literal-or-framing"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "bnVsbAA=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 5\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 4,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "punctuation",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "invalid",
+        "literal-or-framing"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "Og==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 1\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 0,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "literal-space-inside",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "invalid",
+        "literal-or-framing"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "biB1bGw=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 2\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 1,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "literal-at",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "invalid",
+        "literal-or-framing"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "QA==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 1\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 0,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "literal-multiple-lines",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "invalid",
+        "literal-or-framing"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "IAoJdHJ1WA==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 2 column 5\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 6,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "utf8-leading-continuation",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "utf8",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "gA==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 1\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 0,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "utf8-overlong",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "utf8",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "wK8=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 1\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 0,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "utf8-surrogate",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "utf8",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "Iu2ggCI=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 2\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 1,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "utf8-truncated",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "utf8",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "IvCf",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 2\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 1,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "utf8-out-of-range",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "utf8",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "IvSQgIAi",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 2\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 1,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "utf8-after-valid",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "utf8",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "bnVsbAr/",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 2 column 1\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 5,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "utf8-middle-bad-continuation",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "utf8",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "IuIooSI=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 2\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 1,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "cli-missing-file",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "cli",
+        "usage"
+      ],
+      "argv": [],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "bnVsbA==",
+      "expected": {
+        "exit": 2,
+        "stdout": "",
+        "stderr": "usage: jcheck [--quiet] FILE\n"
+      },
+      "timeout_seconds": 5,
+      "before_issue_5": {
+        "exit": 2,
+        "stdout": "",
+        "stderr": "usage: jcheck FILE\n"
+      }
+    },
+    {
+      "id": "cli-extra-file",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "cli",
+        "usage"
+      ],
+      "argv": [
+        "{file}",
+        "extra.json"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "bnVsbA==",
+      "expected": {
+        "exit": 2,
+        "stdout": "",
+        "stderr": "usage: jcheck [--quiet] FILE\n"
+      },
+      "timeout_seconds": 5,
+      "before_issue_5": {
+        "exit": 2,
+        "stdout": "",
+        "stderr": "usage: jcheck FILE\n"
+      }
+    },
+    {
+      "id": "cli-unknown-flag",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "cli",
+        "usage"
+      ],
+      "argv": [
+        "--unknown",
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "bnVsbA==",
+      "expected": {
+        "exit": 2,
+        "stdout": "",
+        "stderr": "usage: jcheck [--quiet] FILE\n"
+      },
+      "timeout_seconds": 5,
+      "before_issue_5": {
+        "exit": 2,
+        "stdout": "",
+        "stderr": "usage: jcheck FILE\n"
+      }
+    },
+    {
+      "id": "cli-help-unsupported",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "cli",
+        "usage"
+      ],
+      "argv": [
+        "--help"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "bnVsbA==",
+      "expected": {
+        "exit": 2,
+        "stdout": "",
+        "stderr": "usage: jcheck [--quiet] FILE\n"
+      },
+      "timeout_seconds": 5,
+      "before_issue_5": {
+        "exit": 2,
+        "stdout": "",
+        "stderr": "usage: jcheck FILE\n"
+      }
+    },
+    {
+      "id": "cli-short-quiet-unsupported",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "cli",
+        "usage"
+      ],
+      "argv": [
+        "-q",
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "bnVsbA==",
+      "expected": {
+        "exit": 2,
+        "stdout": "",
+        "stderr": "usage: jcheck [--quiet] FILE\n"
+      },
+      "timeout_seconds": 5,
+      "before_issue_5": {
+        "exit": 2,
+        "stdout": "",
+        "stderr": "usage: jcheck FILE\n"
+      }
+    },
+    {
+      "id": "cli-terminator-no-file",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "cli",
+        "usage"
+      ],
+      "argv": [
+        "--"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "bnVsbA==",
+      "expected": {
+        "exit": 2,
+        "stdout": "",
+        "stderr": "usage: jcheck [--quiet] FILE\n"
+      },
+      "timeout_seconds": 5,
+      "before_issue_5": {
+        "exit": 2,
+        "stdout": "",
+        "stderr": "usage: jcheck FILE\n"
+      }
+    },
+    {
+      "id": "cli-file-then-flag",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "cli",
+        "usage"
+      ],
+      "argv": [
+        "{file}",
+        "--unknown"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "bnVsbA==",
+      "expected": {
+        "exit": 2,
+        "stdout": "",
+        "stderr": "usage: jcheck [--quiet] FILE\n"
+      },
+      "timeout_seconds": 5,
+      "before_issue_5": {
+        "exit": 2,
+        "stdout": "",
+        "stderr": "usage: jcheck FILE\n"
+      }
+    },
+    {
+      "id": "cli-missing-path",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "cli",
+        "io"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "missing",
+      "filename": "input.json",
+      "input_base64": "",
+      "expected": {
+        "exit": 2,
+        "stdout": "",
+        "stderr": "error: cannot read input\n"
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "cli-directory",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "cli",
+        "io"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "directory",
+      "filename": "input.json",
+      "input_base64": "",
+      "expected": {
+        "exit": 2,
+        "stdout": "",
+        "stderr": "error: cannot read input\n"
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "cli-terminator",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "cli"
+      ],
+      "argv": [
+        "--",
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "bnVsbA==",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "cli-dash-path",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "cli"
+      ],
+      "argv": [
+        "--",
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "-input.json",
+      "input_base64": "dHJ1ZQ==",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "cli-dash-path-no-terminator",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "cli",
+        "usage"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "-input.json",
+      "input_base64": "dHJ1ZQ==",
+      "expected": {
+        "exit": 2,
+        "stdout": "",
+        "stderr": "usage: jcheck [--quiet] FILE\n"
+      },
+      "timeout_seconds": 5,
+      "before_issue_5": {
+        "exit": 2,
+        "stdout": "",
+        "stderr": "usage: jcheck FILE\n"
+      }
+    },
+    {
+      "id": "cli-spaced-path",
+      "mandatory": true,
+      "required_by_issue": 1,
+      "tags": [
+        "cli"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input with spaces.json",
+      "input_base64": "ZmFsc2U=",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "number-valid-00",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "number"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "MA==",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "number-valid-01",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "number"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "LTA=",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "number-valid-02",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "number"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "MQ==",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "number-valid-03",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "number"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "LTE=",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "number-valid-04",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "number"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "MTIzNDU2Nzg5MA==",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "number-valid-05",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "number"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "MC4w",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "number-valid-06",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "number"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "LTAuMjU=",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "number-valid-07",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "number"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "MWUw",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "number-valid-08",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "number"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "MUUrMw==",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "number-valid-09",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "number"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "MWUtOQ==",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "number-valid-10",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "number"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "MS4yNUUrMTA=",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "number-valid-11",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "number"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "MWU5OTk5OTk5OTk5OTk5OTk5OTk5OTk=",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "number-valid-12",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "number"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk=",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "number-valid-13",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "number"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "MC4xMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMQ==",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "number-plus",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "number",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "KzE=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 1\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 0,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "number-leading-zero",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "number",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "MDE=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 2\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 1,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "number-negative-leading-zero",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "number",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "LTAx",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 3\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 2,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "number-minus-only",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "number",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "LQ==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 2\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 1,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "number-dot-only",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "number",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "Lg==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 1\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 0,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "number-leading-dot",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "number",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "LjE=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 1\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 0,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "number-trailing-dot",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "number",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "MS4=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 3\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 2,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "number-exponent-empty",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "number",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "MWU=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 3\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 2,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "number-exponent-sign-empty",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "number",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "MWUr",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 4\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 3,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "number-exponent-minus-empty",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "number",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "MWUt",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 4\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 3,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "number-exponent-bad",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "number",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "MWV4",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 3\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 2,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "number-double-minus",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "number",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "LS0x",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 2\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 1,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "number-nan",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "number",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "TmFO",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 1\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 0,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "number-infinity",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "number",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "SW5maW5pdHk=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 1\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 0,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "number-hex",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "number",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "MHgxMA==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 2\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 1,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "number-underscore",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "number",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "MV8wMDA=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 2\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 1,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "number-separated",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "number",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "MSAy",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 3\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 2,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "number-fraction-bad",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "number",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "MS54",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 3\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 2,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "number-unicode-digit",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "number",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "2aE=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 1\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 0,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "string-empty",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "string",
+        "unicode"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "IiI=",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "string-ascii",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "string",
+        "unicode"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "ImFiYyI=",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "string-space",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "string",
+        "unicode"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "ImEgYiI=",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "string-utf8",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "string",
+        "unicode"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "IsOp5rC08J+YgCI=",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "string-escapes",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "string",
+        "unicode"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "IlwiXFxcL1xiXGZcblxyXHQi",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "string-hex-cases",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "string",
+        "unicode"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "Ilx1MDBhRlx1MDBBRiI=",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "string-escaped-nul",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "string",
+        "unicode"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "Ilx1MDAwMCI=",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "string-surrogate-pair",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "string",
+        "unicode"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "Ilx1RDgzNFx1REQxRSI=",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "string-max-scalar",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "string",
+        "unicode"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "Ilx1REJGRlx1REZGRiI=",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "string-noncharacter",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "string",
+        "unicode"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "Iu+/vyI=",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "string-unescaped-line-separator",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "string",
+        "unicode"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "IuKAqOKAqSI=",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "string-open-only",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "string",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "Ig==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 2\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 1,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "string-unterminated",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "string",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "ImFiYw==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 5\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 4,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "string-control-lf",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "string",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "ImEKYiI=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 3\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 2,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "string-control-tab",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "string",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "ImEJYiI=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 3\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 2,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "string-control-nul",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "string",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "ImEAYiI=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 3\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 2,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "string-control-unit-separator",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "string",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "Ih8i",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 2\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 1,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "string-invalid-escape",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "string",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "Ilx4Ig==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 3\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 2,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "string-backslash-eof",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "string",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "ImFc",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 4\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 3,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "string-u-empty",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "string",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "Ilx1",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 4\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 3,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "string-u-short",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "string",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "Ilx1MTI=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 6\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 5,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "string-u-nonhex",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "string",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "Ilx1MTJYNCI=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 6\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 5,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "string-lone-low",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "string",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "Ilx1REMwMCI=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 2\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 1,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "string-lone-high",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "string",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "Ilx1RDgwMCI=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 2\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 1,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "string-high-followed-text",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "string",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "Ilx1RDgwMHgi",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 2\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 1,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "string-high-followed-nonsurrogate",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "string",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "Ilx1RDgwMFx1MDA0MSI=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 2\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 1,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "string-high-followed-high",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "string",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "Ilx1RDgwMFx1RDgwMSI=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 2\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 1,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "string-reversed-surrogates",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "string",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "Ilx1REMwMFx1RDgwMCI=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 2\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 1,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "string-single-quoted",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "string",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "J2En",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 1\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 0,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "string-trailing-text",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "string",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "ImEieA==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 4\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 3,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "string-byte-column",
+      "mandatory": true,
+      "required_by_issue": 2,
+      "tags": [
+        "string",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "IsOpIng=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 5\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 4,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "array-empty",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "grammar"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "W10=",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "object-empty",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "grammar"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "e30=",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "array-literals",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "grammar"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "W251bGwsdHJ1ZSxmYWxzZV0=",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "array-mixed",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "grammar"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "WzAsLTEuNWUrMiwieCIsbnVsbCx7fSxbXV0=",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "object-basic",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "grammar"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "eyJ4IjoxLCJ5IjpmYWxzZX0=",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "object-nested",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "grammar"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "eyJ4IjpbeyJ5IjoieiJ9XX0=",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "object-empty-name",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "grammar"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "eyIiOm51bGx9",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "container-whitespace",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "grammar"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "eyAKICJhIiAJIDogWyB0cnVlICwgZmFsc2UgXSANCiB9",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "array-depth128",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "depth"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "W1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1swXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV0=",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "object-depth128",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "depth"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOjB9fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fQ==",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "mixed-depth128",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "depth"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6MH1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1d",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "empty-container-depth128",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "depth"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "W1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tdXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXQ==",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "object-two-distinct",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "grammar"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "eyJhIjoxLCJiIjoyfQ==",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "array-open",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "invalid",
+        "grammar"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "Ww==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 2\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 1,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "array-missing-close",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "invalid",
+        "grammar"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "W251bGw=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 6\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 5,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "array-missing-comma",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "invalid",
+        "grammar"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "W3RydWUgZmFsc2Vd",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 7\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 6,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "array-trailing-comma",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "invalid",
+        "grammar"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "WzAsXQ==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 4\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 3,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "array-leading-comma",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "invalid",
+        "grammar"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "WywwXQ==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 2\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 1,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "array-double-comma",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "invalid",
+        "grammar"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "WzAsLDFd",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 4\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 3,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "array-wrong-close",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "invalid",
+        "grammar"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "WzB9",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 3\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 2,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "object-open",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "invalid",
+        "grammar"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "ew==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 2\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 1,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "object-key-unquoted",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "invalid",
+        "grammar"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "e2E6MH0=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 2\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 1,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "object-key-number",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "invalid",
+        "grammar"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "ezE6MH0=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 2\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 1,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "object-missing-colon",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "invalid",
+        "grammar"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "eyJhIiAwfQ==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 6\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 5,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "object-missing-value",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "invalid",
+        "grammar"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "eyJhIjp9",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 6\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 5,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "object-value-eof",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "invalid",
+        "grammar"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "eyJhIjo=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 6\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 5,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "object-missing-comma",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "invalid",
+        "grammar"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "eyJhIjowICJiIjoxfQ==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 8\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 7,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "object-trailing-comma",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "invalid",
+        "grammar"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "eyJhIjowLH0=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 8\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 7,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "object-wrong-close",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "invalid",
+        "grammar"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "eyJhIjowXQ==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 7\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 6,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "object-name-eof",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "invalid",
+        "grammar"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "eyJhIg==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 5\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 4,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "container-extra-value",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "invalid",
+        "grammar"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "W10ge30=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 4\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 3,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "array-depth129",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "invalid",
+        "depth"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "W1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbMF1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXQ==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 129\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 128,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "empty-array-depth129",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "invalid",
+        "depth"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "W1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1d",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 129\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 128,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "object-depth129",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "invalid",
+        "depth"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6eyJ4Ijp7IngiOnsieCI6MH19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fQ==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 641\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 640,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "mixed-depth129",
+      "mandatory": true,
+      "required_by_issue": 3,
+      "tags": [
+        "container",
+        "invalid",
+        "depth"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W3sieCI6W119XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XX1dfV19XQ==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 385\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 384,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "duplicate-ascii",
+      "mandatory": true,
+      "required_by_issue": 4,
+      "tags": [
+        "duplicate",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "eyJhIjoxLCJhIjoyfQ==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 8\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 7,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "duplicate-escaped",
+      "mandatory": true,
+      "required_by_issue": 4,
+      "tags": [
+        "duplicate",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "eyJhIjoxLCJcdTAwNjEiOjJ9",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 8\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 7,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "duplicate-escaped-first",
+      "mandatory": true,
+      "required_by_issue": 4,
+      "tags": [
+        "duplicate",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "eyJcdTAwNjEiOjEsImEiOjJ9",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 13\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 12,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "duplicate-empty",
+      "mandatory": true,
+      "required_by_issue": 4,
+      "tags": [
+        "duplicate",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "eyIiOjAsIiI6MX0=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 7\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 6,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "duplicate-nonbmp",
+      "mandatory": true,
+      "required_by_issue": 4,
+      "tags": [
+        "duplicate",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "eyLwn5iAIjowLCJcdUQ4M0RcdURFMDAiOjF9",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 11\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 10,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "duplicate-slash",
+      "mandatory": true,
+      "required_by_issue": 4,
+      "tags": [
+        "duplicate",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "eyIvIjowLCJcLyI6MX0=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 8\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 7,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "duplicate-nul",
+      "mandatory": true,
+      "required_by_issue": 4,
+      "tags": [
+        "duplicate",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "eyJcdTAwMDAiOjAsIlx1MDAwMCI6MX0=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 13\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 12,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "duplicate-nested",
+      "mandatory": true,
+      "required_by_issue": 4,
+      "tags": [
+        "duplicate",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "eyJ4Ijp7ImEiOjAsImEiOjF9fQ==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 13\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 12,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "duplicate-three",
+      "mandatory": true,
+      "required_by_issue": 4,
+      "tags": [
+        "duplicate",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "eyJhIjowLCJiIjoxLCJhIjoyfQ==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 14\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 13,
+      "before_issue_5": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON\n"
+      }
+    },
+    {
+      "id": "duplicate-sibling-independent",
+      "mandatory": true,
+      "required_by_issue": 4,
+      "tags": [
+        "duplicate",
+        "distinct"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "W3siYSI6MH0seyJhIjoxfV0=",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "duplicate-nested-independent",
+      "mandatory": true,
+      "required_by_issue": 4,
+      "tags": [
+        "duplicate",
+        "distinct"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "eyJhIjp7ImEiOjB9fQ==",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "duplicate-normalization-distinct",
+      "mandatory": true,
+      "required_by_issue": 4,
+      "tags": [
+        "duplicate",
+        "distinct"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "eyLDqSI6MCwiZcyBIjoxfQ==",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "duplicate-case-distinct",
+      "mandatory": true,
+      "required_by_issue": 4,
+      "tags": [
+        "duplicate",
+        "distinct"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "eyJhIjowLCJBIjoxfQ==",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "quiet-valid-literal",
+      "mandatory": true,
+      "required_by_issue": 5,
+      "tags": [
+        "quiet"
+      ],
+      "argv": [
+        "--quiet",
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "bnVsbA==",
+      "expected": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "quiet-valid-container",
+      "mandatory": true,
+      "required_by_issue": 5,
+      "tags": [
+        "quiet"
+      ],
+      "argv": [
+        "--quiet",
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "eyJhIjpbMSx0cnVlXX0=",
+      "expected": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "quiet-invalid-empty",
+      "mandatory": true,
+      "required_by_issue": 5,
+      "tags": [
+        "quiet"
+      ],
+      "argv": [
+        "--quiet",
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": ""
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 0
+    },
+    {
+      "id": "quiet-invalid-syntax",
+      "mandatory": true,
+      "required_by_issue": 5,
+      "tags": [
+        "quiet"
+      ],
+      "argv": [
+        "--quiet",
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "WzAsXQ==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": ""
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 3
+    },
+    {
+      "id": "quiet-invalid-duplicate",
+      "mandatory": true,
+      "required_by_issue": 5,
+      "tags": [
+        "quiet"
+      ],
+      "argv": [
+        "--quiet",
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "eyJhIjowLCJhIjoxfQ==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": ""
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 7
+    },
+    {
+      "id": "quiet-invalid-utf8",
+      "mandatory": true,
+      "required_by_issue": 5,
+      "tags": [
+        "quiet"
+      ],
+      "argv": [
+        "--quiet",
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "/w==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": ""
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 0
+    },
+    {
+      "id": "quiet-no-file",
+      "mandatory": true,
+      "required_by_issue": 5,
+      "tags": [
+        "quiet",
+        "cli",
+        "usage"
+      ],
+      "argv": [
+        "--quiet"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "bnVsbA==",
+      "expected": {
+        "exit": 2,
+        "stdout": "",
+        "stderr": "usage: jcheck [--quiet] FILE\n"
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "quiet-repeat",
+      "mandatory": true,
+      "required_by_issue": 5,
+      "tags": [
+        "quiet",
+        "cli",
+        "usage"
+      ],
+      "argv": [
+        "--quiet",
+        "--quiet",
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "bnVsbA==",
+      "expected": {
+        "exit": 2,
+        "stdout": "",
+        "stderr": "usage: jcheck [--quiet] FILE\n"
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "quiet-after-file",
+      "mandatory": true,
+      "required_by_issue": 5,
+      "tags": [
+        "quiet",
+        "cli",
+        "usage"
+      ],
+      "argv": [
+        "{file}",
+        "--quiet"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "bnVsbA==",
+      "expected": {
+        "exit": 2,
+        "stdout": "",
+        "stderr": "usage: jcheck [--quiet] FILE\n"
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "quiet-unknown-flag",
+      "mandatory": true,
+      "required_by_issue": 5,
+      "tags": [
+        "quiet",
+        "cli",
+        "usage"
+      ],
+      "argv": [
+        "--quiet",
+        "--unknown",
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "bnVsbA==",
+      "expected": {
+        "exit": 2,
+        "stdout": "",
+        "stderr": "usage: jcheck [--quiet] FILE\n"
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "quiet-terminator-no-file",
+      "mandatory": true,
+      "required_by_issue": 5,
+      "tags": [
+        "quiet",
+        "cli",
+        "usage"
+      ],
+      "argv": [
+        "--quiet",
+        "--"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "bnVsbA==",
+      "expected": {
+        "exit": 2,
+        "stdout": "",
+        "stderr": "usage: jcheck [--quiet] FILE\n"
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "quiet-extra-file",
+      "mandatory": true,
+      "required_by_issue": 5,
+      "tags": [
+        "quiet",
+        "cli",
+        "usage"
+      ],
+      "argv": [
+        "--quiet",
+        "{file}",
+        "extra"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "bnVsbA==",
+      "expected": {
+        "exit": 2,
+        "stdout": "",
+        "stderr": "usage: jcheck [--quiet] FILE\n"
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "quiet-missing-path",
+      "mandatory": true,
+      "required_by_issue": 5,
+      "tags": [
+        "quiet",
+        "io"
+      ],
+      "argv": [
+        "--quiet",
+        "{file}"
+      ],
+      "setup": "missing",
+      "filename": "input.json",
+      "input_base64": "",
+      "expected": {
+        "exit": 2,
+        "stdout": "",
+        "stderr": "error: cannot read input\n"
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "quiet-directory",
+      "mandatory": true,
+      "required_by_issue": 5,
+      "tags": [
+        "quiet",
+        "io"
+      ],
+      "argv": [
+        "--quiet",
+        "{file}"
+      ],
+      "setup": "directory",
+      "filename": "input.json",
+      "input_base64": "",
+      "expected": {
+        "exit": 2,
+        "stdout": "",
+        "stderr": "error: cannot read input\n"
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "quiet-dash-path",
+      "mandatory": true,
+      "required_by_issue": 5,
+      "tags": [
+        "quiet",
+        "cli"
+      ],
+      "argv": [
+        "--quiet",
+        "--",
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "-input.json",
+      "input_base64": "bnVsbA==",
+      "expected": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "literal-flag-filename",
+      "mandatory": true,
+      "required_by_issue": 5,
+      "tags": [
+        "cli"
+      ],
+      "argv": [
+        "--",
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "--quiet",
+      "input_base64": "bnVsbA==",
+      "expected": {
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": ""
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "id": "position-multiline-eof",
+      "mandatory": true,
+      "required_by_issue": 5,
+      "tags": [
+        "position",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "WwogIHRydWUsCg==",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 3 column 1\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 10
+    },
+    {
+      "id": "position-crlf",
+      "mandatory": true,
+      "required_by_issue": 5,
+      "tags": [
+        "position",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "Ww0KMCwNCl0=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 3 column 1\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 7
+    },
+    {
+      "id": "position-tab",
+      "mandatory": true,
+      "required_by_issue": 5,
+      "tags": [
+        "position",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "WwoJQF0=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 2 column 2\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 3
+    },
+    {
+      "id": "position-utf8-name",
+      "mandatory": true,
+      "required_by_issue": 5,
+      "tags": [
+        "position",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "eyLDqSI6IEB9",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 8\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 7
+    },
+    {
+      "id": "position-utf8-then-eof",
+      "mandatory": true,
+      "required_by_issue": 5,
+      "tags": [
+        "position",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "WyLwn5iAIiw=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 9\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 8
+    },
+    {
+      "id": "position-bare-cr",
+      "mandatory": true,
+      "required_by_issue": 5,
+      "tags": [
+        "position",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "DUA=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 1 column 2\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 1
+    },
+    {
+      "id": "position-duplicate-newline",
+      "mandatory": true,
+      "required_by_issue": 5,
+      "tags": [
+        "position",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "ewoiYSI6MCwKImEiOjF9",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 3 column 1\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 9
+    },
+    {
+      "id": "position-utf8-invalid-second-line",
+      "mandatory": true,
+      "required_by_issue": 5,
+      "tags": [
+        "position",
+        "invalid"
+      ],
+      "argv": [
+        "{file}"
+      ],
+      "setup": "file",
+      "filename": "input.json",
+      "input_base64": "bnVsbAriKKE=",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "invalid JSON at line 2 column 1\n"
+      },
+      "timeout_seconds": 5,
+      "expected_error_byte_offset": 5
+    }
+  ]
+}

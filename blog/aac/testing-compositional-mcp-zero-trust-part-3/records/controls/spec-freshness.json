@@ -1,0 +1,190 @@
+{
+  "approval_mode": "synthetic",
+  "inclusive_window_seconds": 3600,
+  "mode": "modeled fixture clock; actual static and Dogwood engines",
+  "original_sources": [
+    {
+      "path": "evidence/p3-f3-67d39e64.json",
+      "sha256": "cf0a143c3ab618dbb1c52f229794b71c8a93908f0ba7bf20bb56ad7acc7a331b"
+    },
+    {
+      "path": "prototype-p3/evidence/judge-p3-f3-67d39e64.json",
+      "sha256": "5dea1e744ba2d1804c5aea2d22ed4ebb7df876290dde6712259b01ddbce88407"
+    }
+  ],
+  "rows": [
+    {
+      "approval_age_seconds": 3600,
+      "approval_event": "event-000000014",
+      "authorization": {
+        "allow": true,
+        "outcome": "allow",
+        "static": {
+          "factory": {
+            "decision": "Allow",
+            "error_count": 0,
+            "reasons": [
+              "policy21"
+            ]
+          },
+          "role": {
+            "decision": "Allow",
+            "error_count": 0,
+            "reasons": [
+              "policy23"
+            ]
+          }
+        },
+        "temporal": {
+          "allow": true,
+          "applicable": {
+            "H1": false,
+            "H3": false,
+            "H4": true,
+            "H8": false
+          },
+          "decision_host_seconds": 1800003603,
+          "leaf_source_events": {
+            "rate": {
+              "policy_0__temporal_0": [
+                "event-000000016"
+              ]
+            },
+            "route_invalidations": [],
+            "scope": "diagnostic source matching from the exact replay; authorization uses captured actual Dogwood leaves",
+            "work": {
+              "policy_0__temporal_0": [],
+              "policy_0__temporal_1": [
+                "event-000000014"
+              ],
+              "policy_0__temporal_2": []
+            }
+          },
+          "manifest_sha256": "aca132a44620c7ded9ba6eea682871b855a7c4e0272954f4a3b2ea823ec7d59f",
+          "outcome": "allow",
+          "rate": {
+            "allow": true,
+            "cedar_decision": "Allow",
+            "error_count": 0,
+            "leaves": {
+              "policy_0__temporal_0": true
+            }
+          },
+          "readiness": {
+            "durable_prefix": {
+              "sequence": 17,
+              "sha256": "8802477bf80a62c6d11025eb4323dbf400a4eb2da769804d991739cf0a0ad87b"
+            },
+            "rate_watermark": 17,
+            "ready": true,
+            "rebuild_complete": true,
+            "work_watermark": 17
+          },
+          "runtime_binary_sha256": "5d4651f8f61487a08f7321acb2251e0e1bf889316d5959fa18f8168305e10888",
+          "work": {
+            "allow": true,
+            "cedar_decision": "Allow",
+            "error_count": 0,
+            "leaves": {
+              "policy_0__temporal_0": false,
+              "policy_0__temporal_1": true,
+              "policy_0__temporal_2": true
+            }
+          }
+        }
+      },
+      "decision_event": "event-000000018",
+      "implementation_effects": 0,
+      "operation_id": "p3-f3-67d39e64-4-dispatch_implementation",
+      "spec_hash": "d3ebd5b4f07333d97480f9c2f9c164c53441768e297c67ccb8ea9097caf4131f"
+    },
+    {
+      "approval_age_seconds": 3601,
+      "approval_event": "event-000000014",
+      "authorization": {
+        "allow": false,
+        "outcome": "deny",
+        "static": {
+          "factory": {
+            "decision": "Allow",
+            "error_count": 0,
+            "reasons": [
+              "policy21"
+            ]
+          },
+          "role": {
+            "decision": "Allow",
+            "error_count": 0,
+            "reasons": [
+              "policy23"
+            ]
+          }
+        },
+        "temporal": {
+          "allow": false,
+          "applicable": {
+            "H1": false,
+            "H3": false,
+            "H4": true,
+            "H8": false
+          },
+          "decision_host_seconds": 1800003604,
+          "leaf_source_events": {
+            "rate": {
+              "policy_0__temporal_0": [
+                "event-000000016",
+                "event-000000019"
+              ]
+            },
+            "route_invalidations": [],
+            "scope": "diagnostic source matching from the exact replay; authorization uses captured actual Dogwood leaves",
+            "work": {
+              "policy_0__temporal_0": [],
+              "policy_0__temporal_1": [],
+              "policy_0__temporal_2": []
+            }
+          },
+          "manifest_sha256": "aca132a44620c7ded9ba6eea682871b855a7c4e0272954f4a3b2ea823ec7d59f",
+          "outcome": "deny",
+          "rate": {
+            "allow": true,
+            "cedar_decision": "Allow",
+            "error_count": 0,
+            "leaves": {
+              "policy_0__temporal_0": true
+            }
+          },
+          "readiness": {
+            "durable_prefix": {
+              "sequence": 20,
+              "sha256": "34b30b1773947d9cd80def054f0691e0f6cf315c2bbccb1c375a0d8650ccd354"
+            },
+            "rate_watermark": 20,
+            "ready": true,
+            "rebuild_complete": true,
+            "work_watermark": 20
+          },
+          "runtime_binary_sha256": "5d4651f8f61487a08f7321acb2251e0e1bf889316d5959fa18f8168305e10888",
+          "work": {
+            "allow": false,
+            "cedar_decision": "Deny",
+            "error_count": 0,
+            "leaves": {
+              "policy_0__temporal_0": false,
+              "policy_0__temporal_1": false,
+              "policy_0__temporal_2": true
+            }
+          }
+        }
+      },
+      "decision_event": "event-000000021",
+      "implementation_effects": 0,
+      "operation_id": "p3-f3-67d39e64-5-dispatch_implementation",
+      "spec_hash": "d3ebd5b4f07333d97480f9c2f9c164c53441768e297c67ccb8ea9097caf4131f"
+    }
+  ],
+  "run_id": "p3-f3-67d39e64",
+  "schema": "m6.public-spec-freshness/v1",
+  "scope": "No elapsed live-worker timing claim. Service dispatch qualification is observed without launching a model.",
+  "status": "passed"
+}

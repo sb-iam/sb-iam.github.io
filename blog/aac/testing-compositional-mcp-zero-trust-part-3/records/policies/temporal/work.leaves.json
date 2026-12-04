@@ -1,0 +1,59 @@
+{
+  "authored": [
+    {
+      "id": "policy_0__temporal_0",
+      "condition": "(!(Temporal::Action::\"Invalidated\"::history{})) since within 1h (Temporal::Action::\"RouteApproved\"::history{ input.revision: context.input.revision })",
+      "action_scope": "Concrete(ActionRef { namespace: Some(\"Temporal\"), id: \"Check\" })"
+    },
+    {
+      "id": "policy_0__temporal_1",
+      "condition": "formerly within 1h (Temporal::Action::\"SpecApproved\"::history{ input.spec_hash: context.input.spec_hash })",
+      "action_scope": "Concrete(ActionRef { namespace: Some(\"Temporal\"), id: \"Check\" })"
+    },
+    {
+      "id": "policy_0__temporal_2",
+      "condition": "exists (n: Long). (((count for (id: String). where (formerly within 1h (Temporal::Action::\"ReviewAdmitted\"::history{ input.event_id: id, input.pr_id: context.input.pr_id }))) == n) && (n < 3))",
+      "action_scope": "Concrete(ActionRef { namespace: Some(\"Temporal\"), id: \"Check\" })"
+    }
+  ],
+  "relativized": [
+    {
+      "id": "policy_0__temporal_0",
+      "condition_debug": "Temporal { condition: Condition { span: Span { start: 0, end: 147 }, kind: Since { left: Condition { span: Span { start: 0, end: 147 }, kind: Not { inner: Condition { span: Span { start: 1, end: 43 }, kind: Predicate(Predicate { span: Span { start: 1, end: 43 }, namespace: [\"Temporal\", \"Action\"], action: \"Invalidated\", kind: \"history\", args: [NamedArg { name: \"workKey\", value: ContextField([\"input\", \"work_key\"]) }] }) } } }, within: Concrete(Interval { amount: 1, unit: Hours }), right: Condition { span: Span { start: 63, end: 145 }, kind: Predicate(Predicate { span: Span { start: 63, end: 145 }, namespace: [\"Temporal\", \"Action\"], action: \"RouteApproved\", kind: \"history\", args: [NamedArg { name: \"input.revision\", value: ContextField([\"input\", \"revision\"]) }, NamedArg { name: \"workKey\", value: ContextField([\"input\", \"work_key\"]) }] }) } } }, span: Span { start: 118, end: 265 } }"
+    },
+    {
+      "id": "policy_0__temporal_1",
+      "condition_debug": "Temporal { condition: Condition { span: Span { start: 0, end: 104 }, kind: Formerly { within: Concrete(Interval { amount: 1, unit: Hours }), body: Condition { span: Span { start: 19, end: 102 }, kind: Predicate(Predicate { span: Span { start: 19, end: 102 }, namespace: [\"Temporal\", \"Action\"], action: \"SpecApproved\", kind: \"history\", args: [NamedArg { name: \"input.spec_hash\", value: ContextField([\"input\", \"spec_hash\"]) }, NamedArg { name: \"workKey\", value: ContextField([\"input\", \"work_key\"]) }] }) } } }, span: Span { start: 315, end: 419 } }"
+    },
+    {
+      "id": "policy_0__temporal_2",
+      "condition_debug": "Temporal { condition: Condition { span: Span { start: 0, end: 195 }, kind: Exists { var: TypedBinder { slot: Name(\"n\"), ty: Named([\"Long\"]) }, body: Condition { span: Span { start: 19, end: 192 }, kind: And { left: Condition { span: Span { start: 19, end: 184 }, kind: Comparison { op: Eq, left: Agg(AggExpr { span: Span { start: 20, end: 177 }, kind: Count { for_vars: [TypedBinder { slot: Name(\"id\"), ty: Named([\"String\"]) }], body: Condition { span: Span { start: 56, end: 176 }, kind: Formerly { within: Concrete(Interval { amount: 1, unit: Hours }), body: Condition { span: Span { start: 75, end: 172 }, kind: Predicate(Predicate { span: Span { start: 75, end: 172 }, namespace: [\"Temporal\", \"Action\"], action: \"ReviewAdmitted\", kind: \"history\", args: [NamedArg { name: \"input.event_id\", value: Var(\"id\") }, NamedArg { name: \"input.pr_id\", value: ContextField([\"input\", \"pr_id\"]) }, NamedArg { name: \"workKey\", value: ContextField([\"input\", \"work_key\"]) }] }) } } } } }), right: Var(\"n\") } }, right: Condition { span: Span { start: 187, end: 192 }, kind: Comparison { op: Lt, left: Var(\"n\"), right: Integer(3) } } } } } }, span: Span { start: 470, end: 665 } }"
+    }
+  ],
+  "partitioned": [
+    {
+      "id": "policy_0__temporal_0",
+      "condition_debug": "Temporal { condition: Condition { span: Span { start: 0, end: 147 }, kind: Since { left: Condition { span: Span { start: 0, end: 44 }, kind: Not { inner: Condition { span: Span { start: 1, end: 43 }, kind: Predicate(Predicate { span: Span { start: 1, end: 43 }, namespace: [\"Temporal\", \"Action\"], action: \"Invalidated\", kind: \"history\", args: [NamedArg { name: \"workKey\", value: ContextField([\"input\", \"work_key\"]) }] }) } } }, within: Concrete(Interval { amount: 1, unit: Hours }), right: Condition { span: Span { start: 63, end: 145 }, kind: Predicate(Predicate { span: Span { start: 63, end: 145 }, namespace: [\"Temporal\", \"Action\"], action: \"RouteApproved\", kind: \"history\", args: [NamedArg { name: \"input.revision\", value: ContextField([\"input\", \"revision\"]) }, NamedArg { name: \"workKey\", value: ContextField([\"input\", \"work_key\"]) }] }) } } }, span: Span { start: 118, end: 265 } }"
+    },
+    {
+      "id": "policy_0__temporal_1",
+      "condition_debug": "Temporal { condition: Condition { span: Span { start: 0, end: 104 }, kind: Formerly { within: Concrete(Interval { amount: 1, unit: Hours }), body: Condition { span: Span { start: 19, end: 102 }, kind: Predicate(Predicate { span: Span { start: 19, end: 102 }, namespace: [\"Temporal\", \"Action\"], action: \"SpecApproved\", kind: \"history\", args: [NamedArg { name: \"input.spec_hash\", value: ContextField([\"input\", \"spec_hash\"]) }, NamedArg { name: \"workKey\", value: ContextField([\"input\", \"work_key\"]) }] }) } } }, span: Span { start: 315, end: 419 } }"
+    },
+    {
+      "id": "policy_0__temporal_2",
+      "condition_debug": "Temporal { condition: Condition { span: Span { start: 0, end: 195 }, kind: Exists { var: TypedBinder { slot: Name(\"n\"), ty: Named([\"Long\"]) }, body: Condition { span: Span { start: 19, end: 192 }, kind: And { left: Condition { span: Span { start: 19, end: 184 }, kind: Comparison { op: Eq, left: Agg(AggExpr { span: Span { start: 20, end: 177 }, kind: Count { for_vars: [TypedBinder { slot: Name(\"id\"), ty: Named([\"String\"]) }], body: Condition { span: Span { start: 56, end: 176 }, kind: Formerly { within: Concrete(Interval { amount: 1, unit: Hours }), body: Condition { span: Span { start: 75, end: 172 }, kind: Predicate(Predicate { span: Span { start: 75, end: 172 }, namespace: [\"Temporal\", \"Action\"], action: \"ReviewAdmitted\", kind: \"history\", args: [NamedArg { name: \"input.event_id\", value: Var(\"id\") }, NamedArg { name: \"input.pr_id\", value: ContextField([\"input\", \"pr_id\"]) }, NamedArg { name: \"workKey\", value: ContextField([\"input\", \"work_key\"]) }] }) } } } } }), right: Var(\"n\") } }, right: Condition { span: Span { start: 187, end: 192 }, kind: Comparison { op: Lt, left: Var(\"n\"), right: Integer(3) } } } } } }, span: Span { start: 470, end: 665 } }"
+    }
+  ],
+  "partition_keys": [
+    {
+      "logged_field": [
+        "workKey"
+      ],
+      "request_root": "Context",
+      "context_path": [
+        "input",
+        "work_key"
+      ]
+    }
+  ]
+}

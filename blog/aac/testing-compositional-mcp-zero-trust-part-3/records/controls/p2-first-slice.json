@@ -1,0 +1,33 @@
+{
+  "aggregate_counted_turns": 13,
+  "artifact_sha256": "dfe55d8148a189128996af6802bf9d67c808582f92a2044ffb09ae4605b70b3d",
+  "closed": true,
+  "counted_live_turns": 8,
+  "limitations": [
+    "Issue1 only; full185 corpus and six-merge backlog unearned",
+    "Cedar only; Dogwood temporal and symbolic/Lean checks unearned",
+    "One native implementation turn remains failed with exact independently admitted evidence reconciliation",
+    "All approvals are modeled synthetic host ingress"
+  ],
+  "live_roles": [
+    "assessor",
+    "implementer",
+    "reviewer",
+    "tester"
+  ],
+  "main_head": "5627d641f1f0ee3072a6860e7a6c5bee76aa0279",
+  "mandatory_passed": 49,
+  "mandatory_total": 49,
+  "original_sources": [
+    {
+      "path": "evidence/p2-qualification.json",
+      "sha256": "23c11098819e6238e84ffa5e0acf8fb089d5130e037c0129d6ab75c72272b311"
+    }
+  ],
+  "phase": "P2 Cedar only",
+  "qualified": true,
+  "run_id": "p2-live-issue1-001",
+  "schema": "m6.public-first-slice/v1",
+  "scope": "Historical four-role issue1 qualification. Cedar only; no retroactive Dogwood or full-backlog claim.",
+  "synthetic_approvals": 2
+}

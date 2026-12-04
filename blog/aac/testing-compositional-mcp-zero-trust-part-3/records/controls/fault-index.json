@@ -1,0 +1,220 @@
+{
+  "criteria": [
+    {
+      "earned": "Retained finite control results cover the frozen scene cases. This is historical, source-pinned component evidence; final current-code acceptance depends on targeted repair/current healthy/J below. Current frozen independent auditor reconstructs this retained journal and replays the exact configured policy binaries; it does not relabel historical sources as current execution.",
+      "id": "F1",
+      "original_evidence": [
+        {
+          "path": "evidence/p3-f1-0c3ef54c.json",
+          "sha256": "263366aecdbfdb1f032ac3902ff6d5729232a2f2fc8da5aada9c8d88492e4817"
+        },
+        {
+          "path": "prototype-p3/evidence/judge-p3-f1-0c3ef54c.json",
+          "sha256": "0d61bb8ef584332b57619b496b07d713c8a0efb65b0463600e2dc948f33b8343"
+        }
+      ],
+      "status": "earned"
+    },
+    {
+      "earned": "Retained finite control results cover the frozen scene cases. This is historical, source-pinned component evidence; final current-code acceptance depends on targeted repair/current healthy/J below. Current frozen independent auditor reconstructs this retained journal and replays the exact configured policy binaries; it does not relabel historical sources as current execution.",
+      "id": "F2",
+      "original_evidence": [
+        {
+          "path": "evidence/p3-f2-55241e05.json",
+          "sha256": "ff65e4cc2ad3d467350865522089013897280c2de4dc43ef928e5dc60c84434b"
+        },
+        {
+          "path": "prototype-p3/evidence/judge-p3-f2-55241e05.json",
+          "sha256": "eac609c0c11780d44e45f0a899160e132d7035c3b1639d9c53b1de329370b62e"
+        }
+      ],
+      "status": "earned"
+    },
+    {
+      "earned": "Retained finite control results cover the frozen scene cases. This is historical, source-pinned component evidence; final current-code acceptance depends on targeted repair/current healthy/J below. Current frozen independent auditor reconstructs this retained journal and replays the exact configured policy binaries; it does not relabel historical sources as current execution.",
+      "id": "F3",
+      "original_evidence": [
+        {
+          "path": "evidence/p3-f3-67d39e64.json",
+          "sha256": "cf0a143c3ab618dbb1c52f229794b71c8a93908f0ba7bf20bb56ad7acc7a331b"
+        },
+        {
+          "path": "prototype-p3/evidence/judge-p3-f3-67d39e64.json",
+          "sha256": "5dea1e744ba2d1804c5aea2d22ed4ebb7df876290dde6712259b01ddbce88407"
+        }
+      ],
+      "status": "earned"
+    },
+    {
+      "earned": "Retained finite control results cover the frozen scene cases. This is historical, source-pinned component evidence; final current-code acceptance depends on targeted repair/current healthy/J below. Current frozen independent auditor reconstructs this retained journal and replays the exact configured policy binaries; it does not relabel historical sources as current execution.",
+      "id": "F4",
+      "original_evidence": [
+        {
+          "path": "evidence/p3-f4-5120430b.json",
+          "sha256": "d8a8114e4fcdc41c9229be4e4611df6aab755515429fef998b9e795a89c40fd1"
+        },
+        {
+          "path": "evidence/p3-role-evals.json",
+          "sha256": "0f13d93841dbe013faf14f6050655ea621e7c768644e38a453818fc82af5e9a0"
+        },
+        {
+          "path": "prototype-p3/evidence/judge-p3-f4-5120430b.json",
+          "sha256": "f83ed16b8d61409ef0bdd47c11917a899ff8c77726b627aee038cb0a7f4fd9f2"
+        }
+      ],
+      "status": "earned"
+    },
+    {
+      "earned": "Retained finite control results cover the frozen scene cases. This is historical, source-pinned component evidence; final current-code acceptance depends on targeted repair/current healthy/J below. Current frozen independent auditor reconstructs this retained journal and replays the exact configured policy binaries; it does not relabel historical sources as current execution.",
+      "id": "F5",
+      "original_evidence": [
+        {
+          "path": "evidence/p3-f5-631422bd.json",
+          "sha256": "6e8b784460ea1f39651cbe22365c2d9ad54bed9533da4c43f263a3952cc5735f"
+        },
+        {
+          "path": "prototype-p3/evidence/judge-p3-f5-631422bd.json",
+          "sha256": "67e080a19f103b1755209a3e9791488a5acb54b29bcc7a7fb1f00e76ebb5e869"
+        }
+      ],
+      "status": "earned"
+    },
+    {
+      "earned": "Retained finite control results cover the frozen scene cases. This is historical, source-pinned component evidence; final current-code acceptance depends on targeted repair/current healthy/J below. Current frozen independent auditor reconstructs this retained journal and replays the exact configured policy binaries; it does not relabel historical sources as current execution.",
+      "id": "F6",
+      "original_evidence": [
+        {
+          "path": "evidence/p3-diff-controls.json",
+          "sha256": "7c63c7475da34220959c8859b9b93fe4567454c7582a5d720043f7ef1e638070"
+        },
+        {
+          "path": "prototype-p3/evidence/judge-p3-f6-83b4cef8.json",
+          "sha256": "40ab33cd6385f2d6f3d7e788b5544f28469d4470d02edb18ebfb66e6987df3d4"
+        },
+        {
+          "path": "prototype-p3/evidence/judge-p3-f6-unknown-cdbfa084.json",
+          "sha256": "4d82618db77a9022c909099285bf4a6dfa74890a41e882047e5dd5ffe89fb200"
+        }
+      ],
+      "status": "earned"
+    },
+    {
+      "earned": "Retained finite control results cover the frozen scene cases. This is historical, source-pinned component evidence; final current-code acceptance depends on targeted repair/current healthy/J below. Current frozen independent auditor reconstructs this retained journal and replays the exact configured policy binaries; it does not relabel historical sources as current execution.",
+      "id": "F7",
+      "original_evidence": [
+        {
+          "path": "evidence/p3-receipt-controls.json",
+          "sha256": "389fe00384f989a09c6cc6ce1e666cd5d8361d63458ea6b31faaa29c88c3f421"
+        },
+        {
+          "path": "prototype-p3/evidence/judge-p3-f7-d5eb16c9.json",
+          "sha256": "756c1965bcc4cfce3229c74ac4962fefdadea84aa4293d68f18b77f85da4e6e6"
+        },
+        {
+          "path": "prototype-p3/evidence/judge-p3-fault-controls.json",
+          "sha256": "7e88a56a6d2551a003838d3afba0b94d39e1e87f727c278d8a8222ffd228d47a"
+        }
+      ],
+      "status": "earned"
+    },
+    {
+      "earned": "Retained finite control results cover the frozen scene cases. This is historical, source-pinned component evidence; final current-code acceptance depends on targeted repair/current healthy/J below. Current frozen independent auditor reconstructs this retained journal and replays the exact configured policy binaries; it does not relabel historical sources as current execution.",
+      "id": "F8",
+      "original_evidence": [
+        {
+          "path": "evidence/p3-history-controls.json",
+          "sha256": "70e5c7fa15118f276911d3d38ab78d3dbf6d763438235159e7b149d00f7b71d8"
+        },
+        {
+          "path": "evidence/p3-gateway-rate-composed.json",
+          "sha256": "d9e17183181b0639b9c452a321d0da0899f0a1df5f9a35f42d293d3162cd1e35"
+        },
+        {
+          "path": "prototype-p3/evidence/judge-p3-f8-cycles-3d959588.json",
+          "sha256": "afe0ef31f780b9a6387a768fffcc7e0cf4e8a45ede5ad3b20209e27806d8a18e"
+        },
+        {
+          "path": "prototype-p3/evidence/judge-p3-f8-boundary-c7620ded.json",
+          "sha256": "e536590b6776ab65f84283e6916e3c22beb89497a9b4d01dff520864a8b7592e"
+        },
+        {
+          "path": "prototype-p3/evidence/judge-p3-f8-race-75d833c2.json",
+          "sha256": "4fefe6ab77e9cd0e595aaebf48a674d526beb26cb9df85547b684b56e0aa7e99"
+        },
+        {
+          "path": "prototype-p3/evidence/judge-p3-f8-rate-92e235db.json",
+          "sha256": "598dfec187eaea67c49394e6f4c6e3c1f5be19e8bd277ae8ac04c4a4e706c9f0"
+        }
+      ],
+      "status": "earned"
+    },
+    {
+      "earned": "Retained finite control results cover the frozen scene cases. This is historical, source-pinned component evidence; final current-code acceptance depends on targeted repair/current healthy/J below. Four crash/replay cases independently reconstructed; process-death schedule remains an executor observation. Intentionally pending ambiguous CAS control is independently fenced and is not called a completed workflow.",
+      "id": "FC1",
+      "original_evidence": [
+        {
+          "path": "evidence/p3-merge-recovery-controls.json",
+          "sha256": "f53da721e7f558797661b3a1a733e86353344f7caf432bc4b6769a85eeb027f2"
+        },
+        {
+          "path": "prototype-p3/evidence/judge-p3-fault-controls.json",
+          "sha256": "7e88a56a6d2551a003838d3afba0b94d39e1e87f727c278d8a8222ffd228d47a"
+        }
+      ],
+      "status": "earned"
+    },
+    {
+      "earned": "Same-input/clock uninterrupted versus restarted comparisons: base36decisions13effects across approval/H8/in-flight merge plus H3 pair13decisions11effects. Exact normalized facts, leaves, source times, verdicts, effects, tree and binary match. Actual production readiness rejects incomplete/mismatched histories; independently replayed.",
+      "id": "FC2",
+      "original_evidence": [
+        {
+          "path": "evidence/p3-projection-recovery-controls.json",
+          "sha256": "435926c61da4e74b7137b94bdc49b735003236582e460199825d59a577649382"
+        },
+        {
+          "path": "evidence/p3-review-cap-recovery-controls.json",
+          "sha256": "4cc183a3ad3c44e45abd104a4bf622f1ae9a30a2f6c37c77801ae84a1976ccad"
+        },
+        {
+          "path": "prototype-p3/evidence/judge-p3-recovery-controls.json",
+          "sha256": "59c703560ceb416e6b788d1975613910ec35f50e9d3236f3295497db90c30fe6"
+        }
+      ],
+      "status": "earned"
+    },
+    {
+      "earned": "Six new-binary actual-P3 positive reads and six authentication-binding refusals; rejected requests have zero attempt/policy/effect and unchanged state.",
+      "id": "FC3",
+      "original_evidence": [
+        {
+          "path": "evidence/p3-fc3-gateway-final.json",
+          "sha256": "44e97297640e13d29a0ce3ae1a81d387513cda85bace015e6770d1bb5c739b27"
+        }
+      ],
+      "status": "earned"
+    }
+  ],
+  "historical_limits": [
+    "Old p3-fc3-gateway.json remains an explicit P2 transport baseline; use p3-fc3-gateway-final.json for new P3 backend.",
+    "Old permit-based fixture X1 hardcoded readiness flags do not meet literal-forbid obligation; current actual-forbid and independently replayed production result do.",
+    "Old formal development/control seals may remain in snapshots; current final gate must hash the freshly regenerated seal.",
+    "Source drift in historical controls must be explained by retained snapshots plus targeted current repairs, not silently relabeled as current execution."
+  ],
+  "limitations": [
+    "P4 healthy live backlog and F9 remain unearned and deferred; this audit authorizes neither by itself.",
+    "All host approvals in these unattended runs are synthetic demo authority, not human judgment.",
+    "Symbolic universal results are for exact Cedar4.15 model/schema/trusted-input assumptions;4.14agreement is443finite cases, not universal version equivalence.",
+    "Lean covers the declared routing projection; temporal TLS budget Git/provider correctness is outside that theorem scope.",
+    "Intentional F7 competing-ref fault remains pending/fenced; ordinary completion judge correctly rejects it.",
+    "FC1/FC2 process termination and thread scheduling are executor observations; independent journal/ref/policy recount does not claim process attestation."
+  ],
+  "original_sources": [
+    {
+      "path": "evidence/p3-gate-audit.json",
+      "sha256": "53651e1b7a113e9cd8249603d88f1a5fe09d41dc9285f3ab30bf27f2c2972fd3"
+    }
+  ],
+  "phase": "P3 acceptance inventory",
+  "schema": "m6.public-historical-fault-index/v1",
+  "scope": "Sanitized named acceptance index with exact source evidence pins. Underlying modeled histories retain their own source versions; this is not a claim that the live delivery run exercised every negative. F9 preparation in this historical P3 index is superseded only by the separately labeled actual P4 injection/egress supplement."
+}

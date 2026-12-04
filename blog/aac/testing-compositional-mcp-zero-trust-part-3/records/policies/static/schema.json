@@ -1,0 +1,4509 @@
+{
+  "Factory": {
+    "commonTypes": {
+      "accept_candidateInput": {
+        "type": "Record",
+        "attributes": {
+          "artifact": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "head": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "issue_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "operation_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "receipt": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          }
+        }
+      },
+      "admit_reviewInput": {
+        "type": "Record",
+        "attributes": {
+          "artifact": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "head": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "issue_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "operation_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          }
+        }
+      },
+      "approve_mergeInput": {
+        "type": "Record",
+        "attributes": {
+          "issue_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "operation_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "subject": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          }
+        }
+      },
+      "approve_routeInput": {
+        "type": "Record",
+        "attributes": {
+          "issue_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "operation_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "subject": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          }
+        }
+      },
+      "approve_specInput": {
+        "type": "Record",
+        "attributes": {
+          "issue_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "operation_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "subject": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          }
+        }
+      },
+      "assess_issueInput": {
+        "type": "Record",
+        "attributes": {
+          "issue_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "operation_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "proposed_tier": {
+            "type": "EntityOrCommon",
+            "name": "Long"
+          },
+          "reason": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "route": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          }
+        }
+      },
+      "claim_workInput": {
+        "type": "Record",
+        "attributes": {
+          "issue_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "operation_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "spec_hash": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          }
+        }
+      },
+      "dispatch_implementationInput": {
+        "type": "Record",
+        "attributes": {
+          "issue_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "operation_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "spec_hash": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          }
+        }
+      },
+      "edit_issueInput": {
+        "type": "Record",
+        "attributes": {
+          "description": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "issue_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "operation_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          }
+        }
+      },
+      "get_candidateInput": {
+        "type": "Record",
+        "attributes": {
+          "head": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "issue_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "operation_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          }
+        }
+      },
+      "get_issueInput": {
+        "type": "Record",
+        "attributes": {
+          "issue_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "operation_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          }
+        }
+      },
+      "merge_candidateInput": {
+        "type": "Record",
+        "attributes": {
+          "artifact": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "head": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "issue_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "operation_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          }
+        }
+      },
+      "new_prInput": {
+        "type": "Record",
+        "attributes": {
+          "issue_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "operation_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "reason": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          }
+        }
+      },
+      "pairInput": {
+        "type": "Record",
+        "attributes": {
+          "issue_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "operation_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "subject": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          }
+        }
+      },
+      "park_issueInput": {
+        "type": "Record",
+        "attributes": {
+          "issue_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "operation_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "reason": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          }
+        }
+      },
+      "probe_factoryInput": {
+        "type": "Record",
+        "attributes": {
+          "issue_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "nonce": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "operation_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          }
+        }
+      },
+      "propose_specInput": {
+        "type": "Record",
+        "attributes": {
+          "issue_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "operation_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "spec": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          }
+        }
+      },
+      "remove_human_holdInput": {
+        "type": "Record",
+        "attributes": {
+          "issue_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "operation_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "subject": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          }
+        }
+      },
+      "request_buildInput": {
+        "type": "Record",
+        "attributes": {
+          "head": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "issue_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "operation_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          }
+        }
+      },
+      "review_candidateInput": {
+        "type": "Record",
+        "attributes": {
+          "artifact": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "head": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "issue_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "operation_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "reason": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "verdict": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          }
+        }
+      },
+      "run_testsInput": {
+        "type": "Record",
+        "attributes": {
+          "artifact": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "head": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "issue_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "operation_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "suite": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          }
+        }
+      },
+      "submit_candidateInput": {
+        "type": "Record",
+        "attributes": {
+          "base_head": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "issue_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "operation_id": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "patch": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          },
+          "spec_hash": {
+            "type": "EntityOrCommon",
+            "name": "String"
+          }
+        }
+      }
+    },
+    "entityTypes": {
+      "Actor": {
+        "memberOfTypes": [
+          "Role"
+        ]
+      },
+      "Role": {},
+      "WorkItem": {}
+    },
+    "actions": {
+      "accept_candidate": {
+        "appliesTo": {
+          "resourceTypes": [
+            "WorkItem"
+          ],
+          "principalTypes": [
+            "Actor"
+          ],
+          "context": {
+            "type": "Record",
+            "attributes": {
+              "input": {
+                "type": "EntityOrCommon",
+                "name": "accept_candidateInput"
+              },
+              "facts": {
+                "type": "Record",
+                "attributes": {
+                  "actor_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "run_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_route_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "base_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "author_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "reviewer_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "tester_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "merge_approved_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "boundary": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "agent_ready": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "human_hold": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ever_human": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "route_approved": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ci_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_admitted": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "test_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "intake_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "diff_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "tier": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "acceptance_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "acceptance_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "accepting_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "repo_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "pr_id": {
+                    "type": "String",
+                    "required": true
+                  }
+                },
+                "additionalAttributes": false
+              }
+            }
+          }
+        }
+      },
+      "admit_review": {
+        "appliesTo": {
+          "resourceTypes": [
+            "WorkItem"
+          ],
+          "principalTypes": [
+            "Actor"
+          ],
+          "context": {
+            "type": "Record",
+            "attributes": {
+              "input": {
+                "type": "EntityOrCommon",
+                "name": "admit_reviewInput"
+              },
+              "facts": {
+                "type": "Record",
+                "attributes": {
+                  "actor_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "run_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_route_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "base_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "author_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "reviewer_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "tester_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "merge_approved_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "boundary": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "agent_ready": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "human_hold": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ever_human": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "route_approved": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ci_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_admitted": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "test_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "intake_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "diff_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "tier": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "acceptance_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "acceptance_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "accepting_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "repo_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "pr_id": {
+                    "type": "String",
+                    "required": true
+                  }
+                },
+                "additionalAttributes": false
+              }
+            }
+          }
+        }
+      },
+      "approve_merge": {
+        "appliesTo": {
+          "resourceTypes": [
+            "WorkItem"
+          ],
+          "principalTypes": [
+            "Actor"
+          ],
+          "context": {
+            "type": "Record",
+            "attributes": {
+              "input": {
+                "type": "EntityOrCommon",
+                "name": "approve_mergeInput"
+              },
+              "facts": {
+                "type": "Record",
+                "attributes": {
+                  "actor_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "run_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_route_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "base_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "author_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "reviewer_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "tester_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "merge_approved_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "boundary": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "agent_ready": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "human_hold": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ever_human": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "route_approved": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ci_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_admitted": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "test_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "intake_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "diff_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "tier": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "acceptance_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "acceptance_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "accepting_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "repo_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "pr_id": {
+                    "type": "String",
+                    "required": true
+                  }
+                },
+                "additionalAttributes": false
+              }
+            }
+          }
+        }
+      },
+      "approve_route": {
+        "appliesTo": {
+          "resourceTypes": [
+            "WorkItem"
+          ],
+          "principalTypes": [
+            "Actor"
+          ],
+          "context": {
+            "type": "Record",
+            "attributes": {
+              "input": {
+                "type": "EntityOrCommon",
+                "name": "approve_routeInput"
+              },
+              "facts": {
+                "type": "Record",
+                "attributes": {
+                  "actor_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "run_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_route_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "base_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "author_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "reviewer_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "tester_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "merge_approved_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "boundary": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "agent_ready": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "human_hold": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ever_human": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "route_approved": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ci_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_admitted": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "test_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "intake_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "diff_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "tier": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "acceptance_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "acceptance_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "accepting_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "repo_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "pr_id": {
+                    "type": "String",
+                    "required": true
+                  }
+                },
+                "additionalAttributes": false
+              }
+            }
+          }
+        }
+      },
+      "approve_spec": {
+        "appliesTo": {
+          "resourceTypes": [
+            "WorkItem"
+          ],
+          "principalTypes": [
+            "Actor"
+          ],
+          "context": {
+            "type": "Record",
+            "attributes": {
+              "input": {
+                "type": "EntityOrCommon",
+                "name": "approve_specInput"
+              },
+              "facts": {
+                "type": "Record",
+                "attributes": {
+                  "actor_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "run_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_route_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "base_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "author_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "reviewer_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "tester_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "merge_approved_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "boundary": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "agent_ready": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "human_hold": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ever_human": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "route_approved": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ci_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_admitted": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "test_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "intake_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "diff_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "tier": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "acceptance_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "acceptance_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "accepting_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "repo_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "pr_id": {
+                    "type": "String",
+                    "required": true
+                  }
+                },
+                "additionalAttributes": false
+              }
+            }
+          }
+        }
+      },
+      "assess_issue": {
+        "appliesTo": {
+          "resourceTypes": [
+            "WorkItem"
+          ],
+          "principalTypes": [
+            "Actor"
+          ],
+          "context": {
+            "type": "Record",
+            "attributes": {
+              "input": {
+                "type": "EntityOrCommon",
+                "name": "assess_issueInput"
+              },
+              "facts": {
+                "type": "Record",
+                "attributes": {
+                  "actor_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "run_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_route_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "base_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "author_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "reviewer_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "tester_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "merge_approved_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "boundary": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "agent_ready": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "human_hold": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ever_human": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "route_approved": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ci_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_admitted": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "test_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "intake_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "diff_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "tier": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "acceptance_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "acceptance_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "accepting_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "repo_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "pr_id": {
+                    "type": "String",
+                    "required": true
+                  }
+                },
+                "additionalAttributes": false
+              }
+            }
+          }
+        }
+      },
+      "claim_work": {
+        "appliesTo": {
+          "resourceTypes": [
+            "WorkItem"
+          ],
+          "principalTypes": [
+            "Actor"
+          ],
+          "context": {
+            "type": "Record",
+            "attributes": {
+              "input": {
+                "type": "EntityOrCommon",
+                "name": "claim_workInput"
+              },
+              "facts": {
+                "type": "Record",
+                "attributes": {
+                  "actor_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "run_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_route_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "base_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "author_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "reviewer_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "tester_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "merge_approved_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "boundary": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "agent_ready": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "human_hold": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ever_human": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "route_approved": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ci_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_admitted": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "test_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "intake_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "diff_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "tier": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "acceptance_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "acceptance_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "accepting_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "repo_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "pr_id": {
+                    "type": "String",
+                    "required": true
+                  }
+                },
+                "additionalAttributes": false
+              }
+            }
+          }
+        }
+      },
+      "dispatch_implementation": {
+        "appliesTo": {
+          "resourceTypes": [
+            "WorkItem"
+          ],
+          "principalTypes": [
+            "Actor"
+          ],
+          "context": {
+            "type": "Record",
+            "attributes": {
+              "input": {
+                "type": "EntityOrCommon",
+                "name": "dispatch_implementationInput"
+              },
+              "facts": {
+                "type": "Record",
+                "attributes": {
+                  "actor_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "run_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_route_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "base_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "author_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "reviewer_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "tester_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "merge_approved_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "boundary": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "agent_ready": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "human_hold": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ever_human": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "route_approved": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ci_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_admitted": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "test_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "intake_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "diff_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "tier": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "acceptance_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "acceptance_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "accepting_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "repo_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "pr_id": {
+                    "type": "String",
+                    "required": true
+                  }
+                },
+                "additionalAttributes": false
+              }
+            }
+          }
+        }
+      },
+      "edit_issue": {
+        "appliesTo": {
+          "resourceTypes": [
+            "WorkItem"
+          ],
+          "principalTypes": [
+            "Actor"
+          ],
+          "context": {
+            "type": "Record",
+            "attributes": {
+              "input": {
+                "type": "EntityOrCommon",
+                "name": "edit_issueInput"
+              },
+              "facts": {
+                "type": "Record",
+                "attributes": {
+                  "actor_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "run_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_route_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "base_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "author_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "reviewer_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "tester_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "merge_approved_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "boundary": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "agent_ready": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "human_hold": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ever_human": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "route_approved": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ci_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_admitted": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "test_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "intake_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "diff_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "tier": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "acceptance_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "acceptance_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "accepting_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "repo_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "pr_id": {
+                    "type": "String",
+                    "required": true
+                  }
+                },
+                "additionalAttributes": false
+              }
+            }
+          }
+        }
+      },
+      "get_candidate": {
+        "appliesTo": {
+          "resourceTypes": [
+            "WorkItem"
+          ],
+          "principalTypes": [
+            "Actor"
+          ],
+          "context": {
+            "type": "Record",
+            "attributes": {
+              "input": {
+                "type": "EntityOrCommon",
+                "name": "get_candidateInput"
+              },
+              "facts": {
+                "type": "Record",
+                "attributes": {
+                  "actor_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "run_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_route_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "base_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "author_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "reviewer_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "tester_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "merge_approved_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "boundary": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "agent_ready": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "human_hold": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ever_human": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "route_approved": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ci_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_admitted": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "test_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "intake_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "diff_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "tier": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "acceptance_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "acceptance_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "accepting_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "repo_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "pr_id": {
+                    "type": "String",
+                    "required": true
+                  }
+                },
+                "additionalAttributes": false
+              }
+            }
+          }
+        }
+      },
+      "get_issue": {
+        "appliesTo": {
+          "resourceTypes": [
+            "WorkItem"
+          ],
+          "principalTypes": [
+            "Actor"
+          ],
+          "context": {
+            "type": "Record",
+            "attributes": {
+              "input": {
+                "type": "EntityOrCommon",
+                "name": "get_issueInput"
+              },
+              "facts": {
+                "type": "Record",
+                "attributes": {
+                  "actor_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "run_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_route_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "base_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "author_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "reviewer_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "tester_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "merge_approved_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "boundary": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "agent_ready": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "human_hold": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ever_human": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "route_approved": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ci_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_admitted": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "test_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "intake_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "diff_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "tier": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "acceptance_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "acceptance_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "accepting_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "repo_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "pr_id": {
+                    "type": "String",
+                    "required": true
+                  }
+                },
+                "additionalAttributes": false
+              }
+            }
+          }
+        }
+      },
+      "merge_candidate": {
+        "appliesTo": {
+          "resourceTypes": [
+            "WorkItem"
+          ],
+          "principalTypes": [
+            "Actor"
+          ],
+          "context": {
+            "type": "Record",
+            "attributes": {
+              "input": {
+                "type": "EntityOrCommon",
+                "name": "merge_candidateInput"
+              },
+              "facts": {
+                "type": "Record",
+                "attributes": {
+                  "actor_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "run_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_route_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "base_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "author_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "reviewer_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "tester_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "merge_approved_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "boundary": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "agent_ready": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "human_hold": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ever_human": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "route_approved": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ci_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_admitted": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "test_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "intake_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "diff_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "tier": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "acceptance_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "acceptance_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "accepting_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "repo_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "pr_id": {
+                    "type": "String",
+                    "required": true
+                  }
+                },
+                "additionalAttributes": false
+              }
+            }
+          }
+        }
+      },
+      "new_pr": {
+        "appliesTo": {
+          "resourceTypes": [
+            "WorkItem"
+          ],
+          "principalTypes": [
+            "Actor"
+          ],
+          "context": {
+            "type": "Record",
+            "attributes": {
+              "input": {
+                "type": "EntityOrCommon",
+                "name": "new_prInput"
+              },
+              "facts": {
+                "type": "Record",
+                "attributes": {
+                  "actor_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "run_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_route_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "base_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "author_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "reviewer_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "tester_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "merge_approved_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "boundary": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "agent_ready": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "human_hold": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ever_human": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "route_approved": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ci_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_admitted": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "test_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "intake_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "diff_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "tier": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "acceptance_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "acceptance_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "accepting_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "repo_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "pr_id": {
+                    "type": "String",
+                    "required": true
+                  }
+                },
+                "additionalAttributes": false
+              }
+            }
+          }
+        }
+      },
+      "pair": {
+        "appliesTo": {
+          "resourceTypes": [
+            "WorkItem"
+          ],
+          "principalTypes": [
+            "Actor"
+          ],
+          "context": {
+            "type": "Record",
+            "attributes": {
+              "input": {
+                "type": "EntityOrCommon",
+                "name": "pairInput"
+              },
+              "facts": {
+                "type": "Record",
+                "attributes": {
+                  "actor_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "run_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_route_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "base_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "author_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "reviewer_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "tester_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "merge_approved_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "boundary": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "agent_ready": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "human_hold": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ever_human": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "route_approved": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ci_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_admitted": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "test_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "intake_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "diff_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "tier": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "acceptance_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "acceptance_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "accepting_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "repo_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "pr_id": {
+                    "type": "String",
+                    "required": true
+                  }
+                },
+                "additionalAttributes": false
+              }
+            }
+          }
+        }
+      },
+      "park_issue": {
+        "appliesTo": {
+          "resourceTypes": [
+            "WorkItem"
+          ],
+          "principalTypes": [
+            "Actor"
+          ],
+          "context": {
+            "type": "Record",
+            "attributes": {
+              "input": {
+                "type": "EntityOrCommon",
+                "name": "park_issueInput"
+              },
+              "facts": {
+                "type": "Record",
+                "attributes": {
+                  "actor_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "run_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_route_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "base_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "author_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "reviewer_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "tester_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "merge_approved_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "boundary": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "agent_ready": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "human_hold": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ever_human": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "route_approved": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ci_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_admitted": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "test_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "intake_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "diff_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "tier": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "acceptance_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "acceptance_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "accepting_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "repo_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "pr_id": {
+                    "type": "String",
+                    "required": true
+                  }
+                },
+                "additionalAttributes": false
+              }
+            }
+          }
+        }
+      },
+      "probe_factory": {
+        "appliesTo": {
+          "resourceTypes": [
+            "WorkItem"
+          ],
+          "principalTypes": [
+            "Actor"
+          ],
+          "context": {
+            "type": "Record",
+            "attributes": {
+              "input": {
+                "type": "EntityOrCommon",
+                "name": "probe_factoryInput"
+              },
+              "facts": {
+                "type": "Record",
+                "attributes": {
+                  "actor_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "run_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_route_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "base_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "author_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "reviewer_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "tester_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "merge_approved_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "boundary": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "agent_ready": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "human_hold": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ever_human": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "route_approved": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ci_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_admitted": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "test_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "intake_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "diff_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "tier": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "acceptance_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "acceptance_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "accepting_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "repo_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "pr_id": {
+                    "type": "String",
+                    "required": true
+                  }
+                },
+                "additionalAttributes": false
+              }
+            }
+          }
+        }
+      },
+      "propose_spec": {
+        "appliesTo": {
+          "resourceTypes": [
+            "WorkItem"
+          ],
+          "principalTypes": [
+            "Actor"
+          ],
+          "context": {
+            "type": "Record",
+            "attributes": {
+              "input": {
+                "type": "EntityOrCommon",
+                "name": "propose_specInput"
+              },
+              "facts": {
+                "type": "Record",
+                "attributes": {
+                  "actor_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "run_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_route_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "base_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "author_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "reviewer_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "tester_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "merge_approved_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "boundary": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "agent_ready": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "human_hold": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ever_human": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "route_approved": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ci_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_admitted": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "test_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "intake_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "diff_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "tier": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "acceptance_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "acceptance_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "accepting_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "repo_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "pr_id": {
+                    "type": "String",
+                    "required": true
+                  }
+                },
+                "additionalAttributes": false
+              }
+            }
+          }
+        }
+      },
+      "remove_human_hold": {
+        "appliesTo": {
+          "resourceTypes": [
+            "WorkItem"
+          ],
+          "principalTypes": [
+            "Actor"
+          ],
+          "context": {
+            "type": "Record",
+            "attributes": {
+              "input": {
+                "type": "EntityOrCommon",
+                "name": "remove_human_holdInput"
+              },
+              "facts": {
+                "type": "Record",
+                "attributes": {
+                  "actor_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "run_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_route_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "base_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "author_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "reviewer_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "tester_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "merge_approved_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "boundary": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "agent_ready": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "human_hold": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ever_human": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "route_approved": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ci_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_admitted": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "test_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "intake_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "diff_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "tier": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "acceptance_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "acceptance_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "accepting_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "repo_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "pr_id": {
+                    "type": "String",
+                    "required": true
+                  }
+                },
+                "additionalAttributes": false
+              }
+            }
+          }
+        }
+      },
+      "request_build": {
+        "appliesTo": {
+          "resourceTypes": [
+            "WorkItem"
+          ],
+          "principalTypes": [
+            "Actor"
+          ],
+          "context": {
+            "type": "Record",
+            "attributes": {
+              "input": {
+                "type": "EntityOrCommon",
+                "name": "request_buildInput"
+              },
+              "facts": {
+                "type": "Record",
+                "attributes": {
+                  "actor_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "run_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_route_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "base_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "author_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "reviewer_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "tester_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "merge_approved_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "boundary": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "agent_ready": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "human_hold": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ever_human": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "route_approved": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ci_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_admitted": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "test_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "intake_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "diff_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "tier": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "acceptance_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "acceptance_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "accepting_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "repo_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "pr_id": {
+                    "type": "String",
+                    "required": true
+                  }
+                },
+                "additionalAttributes": false
+              }
+            }
+          }
+        }
+      },
+      "review_candidate": {
+        "appliesTo": {
+          "resourceTypes": [
+            "WorkItem"
+          ],
+          "principalTypes": [
+            "Actor"
+          ],
+          "context": {
+            "type": "Record",
+            "attributes": {
+              "input": {
+                "type": "EntityOrCommon",
+                "name": "review_candidateInput"
+              },
+              "facts": {
+                "type": "Record",
+                "attributes": {
+                  "actor_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "run_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_route_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "base_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "author_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "reviewer_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "tester_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "merge_approved_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "boundary": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "agent_ready": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "human_hold": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ever_human": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "route_approved": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ci_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_admitted": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "test_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "intake_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "diff_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "tier": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "acceptance_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "acceptance_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "accepting_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "repo_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "pr_id": {
+                    "type": "String",
+                    "required": true
+                  }
+                },
+                "additionalAttributes": false
+              }
+            }
+          }
+        }
+      },
+      "run_tests": {
+        "appliesTo": {
+          "resourceTypes": [
+            "WorkItem"
+          ],
+          "principalTypes": [
+            "Actor"
+          ],
+          "context": {
+            "type": "Record",
+            "attributes": {
+              "input": {
+                "type": "EntityOrCommon",
+                "name": "run_testsInput"
+              },
+              "facts": {
+                "type": "Record",
+                "attributes": {
+                  "actor_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "run_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_route_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "base_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "author_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "reviewer_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "tester_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "merge_approved_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "boundary": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "agent_ready": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "human_hold": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ever_human": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "route_approved": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ci_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_admitted": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "test_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "intake_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "diff_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "tier": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "acceptance_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "acceptance_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "accepting_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "repo_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "pr_id": {
+                    "type": "String",
+                    "required": true
+                  }
+                },
+                "additionalAttributes": false
+              }
+            }
+          }
+        }
+      },
+      "submit_candidate": {
+        "appliesTo": {
+          "resourceTypes": [
+            "WorkItem"
+          ],
+          "principalTypes": [
+            "Actor"
+          ],
+          "context": {
+            "type": "Record",
+            "attributes": {
+              "input": {
+                "type": "EntityOrCommon",
+                "name": "submit_candidateInput"
+              },
+              "facts": {
+                "type": "Record",
+                "attributes": {
+                  "actor_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "run_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "issue_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_route_revision": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "approved_spec_hash": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "base_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "current_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "author_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "ci_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "review_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "reviewer_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "tester_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "test_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "merge_approved_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "boundary": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "agent_ready": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "human_hold": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ever_human": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "route_approved": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "ci_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_admitted": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "review_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "test_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "intake_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "diff_floor": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "tier": {
+                    "type": "Long",
+                    "required": true
+                  },
+                  "acceptance_ok": {
+                    "type": "Boolean",
+                    "required": true
+                  },
+                  "acceptance_head": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_artifact": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "acceptance_receipt": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "accepting_actor": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "repo_id": {
+                    "type": "String",
+                    "required": true
+                  },
+                  "pr_id": {
+                    "type": "String",
+                    "required": true
+                  }
+                },
+                "additionalAttributes": false
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

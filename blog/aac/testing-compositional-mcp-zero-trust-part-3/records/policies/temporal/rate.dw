@@ -1,0 +1,8 @@
+
+permit(principal, action == Temporal::Action::"Check", resource) when {
+ !context.input.need_rate || temporal {
+   exists (n: Long). ((count for (id: String). where (
+    formerly within 60s Temporal::Action::"Attempt"::history{input.event_id: id}
+   )) == n && n <= 20)
+ }
+};

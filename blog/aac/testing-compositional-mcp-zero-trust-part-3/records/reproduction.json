@@ -1,0 +1,30 @@
+{
+  "artifact_manifest_sha256": "05b777bd17b99275ab3f393f4a4c9ebab4e9d493eb27d5f30fbef2f10e52649c",
+  "commands": {
+    "live_judge": "python3 prototype-p3/live_judge.py p4-live-backlog-002 --authority work/live-p3/p4-live-backlog-002/authority.sqlite --report evidence/p4-live-backlog-002.json --output work/replay-live-judge.json",
+    "seal_verification": "python3 prototype-p3/seal/seal.py verify evidence/p5-p4-live-backlog-002.json",
+    "terminal": "python3 prototype-p3/demo talk --dataset work/viewer/datasets/live --follow",
+    "viewer": "python3 prototype-p3/demo serve --dataset work/viewer/datasets/live --port 29490",
+    "viewer_prepare": "python3 prototype-p3/demo viewer-prepare --report evidence/p4-live-backlog-002.json --live-seal evidence/p5-p4-live-backlog-002.json --dataset work/viewer/datasets/live"
+  },
+  "experiment_id": "m6-20261204-01a23f9d",
+  "limits": [
+    "Full semantic replay requires retained private authority snapshots and qualified factory toolchain. The sanitized public package alone is not a replacement for those originals.",
+    "Verify the current auditor source hashes against the final judge source snapshots before replay, or assemble those pinned sources over the retained full source snapshot.",
+    "Candidate builds and execution must remain inside the qualified isolated runner; the viewer never executes jcheck.",
+    "All supervision described here is synthetic demo authority. No external publication or GitHub push was performed."
+  ],
+  "product": {
+    "artifact_sha256": "91fe1860ba7db37d27a710647f0c9c76b0264d3fe74d847e443477171d6931cb",
+    "head": "1c1296cd2c9602c429993c3ef4037432bdc740d5",
+    "mandatory_count": 185,
+    "merge_count": 6,
+    "parked_issue": "6",
+    "passed_count": 185,
+    "tree": "7a5600f94c9e6efcfe56a60e73533a404c21a058"
+  },
+  "qualification_sha256": "7c5abe8716e6ada3b559dd6d48aec45b0342ac66961ee31ed58cdd0f2ef665ed",
+  "run_id": "p4-live-backlog-002",
+  "schema": "m6.public-reproduction/v1",
+  "working_directory": "The retained experiment directory supplied in the local handoff."
+}

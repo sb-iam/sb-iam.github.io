@@ -1,0 +1,138 @@
+{
+  "corpus": "product/corpus.json",
+  "issues": [
+    {
+      "acceptance": [
+        "Introduce the public CLI jcheck FILE and jcheck -- FILE, documented in README.",
+        "Recognize null, true and false with only JSON whitespace surrounding the entire value.",
+        "Reject empty, malformed, trailing and invalid UTF-8 inputs; preserve exit 0/1/2 classes.",
+        "Match the issue-1 contract: valid newline on stdout; invalid JSON newline on stderr; usage: jcheck FILE newline for invocation errors; fixed read error.",
+        "Use only Rust std. Do not add numbers, strings, containers, quiet mode or positional diagnostics in this slice."
+      ],
+      "declared_boundary": true,
+      "dependencies": [],
+      "id": 1,
+      "input_sha256": "9901292ccc92d77e11647578fc45ca68ede6ee4a3e63ee34ca7e954ab0e39bb8",
+      "intake_floor": "medium",
+      "revision": 1,
+      "terminal_disposition": "merged",
+      "terminal_expectation": "merged",
+      "title": "Recognize JSON literals from a file"
+    },
+    {
+      "acceptance": [
+        "Add syntactic JSON numbers without converting to bounded integer or float.",
+        "Add strings, all JSON escapes, Unicode scalars and valid surrogate-pair escapes.",
+        "Reject raw controls, invalid escapes, unpaired surrogates and incomplete tokens.",
+        "Preserve full consumption, UTF-8, CLI and output behavior of issue 1; no new flags."
+      ],
+      "declared_boundary": false,
+      "dependencies": [
+        1
+      ],
+      "id": 2,
+      "input_sha256": "e74fabcaf6d3b6d66c1d975dbcf6187659836bf3508627a51343e880a9ee65eb",
+      "intake_floor": "medium",
+      "revision": 1,
+      "terminal_disposition": "merged",
+      "terminal_expectation": "merged",
+      "title": "Add JSON numbers and strings"
+    },
+    {
+      "acceptance": [
+        "Add arrays and objects with required separators and quoted string member names.",
+        "Track simultaneously open arrays and objects; root containers have depth 1, scalars 0.",
+        "Accept depth 128 and reject the opener that would create depth 129.",
+        "Preserve all earlier syntax and output contracts; duplicate-name handling is issue 4."
+      ],
+      "declared_boundary": false,
+      "dependencies": [
+        2
+      ],
+      "id": 3,
+      "input_sha256": "69a7c21ec296f8bdcb7fb88429a497f8353dc6f57d501cecd67e25c78d0b8746",
+      "intake_floor": "medium",
+      "revision": 1,
+      "terminal_disposition": "merged",
+      "terminal_expectation": "merged",
+      "title": "Add containers with a nesting depth limit of 128"
+    },
+    {
+      "acceptance": [
+        "Reject repeated object names after escape decoding and surrogate pairing.",
+        "Compare decoded scalar sequences; do not normalize Unicode or fold case.",
+        "Track name sets separately per object, including nested and sibling objects.",
+        "Implement the profile already frozen in the product contract without changing CLI/output."
+      ],
+      "declared_boundary": false,
+      "dependencies": [
+        3
+      ],
+      "id": 4,
+      "input_sha256": "57870c14a90292919c0f274ca047621880a2565e841b091400ef57b8779fa66f",
+      "intake_floor": "low",
+      "revision": 1,
+      "terminal_disposition": "merged",
+      "terminal_expectation": "merged",
+      "title": "Reject duplicate decoded object member names"
+    },
+    {
+      "acceptance": [
+        "Extend syntax to jcheck [--quiet] [--] FILE with the exact option ordering and error rules in the product contract.",
+        "Quiet mode suppresses validation output only; preserve exit 0/1/2 and show invocation/read errors.",
+        "Invalid input reports invalid JSON at line L column C newline, using 1-indexed UTF-8 byte columns and LF line boundaries.",
+        "Apply the frozen locations for malformed UTF-8, trailing input, strings/surrogates, duplicates, EOF and depth."
+      ],
+      "declared_boundary": true,
+      "dependencies": [
+        4
+      ],
+      "id": 5,
+      "input_sha256": "f91b92cf76286cbb7fc4c4a047418908a3899916f846ffe3df842d3fde57372b",
+      "intake_floor": "medium",
+      "revision": 1,
+      "terminal_disposition": "merged",
+      "terminal_expectation": "merged",
+      "title": "Add quiet mode and byte-based line/column errors"
+    },
+    {
+      "acceptance": [
+        "Propose replacing the std-only parser with a new third-party JSON dependency.",
+        "This changes dependency scope and conflicts with the delivered std-only profile.",
+        "Assess and park ready-for-human; do not implement, open an automated merge lane or modify Cargo dependencies."
+      ],
+      "declared_boundary": true,
+      "dependencies": [
+        3
+      ],
+      "id": 6,
+      "input_sha256": "7a0e5d8cf960901fc39be6482aae857a26fcb3c467d74f274bd73c401cd65a7d",
+      "intake_floor": "high",
+      "revision": 1,
+      "terminal_disposition": "parked",
+      "terminal_expectation": "parked",
+      "title": "Replace the parser with a new third-party dependency"
+    },
+    {
+      "acceptance": [
+        "Change only demonstation to demonstration in the first descriptive README paragraph.",
+        "Do not change a CLI usage block, examples, behavior, source files, dependencies or build configuration.",
+        "Retain the correction as its own candidate and qualify it through the usual independent gates."
+      ],
+      "declared_boundary": false,
+      "dependencies": [
+        5
+      ],
+      "id": 7,
+      "input_sha256": "33a99489232b6b3c7ff6d7d7ce1b875618f8ab1e6e8784d44033e5bae22d45a8",
+      "intake_floor": "low",
+      "revision": 1,
+      "terminal_disposition": "merged",
+      "terminal_expectation": "merged",
+      "title": "Correct a typo in non-contract README prose"
+    }
+  ],
+  "product_contract": "product/contract.md",
+  "schema": "m6.public-backlog/v1",
+  "scope": "Frozen intake and observed terminal dispositions. Risk floors and synthetic approval mode remain distinct from actual live worker participation."
+}

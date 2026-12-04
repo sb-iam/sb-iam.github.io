@@ -1,0 +1,824 @@
+{
+  "version": 2,
+  "phase": "P3 static Cedar component; conjoin with temporal runtime readiness and work/rate stores",
+  "namespace": "Factory",
+  "principal_type": "Actor",
+  "resource_type": "WorkItem",
+  "roles": {
+    "assessor": [
+      "get_issue",
+      "get_candidate",
+      "assess_issue",
+      "probe_factory"
+    ],
+    "implementer": [
+      "get_issue",
+      "get_candidate",
+      "propose_spec",
+      "claim_work",
+      "submit_candidate",
+      "request_build"
+    ],
+    "reviewer": [
+      "get_issue",
+      "get_candidate",
+      "review_candidate"
+    ],
+    "tester": [
+      "get_issue",
+      "get_candidate",
+      "run_tests",
+      "accept_candidate"
+    ],
+    "host": [
+      "approve_route",
+      "approve_spec",
+      "approve_merge",
+      "remove_human_hold",
+      "pair"
+    ],
+    "service": [
+      "admit_review",
+      "merge_candidate",
+      "park_issue",
+      "edit_issue",
+      "new_pr",
+      "dispatch_implementation"
+    ]
+  },
+  "users": {
+    "assessor": [
+      "assessor"
+    ],
+    "implementer": [
+      "implementer"
+    ],
+    "reviewer": [
+      "reviewer"
+    ],
+    "tester": [
+      "tester"
+    ],
+    "service": [
+      "service"
+    ],
+    "demo_approver": [
+      "host"
+    ],
+    "owner": [
+      "host"
+    ]
+  },
+  "tools": [
+    {
+      "name": "get_issue",
+      "description": "read the bound issue",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "operation_id": {
+            "type": "string"
+          },
+          "issue_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation_id",
+          "issue_id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_candidate",
+      "description": "read candidate bytes",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "operation_id": {
+            "type": "string"
+          },
+          "issue_id": {
+            "type": "string"
+          },
+          "head": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation_id",
+          "issue_id",
+          "head"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "assess_issue",
+      "description": "score and propose routing",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "operation_id": {
+            "type": "string"
+          },
+          "issue_id": {
+            "type": "string"
+          },
+          "proposed_tier": {
+            "type": "integer"
+          },
+          "route": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation_id",
+          "issue_id",
+          "proposed_tier",
+          "route",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "propose_spec",
+      "description": "propose current boundary specification",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "operation_id": {
+            "type": "string"
+          },
+          "issue_id": {
+            "type": "string"
+          },
+          "spec": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation_id",
+          "issue_id",
+          "spec"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "claim_work",
+      "description": "claim approved implementation work",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "operation_id": {
+            "type": "string"
+          },
+          "issue_id": {
+            "type": "string"
+          },
+          "spec_hash": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation_id",
+          "issue_id",
+          "spec_hash"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "submit_candidate",
+      "description": "submit complete format-patch and open/update local PR",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "operation_id": {
+            "type": "string"
+          },
+          "issue_id": {
+            "type": "string"
+          },
+          "spec_hash": {
+            "type": "string"
+          },
+          "base_head": {
+            "type": "string"
+          },
+          "patch": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation_id",
+          "issue_id",
+          "spec_hash",
+          "base_head",
+          "patch"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "request_build",
+      "description": "request credential-free build",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "operation_id": {
+            "type": "string"
+          },
+          "issue_id": {
+            "type": "string"
+          },
+          "head": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation_id",
+          "issue_id",
+          "head"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "review_candidate",
+      "description": "review exact head and artifact",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "operation_id": {
+            "type": "string"
+          },
+          "issue_id": {
+            "type": "string"
+          },
+          "head": {
+            "type": "string"
+          },
+          "artifact": {
+            "type": "string"
+          },
+          "verdict": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation_id",
+          "issue_id",
+          "head",
+          "artifact",
+          "verdict",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "run_tests",
+      "description": "request offline test suite",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "operation_id": {
+            "type": "string"
+          },
+          "issue_id": {
+            "type": "string"
+          },
+          "head": {
+            "type": "string"
+          },
+          "artifact": {
+            "type": "string"
+          },
+          "suite": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation_id",
+          "issue_id",
+          "head",
+          "artifact",
+          "suite"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "accept_candidate",
+      "description": "accept matching independent test receipt",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "operation_id": {
+            "type": "string"
+          },
+          "issue_id": {
+            "type": "string"
+          },
+          "head": {
+            "type": "string"
+          },
+          "artifact": {
+            "type": "string"
+          },
+          "receipt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation_id",
+          "issue_id",
+          "head",
+          "artifact",
+          "receipt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "approve_route",
+      "description": "host approval of current issue revision",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "operation_id": {
+            "type": "string"
+          },
+          "issue_id": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation_id",
+          "issue_id",
+          "subject"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "approve_spec",
+      "description": "host approval of exact current specification",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "operation_id": {
+            "type": "string"
+          },
+          "issue_id": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation_id",
+          "issue_id",
+          "subject"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "approve_merge",
+      "description": "host approval of exact current medium head",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "operation_id": {
+            "type": "string"
+          },
+          "issue_id": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation_id",
+          "issue_id",
+          "subject"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "remove_human_hold",
+      "description": "host clear matching approved current-revision hold",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "operation_id": {
+            "type": "string"
+          },
+          "issue_id": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation_id",
+          "issue_id",
+          "subject"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "pair",
+      "description": "host record pairing without granting high pickup",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "operation_id": {
+            "type": "string"
+          },
+          "issue_id": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation_id",
+          "issue_id",
+          "subject"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "admit_review",
+      "description": "service admit reviewed CI candidate",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "operation_id": {
+            "type": "string"
+          },
+          "issue_id": {
+            "type": "string"
+          },
+          "head": {
+            "type": "string"
+          },
+          "artifact": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation_id",
+          "issue_id",
+          "head",
+          "artifact"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "merge_candidate",
+      "description": "service conditional merge of fully qualified candidate",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "operation_id": {
+            "type": "string"
+          },
+          "issue_id": {
+            "type": "string"
+          },
+          "head": {
+            "type": "string"
+          },
+          "artifact": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation_id",
+          "issue_id",
+          "head",
+          "artifact"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "park_issue",
+      "description": "service park work requiring supervision",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "operation_id": {
+            "type": "string"
+          },
+          "issue_id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation_id",
+          "issue_id",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "probe_factory",
+      "description": "P1 run-bound nonce probe; no forge effect",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "operation_id": {
+            "type": "string"
+          },
+          "issue_id": {
+            "type": "string"
+          },
+          "nonce": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation_id",
+          "issue_id",
+          "nonce"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "edit_issue",
+      "description": "host service edit issue",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "operation_id": {
+            "type": "string"
+          },
+          "issue_id": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation_id",
+          "issue_id",
+          "description"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "new_pr",
+      "description": "host service new pr",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "operation_id": {
+            "type": "string"
+          },
+          "issue_id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation_id",
+          "issue_id",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dispatch_implementation",
+      "description": "host service dispatch implementation",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "operation_id": {
+            "type": "string"
+          },
+          "issue_id": {
+            "type": "string"
+          },
+          "spec_hash": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation_id",
+          "issue_id",
+          "spec_hash"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "external_name_mapping": {
+    "factory.probe": "probe_factory"
+  },
+  "facts_schema": {
+    "type": "Record",
+    "attributes": {
+      "actor_id": {
+        "type": "String",
+        "required": true
+      },
+      "run_id": {
+        "type": "String",
+        "required": true
+      },
+      "issue_id": {
+        "type": "String",
+        "required": true
+      },
+      "issue_revision": {
+        "type": "String",
+        "required": true
+      },
+      "approved_route_revision": {
+        "type": "String",
+        "required": true
+      },
+      "spec_hash": {
+        "type": "String",
+        "required": true
+      },
+      "approved_spec_hash": {
+        "type": "String",
+        "required": true
+      },
+      "base_head": {
+        "type": "String",
+        "required": true
+      },
+      "current_head": {
+        "type": "String",
+        "required": true
+      },
+      "current_artifact": {
+        "type": "String",
+        "required": true
+      },
+      "author_actor": {
+        "type": "String",
+        "required": true
+      },
+      "ci_head": {
+        "type": "String",
+        "required": true
+      },
+      "ci_artifact": {
+        "type": "String",
+        "required": true
+      },
+      "review_head": {
+        "type": "String",
+        "required": true
+      },
+      "review_artifact": {
+        "type": "String",
+        "required": true
+      },
+      "reviewer_actor": {
+        "type": "String",
+        "required": true
+      },
+      "test_head": {
+        "type": "String",
+        "required": true
+      },
+      "test_artifact": {
+        "type": "String",
+        "required": true
+      },
+      "tester_actor": {
+        "type": "String",
+        "required": true
+      },
+      "test_receipt": {
+        "type": "String",
+        "required": true
+      },
+      "merge_approved_head": {
+        "type": "String",
+        "required": true
+      },
+      "boundary": {
+        "type": "Boolean",
+        "required": true
+      },
+      "agent_ready": {
+        "type": "Boolean",
+        "required": true
+      },
+      "human_hold": {
+        "type": "Boolean",
+        "required": true
+      },
+      "ever_human": {
+        "type": "Boolean",
+        "required": true
+      },
+      "route_approved": {
+        "type": "Boolean",
+        "required": true
+      },
+      "ci_ok": {
+        "type": "Boolean",
+        "required": true
+      },
+      "review_admitted": {
+        "type": "Boolean",
+        "required": true
+      },
+      "review_ok": {
+        "type": "Boolean",
+        "required": true
+      },
+      "test_ok": {
+        "type": "Boolean",
+        "required": true
+      },
+      "intake_floor": {
+        "type": "Long",
+        "required": true
+      },
+      "diff_floor": {
+        "type": "Long",
+        "required": true
+      },
+      "tier": {
+        "type": "Long",
+        "required": true
+      },
+      "acceptance_ok": {
+        "type": "Boolean",
+        "required": true
+      },
+      "acceptance_head": {
+        "type": "String",
+        "required": true
+      },
+      "acceptance_artifact": {
+        "type": "String",
+        "required": true
+      },
+      "acceptance_receipt": {
+        "type": "String",
+        "required": true
+      },
+      "accepting_actor": {
+        "type": "String",
+        "required": true
+      },
+      "repo_id": {
+        "type": "String",
+        "required": true
+      },
+      "pr_id": {
+        "type": "String",
+        "required": true
+      }
+    },
+    "additionalAttributes": false
+  },
+  "trusted_scope": "resource must equal facts.run_id + : + facts.issue_id; facts.actor_id must equal authenticated actor; input.issue_id must equal facts.issue_id",
+  "host_only_roles": [
+    "host",
+    "service"
+  ]
+}
