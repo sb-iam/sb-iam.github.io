@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="We follow Part 1&#x27;s programs through torch.compile and jax.jit and state what a claim of correctness about the compiled code must name.">
-  <meta property="og:title" content="PyTorch and JAX: Tracing, Guards and Kernels">
+  <meta property="og:title" content="PyTorch and JAX: Compilation and Program Behavior">
   <meta property="og:description" content="We follow Part 1&#x27;s programs through torch.compile and jax.jit and state what a claim of correctness about the compiled code must name.">
   <meta property="og:type" content="article">
-  <title>PyTorch and JAX: Tracing, Guards and Kernels - Shakthi Bachala</title>
+  <title>PyTorch and JAX: Compilation and Program Behavior - Shakthi Bachala</title>
   <script>
     (function () {
       try { var savedTheme = localStorage.getItem("sb-theme-v2"); document.documentElement.dataset.theme = savedTheme === "dark" ? "dark" : "light"; }
@@ -25,7 +25,7 @@
       <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" aria-pressed="true"><span class="theme-swatch" aria-hidden="true"></span><span data-theme-label>Dark</span></button>
     </header>
     <main id="article"><article>
-      <header class="hero article-hero writing-article-hero"><div class="signal-grid" aria-hidden="true"></div><div class="hero-copy"><div class="article-meta"><span>Graphs, Graph Compilers and the Verification of High-Performance Kernels</span><span>Part 2</span><span>Dec 6, 2026</span></div><h1>PyTorch and JAX: Tracing, Guards and Kernels</h1><p class="dek">We follow Part 1&#x27;s programs through torch.compile and jax.jit and state what a claim of correctness about the compiled code must name.</p></div></header>
+      <header class="hero article-hero writing-article-hero"><div class="signal-grid" aria-hidden="true"></div><div class="hero-copy"><div class="article-meta"><span>Graphs, Graph Compilers and the Verification of High-Performance Kernels</span><span>Part 2</span><span>Dec 6, 2026</span></div><h1>PyTorch and JAX: Compilation and Program Behavior</h1><p class="dek">We follow Part 1&#x27;s programs through torch.compile and jax.jit and state what a claim of correctness about the compiled code must name.</p></div></header>
       <div class="article-layout"><aside class="article-rail"><nav aria-label="On this page"><p>On this page</p><ol>
         <li><a href="#1-hello-world-the-same-program-different-capture-rules">Hello world: the same program, different capture rules</a></li>
         <li><a href="#2-what-each-compiler-records">What each compiler records</a></li>
