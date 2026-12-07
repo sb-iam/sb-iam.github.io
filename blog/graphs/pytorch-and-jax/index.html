@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="We follow Part 1&#x27;s programs through torch.compile and jax.jit and state what a claim of correctness about the compiled code must name.">
+  <meta property="og:title" content="PyTorch and JAX: Compilation and Program Behavior">
+  <meta property="og:description" content="We follow Part 1&#x27;s programs through torch.compile and jax.jit and state what a claim of correctness about the compiled code must name.">
+  <meta property="og:type" content="article">
+  <title>PyTorch and JAX: Compilation and Program Behavior - Shakthi Bachala</title>
+  <script>
+    (function () {
+      try { var savedTheme = localStorage.getItem("sb-theme-v2"); document.documentElement.dataset.theme = savedTheme === "dark" ? "dark" : "light"; }
+      catch (error) { document.documentElement.dataset.theme = "light"; }
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../styles.css?v=20261011c">
+</head>
+<body>
+  <a class="skip-link" href="#article">Skip to article</a>
+  <div class="site-shell">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Shakthi Bachala home"><span class="brand-mark">SB</span><span>Shakthi Bachala</span></a>
+      <nav class="site-nav" aria-label="Primary navigation"><a href="/#about">About</a><a href="/research-statement/">Research</a><a href="/blog/" aria-current="page">Blog</a></nav>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" aria-pressed="true"><span class="theme-swatch" aria-hidden="true"></span><span data-theme-label>Dark</span></button>
+    </header>
+    <main id="article"><article>
+      <header class="hero article-hero writing-article-hero"><div class="signal-grid" aria-hidden="true"></div><div class="hero-copy"><div class="article-meta"><span>Graphs, Graph Compilers and the Verification of High-Performance Kernels</span><span>Part 2</span><span>Dec 6, 2026</span></div><h1>PyTorch and JAX: Compilation and Program Behavior</h1><p class="dek">We follow Part 1&#x27;s programs through torch.compile and jax.jit and state what a claim of correctness about the compiled code must name.</p></div></header>
+      <div class="article-layout"><aside class="article-rail"><nav aria-label="On this page"><p>On this page</p><ol>
+        <li><a href="#1-hello-world-the-same-program-different-capture-rules">Hello world: the same program, different capture rules</a></li>
+        <li><a href="#2-what-each-compiler-records">What each compiler records</a></li>
+        <li><a href="#3-what-allows-the-next-call">What allows the next call</a></li>
+        <li><a href="#4-state-outside-the-arguments">State outside the arguments</a></li>
+        <li><a href="#5-where-the-graph-becomes-kernels">Where the graph becomes kernels</a></li>
+        <li><a href="#6-the-decoder-step-and-its-cache">The decoder step and its cache</a></li>
+        <li><a href="#7-the-challenge-of-correctness">The challenge of correctness</a></li>
+        <li><a href="#8-next-in-the-series">Next in the series</a></li>
+        <li><a href="#9-complete-programs">Complete programs</a></li>
+        <li><a href="#references">References</a></li>
+      </ol><div class="article-rail-movers"><button type="button" data-rail-move="-1" title="Previous section" aria-label="Previous section">&uarr;</button><button type="button" data-rail-move="1" title="Next section" aria-label="Next section">&darr;</button></div></nav></aside><div class="article-body">
+<p class="lead"><strong>This is Part 2 of a series on graph compilers.</strong> <a href="/blog/graphs/programs-as-graphs/">Part 1</a> ended with the two small Python programs that the series follows from Python to a kernel, <code>block</code> and <code>step</code>. We write both in PyTorch and in JAX, add the function f that Part 1 analyzed, and report what <code>torch.compile</code> and <code>jax.jit</code> recorded for each on a CPU.</p>
+<p>The compilers differ at capture and at reuse. At a branch on a tensor, PyTorch captured two graphs and returned to Python for the decision between them, whereas JAX raised an error while tracing. When the batch size changed, PyTorch's next capture admitted a range of sizes, whereas JAX traced a new specialization. These rules decide which later calls run the compiled code. Section 7 therefore names five things that a claim of correctness must include: the reference, the capture, the condition, the arithmetic and the artifact.</p>
+<h2 id="1-hello-world-the-same-program-different-capture-rules">1. Hello world: the same program, different capture rules</h2>
+<p>This section compiles f and <code>block</code>, because f already separates the two capture rules. The function f adds one to its argument and branches: one side doubles the sum through g, and the other returns 0. Part 1 proved with Z3 that, over the integers, f never returns a negative number. The model <code>block</code> is <code>torch.relu(x @ w + b)</code> in PyTorch and <code>jnp.maximum(x @ w + b, 0)</code> in JAX. Both programs define the same f, and this excerpt is from the PyTorch one:</p>
+<style>.lc-k{color:#0f56c4}.lc-c{color:#8f2fbf}.lc-f{color:#7a5c00}.lc-t{color:#0f7480}.lc-n{color:#13744a}.lc-s{color:#a3301c}.lc-m{color:#66727c}.lc-m{font-style:italic}.lc-v{color:#001080}.lc-p{color:#001080}.lc-p{font-style:italic}[data-theme="dark"] .lc-k{color:#6fb3ff}[data-theme="dark"] .lc-c{color:#d59cf5}[data-theme="dark"] .lc-f{color:#e6d28a}[data-theme="dark"] .lc-t{color:#56cfc0}[data-theme="dark"] .lc-n{color:#a8d3a0}[data-theme="dark"] .lc-s{color:#e0957a}[data-theme="dark"] .lc-m{color:#8e9aa3}[data-theme="dark"] .lc-v{color:#9cdcfe}[data-theme="dark"] .lc-p{color:#9cdcfe}</style>
+
+<script>(function(){var D=document;function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}function W(s){var o={};s.split(' ').forEach(function(w){o[w]=1;});return o;}function span(c,t){return '<span class="lc-'+c+'">'+esc(t)+'</span>';}var K=W('False None True and class def global in is lambda nonlocal not or');var C=W('as assert async await break continue del elif else except finally for from if import pass raise return try while with yield');var B=W('bool bytes complex dict float frozenset int list object set str tuple type');var MOD=W('jax jnp np numpy torch');var DEF={};var CALL={};var DIRECT={};var CAMEL=/^[A-Z][A-Za-z0-9]*[a-z][A-Za-z0-9]*$/;var RX=/(^[ \t]*\.\.\.[ \t]*$)|(#.*)|((?:[rRbBuU]|[fF][rR]?|[rR][fFbB]|[bB][rR])?(?:"{3}[\s\S]*?"{3}|'{3}[\s\S]*?'{3}|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'))|(\b(?:0[xXoObB][0-9a-fA-F_]+|\d[\d_]*(?:\.\d*)?(?:[eE][+-]?\d+)?[jJ]?))|([A-Za-z_][A-Za-z0-9_]*)|(\n)|([^\sA-Za-z0-9_])/gm;function scan(src){var rx=new RegExp(RX.source,'gm'),m,t,pv='',first='',imp=0;while((m=rx.exec(src))){t=m[0];if(m[6]){first='';imp=0;pv='';continue;}if(m[5]){if(!first){first=t;}if(pv==='def'){DEF[t]=1;}if(src.charAt(rx.lastIndex)==='('&&!K[t]&&!C[t]){CALL[t]=1;if(pv!=='.'){DIRECT[t]=1;}}if(first==='import'&&t!=='import'&&t!=='as'){MOD[t]=1;}if(first==='from'&&!imp&&t!=='from'){if(t==='import'){imp=1;}else{MOD[t]=1;}}}pv=t;}}function field(x,S){var d=0,i,k,cut=x.length;for(i=0;i<x.length;i++){k=x.charAt(i);if(k==='('||k==='['||k==='{'){d++;}else if(k===')'||k===']'||k==='}'){d--;}else if(d===0&&(k===':'||(k==='!'&&x.charAt(i+1)!=='='))){cut=i;break;}}return paint(x.slice(0,cut),S,1)+(cut<x.length?span('s',x.slice(cut)):'');}function str(t,S){var q=/^([A-Za-z]*)("{3}|'{3}|"|')/.exec(t),i,e,c,d,b,k,seg,out='';if(!q||!/[fF]/.test(q[1])||t.length<q[0].length+q[2].length){return span('s',t);}i=q[0].length;e=t.length-q[2].length;seg=q[0];while(i<e){c=t.charAt(i);if((c==='{'||c==='}')&&t.charAt(i+1)===c){seg+=c+c;i+=2;continue;}if(c!=='{'){seg+=c;i++;continue;}d=1;b=i+1;while(b<e){k=t.charAt(b);if(k==='{'||k==='['||k==='('){d++;}else if(k==='}'||k===']'||k===')'){d--;if(d===0){break;}}b++;}if(b>=e){seg+=t.slice(i,e);i=e;break;}out+=span('s',seg)+span('k','{')+field(t.slice(i+1,b),S)+span('k','}');seg='';i=b+1;}return out+span('s',seg+t.slice(e));}function paint(src,S0,inner){var rx=new RegExp(RX.source,'gm'),out='',last=0,m,t,cls,j,nx,nx2,gap,l,wasNs;var S=S0.slice(),L=[],depth=0,pv='',first='',imp=0,ns=0,sawFor=0,fresh=1,ind=0,hdr=null,wait=0;function isP(w){var i;for(i=S.length-1;i>=0;i--){if(S[i].n[w]){return 1;}}for(i=L.length-1;i>=0;i--){if(L[i].n[w]){return 1;}}return 0;}while((m=rx.exec(src))){gap=src.slice(last,m.index);out+=esc(gap);t=m[0];cls='';if(m[6]){out+=t;last=rx.lastIndex;if(depth===0){first='';imp=0;sawFor=0;while(L.length&&L[L.length-1].d===0){L.pop();}}fresh=1;ns=0;pv='';continue;}if(fresh){fresh=0;if(!inner&&depth===0&&!m[1]&&!m[2]){ind=gap.length;while(S.length&&S[S.length-1].i>=ind){S.pop();}}}if(m[1]||m[2]){cls='m';ns=0;}else if(m[3]){out+=str(t,S.concat(L));last=rx.lastIndex;pv='"';ns=0;continue;}else if(m[4]){cls='n';ns=0;}else if(m[5]){j=rx.lastIndex;while(src.charAt(j)===' '||src.charAt(j)==='\t'){j++;}nx=src.charAt(j);nx2=src.charAt(j+1);wasNs=ns&&pv==='.';ns=0;if(!first){first=t;}l=L.length?L[L.length-1]:null;if(K[t]){cls=(t==='in'&&sawFor)?'c':'k';if(t==='lambda'){L.push({d:depth,n:{},b:0});}}else if(C[t]){cls='c';if(t==='for'){sawFor=1;}if(t==='import'&&first==='from'){imp=1;}}else if(pv==='def'){cls='f';S.push({n:{},i:ind});wait=1;}else if(pv==='class'){cls='t';}else if(hdr&&depth===hdr.d&&(pv==='('||pv===','||pv==='*')){hdr.s.n[t]=1;cls='p';}else if(l&&!l.b&&depth===l.d&&(pv==='lambda'||pv===','||pv==='*')){l.n[t]=1;cls='p';}else if(first==='import'||(first==='from'&&!imp)){cls='t';ns=1;}else if(pv==='.'){if(nx==='('){cls='f';}else if(wasNs&&nx==='.'){cls='t';ns=1;}else if(CAMEL.test(t)){cls='t';}else if(wasNs&&CALL[t]){cls='f';}else{cls='v';}}else if(MOD[t]){cls='t';ns=1;}else if(isP(t)){cls='p';}else if(B[t]){cls='t';}else if(nx==='('||DEF[t]||DIRECT[t]){cls='f';}else if(depth>0&&nx==='='&&nx2!=='='&&(pv==='('||pv===',')){cls='p';}else if(CAMEL.test(t)){cls='t';}else{cls='v';}}else{if(t==='('||t==='['||t==='{'){depth++;if(wait&&t==='('){hdr={d:depth,s:S[S.length-1]};wait=0;}}else if(t===')'||t===']'||t==='}'){depth=depth>0?depth-1:0;if(hdr&&depth<hdr.d){hdr=null;}while(L.length&&depth<L[L.length-1].d){L.pop();}}else if(t===':'){l=L.length?L[L.length-1]:null;if(l&&!l.b&&depth===l.d){l.b=1;}}else if(t===','){l=L.length?L[L.length-1]:null;if(l&&l.b&&depth===l.d){L.pop();}}if(t!=='.'){ns=0;}}out+=cls?span(cls,t):esc(t);last=rx.lastIndex;pv=t;}return out+esc(src.slice(last));}function run(){var list=D.querySelectorAll('.essay-code code[class*="language-py"]'),i,c,h,d;for(i=0;i<list.length;i++){scan(list[i].textContent);}for(i=0;i<list.length;i++){c=list[i];try{h=paint(c.textContent,[],0);d=D.createElement('code');d.innerHTML=h;if(d.textContent===c.textContent){c.innerHTML=h;}}catch(e){}}}if(D.readyState==='loading'){D.addEventListener('DOMContentLoaded',run);}else{run();}})();</script>
+
+<div class="essay-code"><pre><code class="language-python">def g(v):
+    return v * 2
+
+def f(a):
+    x = a + 1
+    if x &gt; 2:
+        y = g(x)
+    else:
+        y = 0
+    return y
+</code></pre></div>
+<p>We compiled f with <code>torch.compile</code> and called it with the tensor 5, and <code>torch._dynamo.explain</code> reported two graphs and one graph break. The test <code>x &gt; 2</code> is a tensor whose value does not exist while Dynamo, the component that captures graphs from bytecode, records the graph. Dynamo therefore ends the first graph at the <code>if</code>, the Python interpreter evaluates the test, and the taken side is captured as a second graph. This return to the interpreter is a graph break.</p>
+<p>Under <code>jax.jit</code>, the call f(5) raised <code>TracerBoolConversionError</code>, because the trace reaches the <code>if</code> with a tracer, a stand-in with a dtype and a shape and no value. The JAX documentation states that a function whose path depends on the values of its inputs cannot, by default, be compiled (reference 6). As such, <code>jax.jit</code> raises an error where Dynamo returns to the interpreter.</p>
+<p>Each framework provides a conditional operator that holds both sides of a branch in one graph, and these two versions of f use it:</p>
+<div class="essay-code"><pre><code class="language-python">def f_cond(a):
+    x = a + 1
+    return torch.cond(x &gt; 2, g, lambda v: torch.zeros_like(v), (x,))
+
+one = torch.compile(f_cond, fullgraph=True)
+</code></pre></div>
+<div class="essay-code"><pre><code class="language-python">def f_cond(a):
+    x = a + 1
+    return jax.lax.cond(x &gt; 2, g, jnp.zeros_like, x)
+</code></pre></div>
+<p>Both sides of a conditional must return results of the same shape and type, which <code>zeros_like</code> gives the zero branch. The PyTorch version compiled under <code>fullgraph=True</code>, which turns any graph break into an error. Table 1 records the outputs; the drawing shows the capture.</p>
+<style>.article-body .t1-pair{display:flex;flex-wrap:wrap;gap:.75rem;margin:1.8rem 0}.article-body .t1-pair>.table-wrap{flex:1.4 1 26rem;min-width:0;margin:0}.article-body .t1-pair>.article-figure{flex:1 1 19.5rem;min-width:0;max-width:23rem;margin:0;padding:.6rem;overflow-x:visible;display:flex;flex-direction:column;justify-content:center}.article-body .t1-pair .article-figure svg{min-width:0;flex:none}.article-body .t1-pair figcaption:empty{display:none}.article-body .t1-pair table{min-width:0;height:100%;font-size:.88rem}.article-body .t1-pair th,.article-body .t1-pair td{padding:.55rem .5rem}.article-body .t1-pair th:first-child,.article-body .t1-pair td:first-child{width:24%}.article-body .t1-pair th code,.article-body .t1-pair td code{font-size:.82em}@media screen and (min-width:801px){.t1-pair wbr{display:none}}@media screen and (max-width:800px){.t1-pair .t1-name{display:inline-block;text-wrap:balance}}@media print{.t1-pair{display:flex;align-items:flex-start;gap:10pt;margin:8pt 0 12pt;break-inside:avoid}.t1-pair>.table-wrap{flex:1 1 0;min-width:0;margin:0}.t1-pair>figure{flex:0 0 2.85in;margin:0}.t1-pair figcaption:empty{display:none}.t1-pair code{font-size:8pt}.t1-pair wbr{display:none}}</style>
+
+<div class="t1-pair">
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Program and calls</th>
+<th>PyTorch, <code>torch.compile</code> (eager printed the same)</th>
+<th>JAX, <code>jax.jit</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>block(x, w, b)</code></td>
+<td><code>[[0.0, 4.0], [6.0, 0.0]]</code>, one graph</td>
+<td><code>[[0.0, 4.0], [6.0, 0.0]]</code></td>
+</tr>
+<tr>
+<td><code>f(5)</code>, <code>f(-1)</code> with <code>if</code></td>
+<td><code>tensor(12)</code>, <code>0</code>; two graphs and one break for the call with 5</td>
+<td><code>f(5)</code>: <code class="t1-name">TracerBool<wbr>Conversion<wbr>Error</code></td>
+</tr>
+<tr>
+<td><code>f(5)</code>, <code>f(-1)</code> with the conditional</td>
+<td><code>tensor(12)</code>, <code>tensor(0)</code>, one graph</td>
+<td><code>12</code>, <code>0</code></td>
+</tr>
+<tr>
+<td><code>f(2**30)</code> with <code>lax.cond</code></td>
+<td>not run here (Section 7)</td>
+<td><code>-2147483646</code></td>
+</tr>
+</tbody>
+</table></div>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 306 440" role="img" aria-labelledby="p2t1v2-title p2t1v2-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+<title id="p2t1v2-title">What torch.compile and jax.jit captured for f</title>
+<desc id="p2t1v2-desc">Top left, the listing: f adds one to its argument, tests x &gt; 2, calls g on one side and assigns 0 on the other; g doubles its argument. The three drawings are for the call f(5). Top right, torch.compile at the if: graph 1 holds x = a + 1 and the test x &gt; 2; a graph break follows, at which the Python interpreter evaluates the test; graph 2 holds the taken side, y = g(x). Bottom left, jax.jit at the if: the trace runs x = a + 1 and reaches the if with x as a tracer, which has a dtype and a shape and no value, so the call raises an error. Bottom right, both frameworks with the conditional operator, torch.cond or lax.cond: one graph holds x = a + 1, the operator on x &gt; 2 and both sides, g(x) when the test is true and zeros_like(x) when it is false.</desc>
+<defs>
+<marker id="p2t1v2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+<marker id="p2t1v2-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c44a37"/></marker>
+<marker id="p2t1v2-arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b8860b"/></marker>
+<marker id="p2t1v2-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4f9d69"/></marker>
+<marker id="p2t1v2-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+<marker id="p2t1v2-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#8b6fc0"/></marker>
+<style>
+.p2t1v2k { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
+.p2t1v2h { font-size: 14px; font-weight: 750; letter-spacing: 0.03em; }
+.p2t1v2s { font-size: 12.5px; font-weight: 650; }
+.p2t1v2r { font-size: 12px; opacity: 0.84; }
+.p2t1v2c { font-size: 12px; opacity: 0.84; text-anchor: middle; }
+.p2t1v2m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; }
+.p2t1v2mc { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; text-anchor: middle; }
+.p2t1v2e { font-size: 11px; opacity: 0.66; text-anchor: middle; font-style: italic; }
+.p2t1v2ax { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; opacity: 0.7; }
+.p2t1v2leg { font-size: 11.5px; opacity: 0.75; }
+.p2t1v2box { fill: rgba(128,128,128,0.07); stroke-width: 1.3; stroke: currentColor; }
+.p2t1v2sep { stroke-width: 1; opacity: 0.4; }
+.p2t1v2link { stroke: currentColor; stroke-width: 1.4; opacity: 0.62; fill: none; }
+.p2t1v2thin { stroke: currentColor; stroke-width: 1; opacity: 0.35; fill: none; }
+.p2t1v2opt { stroke: currentColor; stroke-width: 1.2; opacity: 0.5; stroke-dasharray: 5 4; fill: none; }
+.p2t1v2red { stroke: #c44a37; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.p2t1v2redsolid { stroke: #c44a37; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2t1v2gold { stroke: #b8860b; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.p2t1v2goldsolid { stroke: #b8860b; stroke-width: 1.8; fill: none; }
+.p2t1v2green { stroke: #4f9d69; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2t1v2blue { stroke: #1fa8d6; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2t1v2bluefat { stroke: #1fa8d6; stroke-width: 5; fill: none; opacity: 0.28; stroke-linecap: round; }
+.p2t1v2purple { stroke: #8b6fc0; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2t1v2node { fill: rgba(128,128,128,0.10); stroke: currentColor; stroke-width: 1.2; }
+.p2t1v2dot { fill: currentColor; opacity: 0.75; }
+.p2t1v2k { font-size: 12.46px; }
+.p2t1v2h { font-size: 15.17px; }
+.p2t1v2s { font-size: 13.54px; }
+.p2t1v2r { font-size: 13.00px; }
+.p2t1v2c { font-size: 13.00px; }
+.p2t1v2m { font-size: 11.92px; }
+.p2t1v2mc { font-size: 11.92px; }
+.p2t1v2e { font-size: 11.92px; }
+.p2t1v2ax { font-size: 11.92px; }
+.p2t1v2leg { font-size: 12.46px; }
+</style>
+</defs>
+<rect x="6" y="6" width="138" height="128" rx="6" fill="rgba(128,128,128,0.07)" stroke="currentColor" stroke-width="1.3" stroke-opacity="0.45"/>
+<text class="p2t1v2m" x="16.0" y="26.0" xml:space="preserve">def f(a):</text>
+<text class="p2t1v2m" x="16.0" y="42.0" xml:space="preserve">    x = a + 1</text>
+<text class="p2t1v2m" x="16.0" y="58.0" xml:space="preserve">    if x &gt; 2:</text>
+<text class="p2t1v2m" x="16.0" y="74.0" xml:space="preserve">        y = g(x)</text>
+<text class="p2t1v2m" x="16.0" y="90.0" xml:space="preserve">    else:</text>
+<text class="p2t1v2m" x="16.0" y="106.0" xml:space="preserve">        y = 0</text>
+<text class="p2t1v2m" x="16.0" y="122.0" xml:space="preserve">    return y</text>
+<rect x="6" y="140" width="138" height="46" rx="6" fill="rgba(128,128,128,0.07)" stroke="currentColor" stroke-width="1.3" stroke-opacity="0.45"/>
+<text class="p2t1v2m" x="16.0" y="160.0" xml:space="preserve">def g(v):</text>
+<text class="p2t1v2m" x="16.0" y="176.0" xml:space="preserve">    return v * 2</text>
+<text class="p2t1v2e" x="75.0" y="206.0" xml:space="preserve">for the call f(5)</text>
+<text class="p2t1v2ax" x="226.0" y="18.0" style="text-anchor:middle" xml:space="preserve">TORCH.COMPILE</text>
+<text class="p2t1v2ax" x="226.0" y="33.0" style="text-anchor:middle" xml:space="preserve">AT THE if</text>
+<rect class="p2t1v2node" x="164.0" y="44.5" width="124.0" height="63" rx="5" style="stroke:#1fa8d6;stroke-width:1.8"/>
+<text class="p2t1v2c" x="226.0" y="63.5" xml:space="preserve">graph 1</text>
+<text class="p2t1v2mc" x="226.0" y="80.5" xml:space="preserve">x = a + 1</text>
+<text class="p2t1v2mc" x="226.0" y="97.5" xml:space="preserve">x &gt; 2</text>
+<rect class="p2t1v2node" x="164.0" y="162.0" width="124.0" height="46" rx="5" style="stroke:#1fa8d6;stroke-width:1.8"/>
+<text class="p2t1v2c" x="226.0" y="181.0" xml:space="preserve">graph 2</text>
+<text class="p2t1v2mc" x="226.0" y="198.0" xml:space="preserve">y = g(x)</text>
+<path class="p2t1v2gold" d="M196.0,107.5 L196.0,160.0" marker-end="url(#p2t1v2-arrow-gold)"/>
+<text class="p2t1v2e" x="204.0" y="124.0" style="text-anchor:start" xml:space="preserve">graph break:</text>
+<text class="p2t1v2e" x="204.0" y="139.0" style="text-anchor:start" xml:space="preserve">Python evaluates</text>
+<text class="p2t1v2e" x="204.0" y="154.0" style="text-anchor:start" xml:space="preserve">the test</text>
+<text class="p2t1v2ax" x="56.0" y="240.0" style="text-anchor:middle" xml:space="preserve">JAX.JIT</text>
+<text class="p2t1v2ax" x="56.0" y="255.0" style="text-anchor:middle" xml:space="preserve">AT THE if</text>
+<rect class="p2t1v2node" x="8.0" y="266.0" width="96.0" height="46" rx="5" style="stroke:#8b6fc0;stroke-width:1.8"/>
+<text class="p2t1v2c" x="56.0" y="285.0" xml:space="preserve">the trace</text>
+<text class="p2t1v2mc" x="56.0" y="302.0" xml:space="preserve">x = a + 1</text>
+<rect class="p2t1v2node" x="8.0" y="329.5" width="96.0" height="29" rx="5" style="stroke:#c44a37;stroke-width:1.8" stroke-dasharray="5 4"/>
+<text class="p2t1v2mc" x="56.0" y="348.5" xml:space="preserve">if x &gt; 2</text>
+<path class="p2t1v2link" d="M56.0,312.0 L56.0,327.5" marker-end="url(#p2t1v2-arrow)"/>
+<text class="p2t1v2c" x="56.0" y="376.0" fill="#c44a37" xml:space="preserve">raises an error</text>
+<text class="p2t1v2e" x="56.0" y="393.0" xml:space="preserve">x is a tracer:</text>
+<text class="p2t1v2e" x="56.0" y="408.0" xml:space="preserve">a dtype and a</text>
+<text class="p2t1v2e" x="56.0" y="423.0" xml:space="preserve">shape, no value</text>
+<text class="p2t1v2ax" x="207.0" y="240.0" style="text-anchor:middle" xml:space="preserve">BOTH WITH</text>
+<text class="p2t1v2ax" x="207.0" y="255.0" style="text-anchor:middle" xml:space="preserve">THE CONDITIONAL</text>
+<rect x="114" y="262" width="186" height="172" rx="6" fill="rgba(128,128,128,0.05)" stroke="currentColor" stroke-width="1.3" stroke-opacity="0.45"/>
+<text class="p2t1v2e" x="122.0" y="277.0" style="text-anchor:start" xml:space="preserve">one graph, both sides</text>
+<rect class="p2t1v2node" x="165.0" y="284.5" width="84.0" height="29" rx="5"/>
+<text class="p2t1v2mc" x="207.0" y="303.5" xml:space="preserve">x = a + 1</text>
+<rect class="p2t1v2node" x="126.0" y="329.0" width="162.0" height="46" rx="5"/>
+<text class="p2t1v2mc" x="207.0" y="348.0" xml:space="preserve">torch.cond, lax.cond</text>
+<text class="p2t1v2mc" x="207.0" y="365.0" xml:space="preserve">x &gt; 2</text>
+<path class="p2t1v2link" d="M207.0,313.5 L207.0,327.0" marker-end="url(#p2t1v2-arrow)"/>
+<rect class="p2t1v2node" x="122.0" y="397.5" width="52.0" height="29" rx="5"/>
+<text class="p2t1v2mc" x="148.0" y="416.5" xml:space="preserve">g(x)</text>
+<rect class="p2t1v2node" x="182.0" y="397.5" width="112.0" height="29" rx="5"/>
+<text class="p2t1v2mc" x="238.0" y="416.5" xml:space="preserve">zeros_like(x)</text>
+<path class="p2t1v2link" d="M183.0,375.0 L152.0,395.5" marker-end="url(#p2t1v2-arrow)"/>
+<path class="p2t1v2link" d="M231.0,375.0 L238.0,395.5" marker-end="url(#p2t1v2-arrow)"/>
+<text class="p2t1v2e" x="151.0" y="389.0" style="text-anchor:end" xml:space="preserve">true</text>
+<text class="p2t1v2e" x="244.0" y="389.0" style="text-anchor:start" xml:space="preserve">false</text>
+</svg>
+<figcaption></figcaption>
+</figure>
+</div>
+<p>The value -2147483646 is negative, which the proof of Part 1 excludes. The proof treats a as a mathematical integer, whereas JAX by default converts a Python integer to int32, in which <code>g(2**30 + 1)</code> wraps. The proof and the compiled function therefore describe different programs, and Section 7 returns to this difference.</p>
+<h2 id="2-what-each-compiler-records">2. What each compiler records</h2>
+<p>This section describes the graph that each compiler records for <code>block</code>. Figure F1 shows <code>block</code> and <code>step</code> with numbers: for two rows of x, relu leaves [[0, 4], [6, 0]], which every stack must return exactly.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 488" role="img" aria-labelledby="b1-title b1-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+<title id="b1-title">The two programs of the series, with numbers</title>
+<desc id="b1-desc">Top: block as a chain. x, two rows of three numbers, times w gives [[-6, 5], [5, -2]]; adding b = [1, -1] gives [[-5, 4], [6, -3]]; relu gives [[0, 4], [6, 0]]. Bottom: step. The new token x goes through block to give h; h times the transposed keys k, scaled and masked, goes through softmax; the weights times the values v, plus h, is the output. k and v gain one row per token, so their shapes change on every call.</desc>
+<defs>
+<marker id="b1-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+<marker id="b1-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c44a37"/></marker>
+<marker id="b1-arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b8860b"/></marker>
+<marker id="b1-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4f9d69"/></marker>
+<marker id="b1-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+<marker id="b1-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#8b6fc0"/></marker>
+<style>
+.b1k { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
+.b1h { font-size: 14px; font-weight: 750; letter-spacing: 0.03em; }
+.b1s { font-size: 12.5px; font-weight: 650; }
+.b1r { font-size: 12px; opacity: 0.84; }
+.b1c { font-size: 12px; opacity: 0.84; text-anchor: middle; }
+.b1m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; }
+.b1mc { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; text-anchor: middle; }
+.b1e { font-size: 11px; opacity: 0.66; text-anchor: middle; font-style: italic; }
+.b1ax { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; opacity: 0.7; }
+.b1leg { font-size: 11.5px; opacity: 0.75; }
+.b1box { fill: rgba(128,128,128,0.07); stroke-width: 1.3; stroke: currentColor; }
+.b1sep { stroke-width: 1; opacity: 0.4; }
+.b1link { stroke: currentColor; stroke-width: 1.4; opacity: 0.62; fill: none; }
+.b1thin { stroke: currentColor; stroke-width: 1; opacity: 0.35; fill: none; }
+.b1opt { stroke: currentColor; stroke-width: 1.2; opacity: 0.5; stroke-dasharray: 5 4; fill: none; }
+.b1red { stroke: #c44a37; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.b1redsolid { stroke: #c44a37; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.b1gold { stroke: #b8860b; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.b1goldsolid { stroke: #b8860b; stroke-width: 1.8; fill: none; }
+.b1green { stroke: #4f9d69; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.b1blue { stroke: #1fa8d6; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.b1bluefat { stroke: #1fa8d6; stroke-width: 5; fill: none; opacity: 0.28; stroke-linecap: round; }
+.b1purple { stroke: #8b6fc0; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.b1node { fill: rgba(128,128,128,0.10); stroke: currentColor; stroke-width: 1.2; }
+.b1dot { fill: currentColor; opacity: 0.75; }
+
+</style>
+</defs>
+<text class="b1k" x="410.0" y="22.0" xml:space="preserve">THE TWO PROGRAMS, WITH NUMBERS</text>
+<text class="b1h" x="14.0" y="54.0" fill="#1fa8d6" xml:space="preserve">BLOCK</text>
+<text class="b1r" x="84.0" y="54.0" xml:space="preserve">relu(x @ w + b): three operations, fixed shapes, an answer that can be checked by hand</text>
+<rect class="b1node" x="19.6" y="70.5" width="88.8" height="59" rx="5"/>
+<text class="b1mc" x="64.0" y="89.0" xml:space="preserve">x  f32[2,3]</text>
+<text class="b1mc" x="64.0" y="104.0" xml:space="preserve">[ 1 -2  3]</text>
+<text class="b1mc" x="64.0" y="119.0" xml:space="preserve">[ 0  2 -1]</text>
+<rect class="b1node" x="19.6" y="149.0" width="88.8" height="74" rx="5"/>
+<text class="b1mc" x="64.0" y="167.5" xml:space="preserve">w  f32[3,2]</text>
+<text class="b1mc" x="64.0" y="182.5" xml:space="preserve">[ 1 -1]</text>
+<text class="b1mc" x="64.0" y="197.5" xml:space="preserve">[ 2  0]</text>
+<text class="b1mc" x="64.0" y="212.5" xml:space="preserve">[-1  2]</text>
+<rect class="b1node" x="171.0" y="117.5" width="70.0" height="29" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="b1mc" x="206.0" y="136.0" xml:space="preserve">x @ w</text>
+<path class="b1link" d="M111,100 C150,100 150,126 169,126" marker-end="url(#b1-arrow)"/>
+<path class="b1link" d="M111,186 C150,186 150,138 169,138" marker-end="url(#b1-arrow)"/>
+<rect class="b1node" x="284.8" y="110.0" width="62.3" height="44" rx="5"/>
+<text class="b1mc" x="316.0" y="128.5" xml:space="preserve">[-6  5]</text>
+<text class="b1mc" x="316.0" y="143.5" xml:space="preserve">[ 5 -2]</text>
+<path class="b1link" d="M241.0,132.0 L283.0,132.0" marker-end="url(#b1-arrow)"/>
+<rect class="b1node" x="396.0" y="117.5" width="56.0" height="29" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="b1mc" x="424.0" y="136.0" xml:space="preserve">+ b</text>
+<path class="b1link" d="M349.0,132.0 L394.0,132.0" marker-end="url(#b1-arrow)"/>
+<rect class="b1node" x="386.2" y="184.0" width="75.6" height="44" rx="5"/>
+<text class="b1mc" x="424.0" y="202.5" xml:space="preserve">b  f32[2]</text>
+<text class="b1mc" x="424.0" y="217.5" xml:space="preserve">[ 1 -1]</text>
+<path class="b1link" d="M424.0,184.0 L424.0,148.0" marker-end="url(#b1-arrow)"/>
+<rect class="b1node" x="500.8" y="110.0" width="62.3" height="44" rx="5"/>
+<text class="b1mc" x="532.0" y="128.5" xml:space="preserve">[-5  4]</text>
+<text class="b1mc" x="532.0" y="143.5" xml:space="preserve">[ 6 -3]</text>
+<path class="b1link" d="M452.0,132.0 L499.0,132.0" marker-end="url(#b1-arrow)"/>
+<rect class="b1node" x="610.0" y="117.5" width="60.0" height="29" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="b1mc" x="640.0" y="136.0" xml:space="preserve">relu</text>
+<path class="b1link" d="M565.0,132.0 L608.0,132.0" marker-end="url(#b1-arrow)"/>
+<rect class="b1node" x="720.8" y="110.0" width="62.3" height="44" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
+<text class="b1mc" x="752.0" y="128.5" xml:space="preserve">[ 0  4]</text>
+<text class="b1mc" x="752.0" y="143.5" xml:space="preserve">[ 6  0]</text>
+<path class="b1link" d="M670.0,132.0 L719.0,132.0" marker-end="url(#b1-arrow)"/>
+<text class="b1e" x="752.0" y="178.0" xml:space="preserve">the answer every</text>
+<text class="b1e" x="752.0" y="192.0" xml:space="preserve">stack must return</text>
+<line class="b1sep" x1="14" y1="248" x2="806" y2="248" stroke="currentColor"/>
+<text class="b1h" x="14.0" y="280.0" fill="#b8860b" xml:space="preserve">STEP</text>
+<text class="b1r" x="72.0" y="280.0" xml:space="preserve">one decode step: block, then attention over a cache that gains a row per token</text>
+<rect class="b1node" x="32.0" y="341.5" width="40.0" height="29" rx="5"/>
+<text class="b1mc" x="52.0" y="360.0" xml:space="preserve">x</text>
+<rect class="b1node" x="101.0" y="341.5" width="66.0" height="29" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="b1mc" x="134.0" y="360.0" xml:space="preserve">block</text>
+<path class="b1link" d="M72.0,356.0 L99.0,356.0" marker-end="url(#b1-arrow)"/>
+<rect class="b1node" x="210.0" y="341.5" width="80.0" height="29" rx="5" style="stroke:#b8860b;stroke-width:1.7"/>
+<text class="b1mc" x="250.0" y="360.0" xml:space="preserve">h @ k.T</text>
+<path class="b1link" d="M167.0,356.0 L208.0,356.0" marker-end="url(#b1-arrow)"/>
+<text class="b1mc" x="188.0" y="373.0" xml:space="preserve">h</text>
+<rect class="b1node" x="326.0" y="334.0" width="92.0" height="44" rx="5" style="stroke:#b8860b;stroke-width:1.7"/>
+<text class="b1mc" x="372.0" y="352.5" xml:space="preserve">* 2**-0.5</text>
+<text class="b1mc" x="372.0" y="367.5" xml:space="preserve">+ mask</text>
+<path class="b1link" d="M290.0,356.0 L324.0,356.0" marker-end="url(#b1-arrow)"/>
+<rect class="b1node" x="452.0" y="341.5" width="76.0" height="29" rx="5" style="stroke:#b8860b;stroke-width:1.7"/>
+<text class="b1mc" x="490.0" y="360.0" xml:space="preserve">softmax</text>
+<path class="b1link" d="M418.0,356.0 L450.0,356.0" marker-end="url(#b1-arrow)"/>
+<rect class="b1node" x="570.0" y="341.5" width="52.0" height="29" rx="5" style="stroke:#b8860b;stroke-width:1.7"/>
+<text class="b1mc" x="596.0" y="360.0" xml:space="preserve">@ v</text>
+<path class="b1link" d="M528.0,356.0 L568.0,356.0" marker-end="url(#b1-arrow)"/>
+<rect class="b1node" x="664.0" y="341.5" width="52.0" height="29" rx="5" style="stroke:#b8860b;stroke-width:1.7"/>
+<text class="b1mc" x="690.0" y="360.0" xml:space="preserve">+ h</text>
+<path class="b1link" d="M622.0,356.0 L662.0,356.0" marker-end="url(#b1-arrow)"/>
+<rect class="b1node" x="752.0" y="341.5" width="48.0" height="29" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
+<text class="b1mc" x="776.0" y="360.0" xml:space="preserve">out</text>
+<path class="b1link" d="M716.0,356.0 L750.0,356.0" marker-end="url(#b1-arrow)"/>
+<path class="b1opt" d="M176,344 C230,294 640,294 684,339" marker-end="url(#b1-arrow)"/>
+<text class="b1e" x="430.0" y="304.0" xml:space="preserve">the residual: h is used twice</text>
+<rect class="b1node" x="205.6" y="413.5" width="88.8" height="29" rx="5" stroke-dasharray="5 4"/>
+<text class="b1mc" x="250.0" y="432.0" xml:space="preserve">k  f32[t,2]</text>
+<path class="b1link" d="M250.0,413.0 L250.0,373.0" marker-end="url(#b1-arrow)"/>
+<rect class="b1node" x="317.7" y="421.5" width="108.7" height="29" rx="5" stroke-dasharray="5 4"/>
+<text class="b1mc" x="372.0" y="440.0" xml:space="preserve">mask  f32[1,t]</text>
+<path class="b1link" d="M372.0,421.0 L372.0,380.0" marker-end="url(#b1-arrow)"/>
+<rect class="b1node" x="551.6" y="413.5" width="88.8" height="29" rx="5" stroke-dasharray="5 4"/>
+<text class="b1mc" x="596.0" y="432.0" xml:space="preserve">v  f32[t,2]</text>
+<path class="b1link" d="M596.0,413.0 L596.0,373.0" marker-end="url(#b1-arrow)"/>
+<text class="b1c" x="410.0" y="476.0" xml:space="preserve">t is the number of tokens so far. For t = 1, 2, 3 the fixture gives [0, 8], [11.99, 0.01] and [6.76, 0.35].</text>
+</svg>
+<figcaption><strong>F1</strong> The two programs with numbers. Block is three operations with fixed shapes. Step adds attention over keys and values that gain a row per token, so its shapes change on every call.</figcaption>
+</figure>
+<p>Without a compiler, PyTorch is eager: each operation runs when Python reaches it and returns a tensor, and the next operation is not yet known. As such, no component sees two of these operations together, and none can merge them.</p>
+<p>Eager mode does record a graph when an input requires a gradient, as Figure F2 shows for <code>block</code> with a gradient required on w. This record serves differentiation only: by default <code>backward()</code> walks it once, and the next call records it again.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 336" role="img" aria-labelledby="p2f2v2-title p2f2v2-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+<title id="p2f2v2-title">Eager PyTorch: the operations run, and a second graph is recorded for the gradient</title>
+<desc id="p2f2v2-desc">Top lane, forward: x @ w, + b and relu each run as soon as Python reaches them. Bottom lane: when an input requires a gradient, each operation also leaves a node behind, MmBackward0, AddBackward0 and ReluBackward0, linked from the output back to the inputs. The output's grad_fn points at ReluBackward0. By default, backward() walks this graph once. Nothing in either lane is compiled.</desc>
+<defs>
+<marker id="p2f2v2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+<marker id="p2f2v2-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c44a37"/></marker>
+<marker id="p2f2v2-arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b8860b"/></marker>
+<marker id="p2f2v2-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4f9d69"/></marker>
+<marker id="p2f2v2-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+<marker id="p2f2v2-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#8b6fc0"/></marker>
+<style>
+.p2f2v2k { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
+.p2f2v2h { font-size: 14px; font-weight: 750; letter-spacing: 0.03em; }
+.p2f2v2s { font-size: 12.5px; font-weight: 650; }
+.p2f2v2r { font-size: 12px; opacity: 0.84; }
+.p2f2v2c { font-size: 12px; opacity: 0.84; text-anchor: middle; }
+.p2f2v2m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; }
+.p2f2v2mc { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; text-anchor: middle; }
+.p2f2v2e { font-size: 11px; opacity: 0.66; text-anchor: middle; font-style: italic; }
+.p2f2v2ax { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; opacity: 0.7; }
+.p2f2v2leg { font-size: 11.5px; opacity: 0.75; }
+.p2f2v2box { fill: rgba(128,128,128,0.07); stroke-width: 1.3; stroke: currentColor; }
+.p2f2v2sep { stroke-width: 1; opacity: 0.4; }
+.p2f2v2link { stroke: currentColor; stroke-width: 1.4; opacity: 0.62; fill: none; }
+.p2f2v2thin { stroke: currentColor; stroke-width: 1; opacity: 0.35; fill: none; }
+.p2f2v2opt { stroke: currentColor; stroke-width: 1.2; opacity: 0.5; stroke-dasharray: 5 4; fill: none; }
+.p2f2v2red { stroke: #c44a37; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.p2f2v2redsolid { stroke: #c44a37; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2f2v2gold { stroke: #b8860b; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.p2f2v2goldsolid { stroke: #b8860b; stroke-width: 1.8; fill: none; }
+.p2f2v2green { stroke: #4f9d69; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2f2v2blue { stroke: #1fa8d6; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2f2v2bluefat { stroke: #1fa8d6; stroke-width: 5; fill: none; opacity: 0.28; stroke-linecap: round; }
+.p2f2v2purple { stroke: #8b6fc0; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2f2v2node { fill: rgba(128,128,128,0.10); stroke: currentColor; stroke-width: 1.2; }
+.p2f2v2dot { fill: currentColor; opacity: 0.75; }
+
+</style>
+</defs>
+<text class="p2f2v2k" x="410.0" y="22.0" xml:space="preserve">EAGER PYTORCH: RUN NOW, RECORD FOR THE GRADIENT</text>
+<text class="p2f2v2h" x="14.0" y="58.0" fill="#1fa8d6" xml:space="preserve">FORWARD</text>
+<text class="p2f2v2r" x="108.0" y="58.0" xml:space="preserve">each operation runs when Python reaches it and returns a tensor with numbers in it</text>
+<rect class="p2f2v2node" x="145.0" y="89.5" width="110.0" height="29" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="p2f2v2mc" x="200.0" y="108.0" xml:space="preserve">x @ w</text>
+<rect class="p2f2v2node" x="355.0" y="89.5" width="110.0" height="29" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="p2f2v2mc" x="410.0" y="108.0" xml:space="preserve">+ b</text>
+<rect class="p2f2v2node" x="565.0" y="89.5" width="110.0" height="29" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="p2f2v2mc" x="620.0" y="108.0" xml:space="preserve">relu</text>
+<path class="p2f2v2link" d="M255.0,104.0 L355.0,104.0" marker-end="url(#p2f2v2-arrow)"/>
+<path class="p2f2v2link" d="M465.0,104.0 L565.0,104.0" marker-end="url(#p2f2v2-arrow)"/>
+<rect class="p2f2v2node" x="20.0" y="89.5" width="84.0" height="29" rx="5"/>
+<text class="p2f2v2mc" x="62.0" y="108.0" xml:space="preserve">x, w, b</text>
+<path class="p2f2v2link" d="M104.0,104.0 L145.0,104.0" marker-end="url(#p2f2v2-arrow)"/>
+<rect class="p2f2v2node" x="736.0" y="89.5" width="44.0" height="29" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
+<text class="p2f2v2mc" x="758.0" y="108.0" xml:space="preserve">y</text>
+<path class="p2f2v2link" d="M675.0,104.0 L736.0,104.0" marker-end="url(#p2f2v2-arrow)"/>
+<rect class="p2f2v2node" x="135.0" y="191.5" width="130.0" height="29" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="p2f2v2mc" x="200.0" y="210.0" xml:space="preserve">MmBackward0</text>
+<path class="p2f2v2opt" d="M200.0,119.0 L200.0,190.0" marker-end="url(#p2f2v2-arrow)"/>
+<rect class="p2f2v2node" x="345.0" y="191.5" width="130.0" height="29" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="p2f2v2mc" x="410.0" y="210.0" xml:space="preserve">AddBackward0</text>
+<path class="p2f2v2opt" d="M410.0,119.0 L410.0,190.0" marker-end="url(#p2f2v2-arrow)"/>
+<rect class="p2f2v2node" x="555.0" y="191.5" width="130.0" height="29" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="p2f2v2mc" x="620.0" y="210.0" xml:space="preserve">ReluBackward0</text>
+<path class="p2f2v2opt" d="M620.0,119.0 L620.0,190.0" marker-end="url(#p2f2v2-arrow)"/>
+<path class="p2f2v2purple" d="M555.0,206.0 L475.0,206.0" marker-end="url(#p2f2v2-arrow-purple)"/>
+<path class="p2f2v2purple" d="M345.0,206.0 L265.0,206.0" marker-end="url(#p2f2v2-arrow-purple)"/>
+<path class="p2f2v2purple" d="M758,119 C758,170 730,206 687,206" marker-end="url(#p2f2v2-arrow-purple)"/>
+<text class="p2f2v2mc" x="806.0" y="196.0" style="text-anchor:end" xml:space="preserve">y.grad_fn</text>
+<text class="p2f2v2h" x="14.0" y="262.0" fill="#8b6fc0" xml:space="preserve">RECORDED</text>
+<text class="p2f2v2r" x="118.0" y="262.0" xml:space="preserve">only when a gradient is required: one node per operation, linked backwards</text>
+<text class="p2f2v2c" x="410.0" y="296.0" xml:space="preserve">By default, backward() walks the recorded graph once, from y to the inputs. Neither lane is compiled: the next call records again.</text>
+<rect x="209.0" y="313" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#1fa8d6" stroke-width="1.7"/>
+<text class="p2f2v2leg" x="237.0" y="322.0" xml:space="preserve">runs now</text>
+<rect x="309.0" y="313" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#8b6fc0" stroke-width="1.7"/>
+<text class="p2f2v2leg" x="337.0" y="322.0" xml:space="preserve">recorded for backward()</text>
+<line x1="499.0" y1="318" x2="521.0" y2="318" stroke="currentColor" stroke-width="1.7" stroke-dasharray="5 4"/>
+<text class="p2f2v2leg" x="527.0" y="322.0" xml:space="preserve">leaves behind</text>
+</svg>
+<figcaption><strong>F2</strong> Eager PyTorch. Each operation runs when Python reaches it. When a gradient is required, each also leaves a backward node, and the output&#x27;s grad_fn points at the last one.</figcaption>
+</figure>
+<p><code>torch.compile(block)</code> returns a wrapper, and the work starts at the first call, in the order of Figure F3. Dynamo receives the frame through CPython's frame evaluation hook and interprets the bytecode symbolically. Each tensor is replaced by a stand-in with a dtype and a shape, and each tensor operation is appended to an FX graph. Our backend recorded the graph and passed it to Inductor, the default.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 372" role="img" aria-labelledby="p2f3v3-title p2f3v3-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+<title id="p2f3v3-title">torch.compile: from the bytecode of block to a kernel</title>
+<desc id="p2f3v3-desc">Five stages left to right. The Python bytecode of block; Dynamo, which interprets the bytecode symbolically and produces two things, an FX graph and a set of guards; AOTAutograd, which rewrites the graph into functional ATen operations and adds the backward graph when needed; Inductor, which plans loops, fusion and memory and generates code; and the compiled kernel, C++ with OpenMP on a CPU or Triton on a GPU. Below: the guards and the compiled code are stored together as one cache entry on the code object, and every later call starts by checking the guards. The guards are drawn in Figure F5, and the generated kernel is read in Section 5.</desc>
+<defs>
+<marker id="p2f3v3-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+<marker id="p2f3v3-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c44a37"/></marker>
+<marker id="p2f3v3-arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b8860b"/></marker>
+<marker id="p2f3v3-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4f9d69"/></marker>
+<marker id="p2f3v3-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+<marker id="p2f3v3-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#8b6fc0"/></marker>
+<style>
+.p2f3v3k { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
+.p2f3v3h { font-size: 14px; font-weight: 750; letter-spacing: 0.03em; }
+.p2f3v3s { font-size: 12.5px; font-weight: 650; }
+.p2f3v3r { font-size: 12px; opacity: 0.84; }
+.p2f3v3c { font-size: 12px; opacity: 0.84; text-anchor: middle; }
+.p2f3v3m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; }
+.p2f3v3mc { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; text-anchor: middle; }
+.p2f3v3e { font-size: 11px; opacity: 0.66; text-anchor: middle; font-style: italic; }
+.p2f3v3ax { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; opacity: 0.7; }
+.p2f3v3leg { font-size: 11.5px; opacity: 0.75; }
+.p2f3v3box { fill: rgba(128,128,128,0.07); stroke-width: 1.3; stroke: currentColor; }
+.p2f3v3sep { stroke-width: 1; opacity: 0.4; }
+.p2f3v3link { stroke: currentColor; stroke-width: 1.4; opacity: 0.62; fill: none; }
+.p2f3v3thin { stroke: currentColor; stroke-width: 1; opacity: 0.35; fill: none; }
+.p2f3v3opt { stroke: currentColor; stroke-width: 1.2; opacity: 0.5; stroke-dasharray: 5 4; fill: none; }
+.p2f3v3red { stroke: #c44a37; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.p2f3v3redsolid { stroke: #c44a37; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2f3v3gold { stroke: #b8860b; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.p2f3v3goldsolid { stroke: #b8860b; stroke-width: 1.8; fill: none; }
+.p2f3v3green { stroke: #4f9d69; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2f3v3blue { stroke: #1fa8d6; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2f3v3bluefat { stroke: #1fa8d6; stroke-width: 5; fill: none; opacity: 0.28; stroke-linecap: round; }
+.p2f3v3purple { stroke: #8b6fc0; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2f3v3node { fill: rgba(128,128,128,0.10); stroke: currentColor; stroke-width: 1.2; }
+.p2f3v3dot { fill: currentColor; opacity: 0.75; }
+
+</style>
+</defs>
+<text class="p2f3v3k" x="410.0" y="22.0" xml:space="preserve">TORCH.COMPILE: FROM BYTECODE TO A KERNEL</text>
+<rect class="p2f3v3node" x="18.0" y="80.5" width="104.0" height="59" rx="5"/>
+<text class="p2f3v3c" x="70.0" y="99.0" xml:space="preserve">Python</text>
+<text class="p2f3v3c" x="70.0" y="114.0" xml:space="preserve">bytecode</text>
+<text class="p2f3v3c" x="70.0" y="129.0" xml:space="preserve">of block</text>
+<rect class="p2f3v3node" x="146.0" y="80.5" width="160.0" height="59" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="p2f3v3c" x="226.0" y="99.0" xml:space="preserve">Dynamo</text>
+<text class="p2f3v3c" x="226.0" y="114.0" xml:space="preserve">interprets the</text>
+<text class="p2f3v3c" x="226.0" y="129.0" xml:space="preserve">bytecode symbolically</text>
+<rect class="p2f3v3node" x="340.0" y="80.5" width="160.0" height="59" rx="5" style="stroke:#8b6fc0;stroke-width:1.7"/>
+<text class="p2f3v3c" x="420.0" y="99.0" xml:space="preserve">AOTAutograd</text>
+<text class="p2f3v3c" x="420.0" y="114.0" xml:space="preserve">functional ATen ops,</text>
+<text class="p2f3v3c" x="420.0" y="129.0" xml:space="preserve">backward if needed</text>
+<rect class="p2f3v3node" x="544.0" y="80.5" width="128.0" height="59" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
+<text class="p2f3v3c" x="608.0" y="99.0" xml:space="preserve">Inductor</text>
+<text class="p2f3v3c" x="608.0" y="114.0" xml:space="preserve">loops, fusion,</text>
+<text class="p2f3v3c" x="608.0" y="129.0" xml:space="preserve">memory plan</text>
+<rect class="p2f3v3node" x="696.0" y="80.5" width="112.0" height="59" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
+<text class="p2f3v3c" x="752.0" y="99.0" xml:space="preserve">kernel</text>
+<text class="p2f3v3c" x="752.0" y="114.0" xml:space="preserve">C++ on CPU,</text>
+<text class="p2f3v3c" x="752.0" y="129.0" xml:space="preserve">Triton on CUDA</text>
+<path class="p2f3v3link" d="M122.0,110.0 L146.0,110.0" marker-end="url(#p2f3v3-arrow)"/>
+<path class="p2f3v3link" d="M306.0,110.0 L340.0,110.0" marker-end="url(#p2f3v3-arrow)"/>
+<path class="p2f3v3link" d="M500.0,110.0 L544.0,110.0" marker-end="url(#p2f3v3-arrow)"/>
+<path class="p2f3v3link" d="M672.0,110.0 L696.0,110.0" marker-end="url(#p2f3v3-arrow)"/>
+<text class="p2f3v3e" x="323.0" y="101.0" xml:space="preserve">FX</text>
+<text class="p2f3v3e" x="323.0" y="130.0" xml:space="preserve">graph</text>
+<rect class="p2f3v3node" x="138.0" y="186.0" width="176.0" height="44" rx="5" style="stroke:#c44a37;stroke-width:1.7"/>
+<text class="p2f3v3c" x="226.0" y="204.5" xml:space="preserve">guards</text>
+<text class="p2f3v3c" x="226.0" y="219.5" xml:space="preserve">what the trace read</text>
+<path class="p2f3v3red" d="M226.0,140.0 L226.0,185.0" marker-end="url(#p2f3v3-arrow-red)"/>
+<rect x="120" y="252" width="690" height="62" rx="6" fill="rgba(184,134,11,0.07)" stroke="#b8860b" stroke-width="1.3" stroke-dasharray="6 4"/>
+<text class="p2f3v3c" x="465.0" y="277.0" xml:space="preserve">one cache entry on the code object of block = guards + compiled code</text>
+<text class="p2f3v3e" x="465.0" y="296.0" xml:space="preserve">every later call checks the guards first: pass, run the entry; fail, try the next entry or capture again</text>
+<path class="p2f3v3red" d="M314,208 C420,208 420,236 420,250" marker-end="url(#p2f3v3-arrow-red)"/>
+<path class="p2f3v3green" d="M752,140 C752,200 700,236 690,250" marker-end="url(#p2f3v3-arrow-green)"/>
+<text class="p2f3v3c" x="410.0" y="340.0" xml:space="preserve">We print the FX graph below, draw the guards in Figure F5 and read the generated kernel in Section 5.</text>
+<rect x="171.0" y="353" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#1fa8d6" stroke-width="1.7"/>
+<text class="p2f3v3leg" x="199.0" y="362.0" xml:space="preserve">capture</text>
+<rect x="265.0" y="353" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#8b6fc0" stroke-width="1.7"/>
+<text class="p2f3v3leg" x="293.0" y="362.0" xml:space="preserve">rewrite</text>
+<rect x="359.0" y="353" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#4f9d69" stroke-width="1.7"/>
+<text class="p2f3v3leg" x="387.0" y="362.0" xml:space="preserve">code generation</text>
+<rect x="501.0" y="353" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#c44a37" stroke-width="1.7"/>
+<text class="p2f3v3leg" x="529.0" y="362.0" xml:space="preserve">the reuse condition</text>
+</svg>
+<figcaption><strong>F3</strong> torch.compile in five stages. Dynamo produces an FX graph and a set of guards. The guards and the compiled code are stored together as one cache entry on the code object.</figcaption>
+</figure>
+<p>The captured graph prints as a Python function, and this excerpt keeps its three calls:</p>
+<div class="essay-code"><pre><code class="language-python">...
+matmul = l_x_ @ l_w_;  l_x_ = l_w_ = None
+add = matmul + l_b_;  matmul = l_b_ = None
+relu = torch.relu(add);  add = None
+...
+</code></pre></div>
+<p>The calls are still at the level of Python, and the kernel that each reaches is not yet decided. AOTAutograd lowers the graph to ATen, the C++ operator library of PyTorch, and Table 2 maps each call to its operation in the ATen graph of the same run.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>FX graph</th>
+<th>ATen graph</th>
+<th>Type of the result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>l_x_ @ l_w_</code></td>
+<td><code>aten.mm.default</code></td>
+<td><code>f32[2, 2][2, 1]cpu</code></td>
+</tr>
+<tr>
+<td><code>matmul + l_b_</code></td>
+<td><code>aten.add.Tensor</code></td>
+<td><code>f32[2, 2][2, 1]cpu</code></td>
+</tr>
+<tr>
+<td><code>torch.relu(add)</code></td>
+<td><code>aten.relu.default</code></td>
+<td><code>f32[2, 2][2, 1]cpu</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Each value in the ATen graph has a type: dtype, shape, stride and device. A stride is the step in memory between neighbours along one dimension. Inductor then plans loops, fusion and memory, and it generates C++ for a CPU or Triton for a CUDA GPU (Section 5).</p>
+<p>JAX records its graph by another route. The first call of <code>jax.jit(block)</code> runs the Python function once with tracers in place of arrays. Each operation on a tracer appends one or more equations to a jaxpr, the printed graph of JAX, which Figure F4 draws.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 396" role="img" aria-labelledby="b6-title b6-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+<title id="b6-title">The jaxpr of block, drawn as a graph</title>
+<desc id="b6-desc">Left: the jaxpr as JAX prints it. Right: the same four equations as a graph. Inputs a of type f32[2,3] and b of type f32[3,2] feed dot_general, giving d of type f32[2,2]. Input c of type f32[2] feeds broadcast_in_dim, giving e of type f32[1,2]. add of d and e gives f; max of f and the constant 0.0 gives g, the output. Every variable is assigned once and carries a dtype and a shape; no variable carries a number.</desc>
+<defs>
+<marker id="b6-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+<marker id="b6-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c44a37"/></marker>
+<marker id="b6-arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b8860b"/></marker>
+<marker id="b6-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4f9d69"/></marker>
+<marker id="b6-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+<marker id="b6-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#8b6fc0"/></marker>
+<style>
+.b6k { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
+.b6h { font-size: 14px; font-weight: 750; letter-spacing: 0.03em; }
+.b6s { font-size: 12.5px; font-weight: 650; }
+.b6r { font-size: 12px; opacity: 0.84; }
+.b6c { font-size: 12px; opacity: 0.84; text-anchor: middle; }
+.b6m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; }
+.b6mc { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; text-anchor: middle; }
+.b6e { font-size: 11px; opacity: 0.66; text-anchor: middle; font-style: italic; }
+.b6ax { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; opacity: 0.7; }
+.b6leg { font-size: 11.5px; opacity: 0.75; }
+.b6box { fill: rgba(128,128,128,0.07); stroke-width: 1.3; stroke: currentColor; }
+.b6sep { stroke-width: 1; opacity: 0.4; }
+.b6link { stroke: currentColor; stroke-width: 1.4; opacity: 0.62; fill: none; }
+.b6thin { stroke: currentColor; stroke-width: 1; opacity: 0.35; fill: none; }
+.b6opt { stroke: currentColor; stroke-width: 1.2; opacity: 0.5; stroke-dasharray: 5 4; fill: none; }
+.b6red { stroke: #c44a37; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.b6redsolid { stroke: #c44a37; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.b6gold { stroke: #b8860b; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.b6goldsolid { stroke: #b8860b; stroke-width: 1.8; fill: none; }
+.b6green { stroke: #4f9d69; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.b6blue { stroke: #1fa8d6; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.b6bluefat { stroke: #1fa8d6; stroke-width: 5; fill: none; opacity: 0.28; stroke-linecap: round; }
+.b6purple { stroke: #8b6fc0; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.b6node { fill: rgba(128,128,128,0.10); stroke: currentColor; stroke-width: 1.2; }
+.b6dot { fill: currentColor; opacity: 0.75; }
+
+</style>
+</defs>
+<text class="b6k" x="410.0" y="22.0" xml:space="preserve">THE JAXPR OF BLOCK</text>
+<rect x="14" y="44" width="366" height="196" rx="6" fill="rgba(128,128,128,0.06)" stroke="currentColor" stroke-width="1.3" stroke-opacity="0.45"/>
+<text class="b6m" x="26.0" y="78.0" xml:space="preserve">{ lambda ; a:f32[2,3] b:f32[3,2] c:f32[2]. let</text>
+<text class="b6m" x="26.0" y="104.0" xml:space="preserve">    d:f32[2,2] = dot_general[...] a b</text>
+<text class="b6m" x="26.0" y="130.0" xml:space="preserve">    e:f32[1,2] = broadcast_in_dim[...] c</text>
+<text class="b6m" x="26.0" y="156.0" xml:space="preserve">    f:f32[2,2] = add d e</text>
+<text class="b6m" x="26.0" y="182.0" xml:space="preserve">    g:f32[2,2] = max f 0.0:f32[]</text>
+<text class="b6m" x="26.0" y="208.0" xml:space="preserve">  in (g,) }</text>
+<text class="b6e" x="197.0" y="262.0" xml:space="preserve">printed by jax.make_jaxpr(block)(x, w, b);</text>
+<text class="b6e" x="197.0" y="277.0" xml:space="preserve">the two attribute lists are elided</text>
+<rect class="b6node" x="418.0" y="55.5" width="104.0" height="29" rx="5"/>
+<text class="b6mc" x="470.0" y="74.0" xml:space="preserve">a  f32[2,3]</text>
+<rect class="b6node" x="548.0" y="55.5" width="104.0" height="29" rx="5"/>
+<text class="b6mc" x="600.0" y="74.0" xml:space="preserve">b  f32[3,2]</text>
+<rect class="b6node" x="692.0" y="55.5" width="96.0" height="29" rx="5"/>
+<text class="b6mc" x="740.0" y="74.0" xml:space="preserve">c  f32[2]</text>
+<rect class="b6node" x="475.0" y="129.5" width="120.0" height="29" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="b6mc" x="535.0" y="148.0" xml:space="preserve">dot_general</text>
+<rect class="b6node" x="672.0" y="129.5" width="136.0" height="29" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="b6mc" x="740.0" y="148.0" xml:space="preserve">broadcast_in_dim</text>
+<path class="b6link" d="M470,85 C470,110 520,110 524,127" marker-end="url(#b6-arrow)"/>
+<path class="b6link" d="M600,85 C600,110 550,110 546,127" marker-end="url(#b6-arrow)"/>
+<path class="b6link" d="M740.0,85.0 L740.0,127.0" marker-end="url(#b6-arrow)"/>
+<rect class="b6node" x="604.0" y="203.5" width="64.0" height="29" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="b6mc" x="636.0" y="222.0" xml:space="preserve">add</text>
+<path class="b6link" d="M535,160 C535,190 610,190 624,202" marker-end="url(#b6-arrow)"/>
+<path class="b6link" d="M740,160 C740,190 662,190 648,202" marker-end="url(#b6-arrow)"/>
+<text class="b6mc" x="548.0" y="190.0" style="text-anchor:end" xml:space="preserve">d  f32[2,2]</text>
+<text class="b6mc" x="726.0" y="190.0" style="text-anchor:start" xml:space="preserve">e  f32[1,2]</text>
+<rect class="b6node" x="604.0" y="275.5" width="64.0" height="29" rx="5" style="stroke:#1fa8d6;stroke-width:1.7"/>
+<text class="b6mc" x="636.0" y="294.0" xml:space="preserve">max</text>
+<path class="b6link" d="M636.0,234.0 L636.0,273.0" marker-end="url(#b6-arrow)"/>
+<text class="b6mc" x="646.0" y="258.0" style="text-anchor:start" xml:space="preserve">f  f32[2,2]</text>
+<rect class="b6node" x="494.0" y="275.5" width="52.0" height="29" rx="5"/>
+<text class="b6mc" x="520.0" y="294.0" xml:space="preserve">0.0</text>
+<path class="b6link" d="M546.0,290.0 L602.0,290.0" marker-end="url(#b6-arrow)"/>
+<rect class="b6node" x="584.0" y="337.5" width="104.0" height="29" rx="5" style="stroke:#4f9d69;stroke-width:1.7"/>
+<text class="b6mc" x="636.0" y="356.0" xml:space="preserve">g  f32[2,2]</text>
+<path class="b6link" d="M636.0,306.0 L636.0,336.0" marker-end="url(#b6-arrow)"/>
+<text class="b6c" x="197.0" y="316.0" xml:space="preserve">Each variable is assigned once and has</text>
+<text class="b6c" x="197.0" y="334.0" xml:space="preserve">a dtype and a shape. None has a number:</text>
+<text class="b6c" x="197.0" y="352.0" xml:space="preserve">the trace ran on abstract values.</text>
+</svg>
+<figcaption><strong>F4</strong> The jaxpr of block as text and as a graph. Four equations, each variable assigned once, each with a dtype and a shape and no value.</figcaption>
+</figure>
+<p>The jaxpr is in the single-assignment form of Part 1, with a type on every variable. For execution, JAX lowers it to StableHLO, an MLIR dialect, and XLA compiles it. Both stacks now hold a typed graph of <code>block</code> for the shapes of the first call, and Section 3 examines which later calls may reuse it.</p>
+<h2 id="3-what-allows-the-next-call">3. What allows the next call</h2>
+<p>This section examines the condition under which a later call reuses compiled code: a set of guards in PyTorch and a signature in JAX. We called the compiled <code>block</code> with 2, 2, 3 and 4 rows. The first call captured an entry, A, and the second ran it. The third missed, and the log gives the reason: <code>tensor 'x' size mismatch at index 0. expected 2, actual 3</code>. The fourth ran without a new capture.</p>
+<p>While tracing, Dynamo records what the trace read as guards. The guards and the compiled code form one cache entry on the code object of <code>block</code>, and every call evaluates the guards before the compiled code runs. Figure F5 opens the guards of entry A at the third call.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 676" role="img" aria-labelledby="p2v4-title p2v4-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+<title id="p2v4-title">Call 3 against the guards of entry A</title>
+<desc id="p2v4-desc">The source line return torch.relu(x @ w + b) and the guards Dynamo wrote for it at call 1, when x had 2 rows, checked again at call 3, when x has 3 rows. Three families. Ambient guards, installed for every frame: grad mode, default dtype, threads and autocast (GLOBAL_STATE), the torch function mode stack, the default device; greyed. Tensor guards, one per argument: x stored as size [2, 3] and stride [3, 1], highlighted in red, because call 3 passes x of size [3, 3] and the guard fails with size mismatch at index 0, expected 2, actual 3; w with size [3, 2] and b with size [2], and the check that x, w and b are distinct objects, greyed. Identity guards on the names the line looked up: torch and torch.relu must be the same objects, greyed. Greyed guards read values that call 3 did not change.</desc>
+<defs>
+<marker id="p2v4-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+<marker id="p2v4-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c44a37"/></marker>
+<marker id="p2v4-arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b8860b"/></marker>
+<marker id="p2v4-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4f9d69"/></marker>
+<marker id="p2v4-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+<marker id="p2v4-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#8b6fc0"/></marker>
+<style>
+.p2v4k { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
+.p2v4h { font-size: 14px; font-weight: 750; letter-spacing: 0.03em; }
+.p2v4s { font-size: 12.5px; font-weight: 650; }
+.p2v4r { font-size: 12px; opacity: 0.84; }
+.p2v4c { font-size: 12px; opacity: 0.84; text-anchor: middle; }
+.p2v4m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; }
+.p2v4mc { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; text-anchor: middle; }
+.p2v4e { font-size: 11px; opacity: 0.66; text-anchor: middle; font-style: italic; }
+.p2v4ax { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; opacity: 0.7; }
+.p2v4leg { font-size: 11.5px; opacity: 0.75; }
+.p2v4box { fill: rgba(128,128,128,0.07); stroke-width: 1.3; stroke: currentColor; }
+.p2v4sep { stroke-width: 1; opacity: 0.4; }
+.p2v4link { stroke: currentColor; stroke-width: 1.4; opacity: 0.62; fill: none; }
+.p2v4thin { stroke: currentColor; stroke-width: 1; opacity: 0.35; fill: none; }
+.p2v4opt { stroke: currentColor; stroke-width: 1.2; opacity: 0.5; stroke-dasharray: 5 4; fill: none; }
+.p2v4red { stroke: #c44a37; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.p2v4redsolid { stroke: #c44a37; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2v4gold { stroke: #b8860b; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.p2v4goldsolid { stroke: #b8860b; stroke-width: 1.8; fill: none; }
+.p2v4green { stroke: #4f9d69; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2v4blue { stroke: #1fa8d6; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2v4bluefat { stroke: #1fa8d6; stroke-width: 5; fill: none; opacity: 0.28; stroke-linecap: round; }
+.p2v4purple { stroke: #8b6fc0; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2v4node { fill: rgba(128,128,128,0.10); stroke: currentColor; stroke-width: 1.2; }
+.p2v4dot { fill: currentColor; opacity: 0.75; }
+.p2v4k { font-size: 12.46px; }
+.p2v4h { font-size: 15.17px; }
+.p2v4s { font-size: 13.54px; }
+.p2v4r { font-size: 13.00px; }
+.p2v4c { font-size: 13.00px; }
+.p2v4m { font-size: 11.92px; }
+.p2v4mc { font-size: 11.92px; }
+.p2v4e { font-size: 11.92px; }
+.p2v4ax { font-size: 11.92px; }
+.p2v4leg { font-size: 12.46px; }
+</style>
+</defs>
+<text class="p2v4k" x="320.0" y="24.0" xml:space="preserve">WHY CALL 3 MISSED: ONE GUARD OF ENTRY A FAILED</text>
+<rect x="150" y="40" width="340" height="32" rx="6" fill="rgba(128,128,128,0.08)" stroke="currentColor" stroke-width="1.3" stroke-opacity="0.45"/>
+<text class="p2v4mc" x="320.0" y="61.0" xml:space="preserve">return torch.relu(x @ w + b)</text>
+<text class="p2v4c" x="320.0" y="94.0" xml:space="preserve">guards written at call 1 (x with 2 rows), checked again at call 3 (x with 3 rows)</text>
+<rect x="14" y="110" width="612" height="130" rx="6" fill="rgba(128,128,128,0.05)" stroke="currentColor" stroke-width="1.3" stroke-opacity="0.45"/>
+<text class="p2v4h" x="28.0" y="134.0" xml:space="preserve">AMBIENT GUARDS</text>
+<text class="p2v4r" x="204.0" y="134.0" xml:space="preserve">installed for every frame</text>
+<g opacity="0.4">
+<rect class="p2v4node" x="28.0" y="160.5" width="180.0" height="63" rx="5"/>
+<text class="p2v4c" x="118.0" y="179.5" xml:space="preserve">grad mode, dtype,</text>
+<text class="p2v4c" x="118.0" y="196.5" xml:space="preserve">threads, autocast</text>
+<text class="p2v4mc" x="118.0" y="213.5" xml:space="preserve">GLOBAL_STATE</text>
+</g>
+<g opacity="0.4">
+<rect class="p2v4node" x="221.0" y="160.5" width="206.0" height="63" rx="5"/>
+<text class="p2v4c" x="324.0" y="179.5" xml:space="preserve">torch function</text>
+<text class="p2v4c" x="324.0" y="196.5" xml:space="preserve">mode stack</text>
+<text class="p2v4mc" x="324.0" y="213.5" xml:space="preserve">TORCH_FUNCTION_MODE_STACK</text>
+</g>
+<g opacity="0.4">
+<rect class="p2v4node" x="442.0" y="160.5" width="160.0" height="63" rx="5"/>
+<text class="p2v4c" x="522.0" y="179.5" xml:space="preserve">default</text>
+<text class="p2v4c" x="522.0" y="196.5" xml:space="preserve">device</text>
+<text class="p2v4mc" x="522.0" y="213.5" xml:space="preserve">DEFAULT_DEVICE</text>
+</g>
+<rect x="14" y="252" width="612" height="232" rx="6" fill="rgba(128,128,128,0.05)" stroke="#1fa8d6" stroke-width="1.3"/>
+<text class="p2v4h" x="28.0" y="276.0" fill="#1fa8d6" xml:space="preserve">TENSOR GUARDS</text>
+<text class="p2v4r" x="204.0" y="276.0" xml:space="preserve">one per argument: dtype, requires_grad, sizes, strides</text>
+<rect class="p2v4node" x="19.0" y="303.0" width="262.0" height="46" rx="5" style="stroke:#c44a37;stroke-width:1.8"/>
+<text class="p2v4c" x="150.0" y="322.0" xml:space="preserve">x: stored size [2, 3], stride [3, 1]</text>
+<text class="p2v4mc" x="150.0" y="339.0" xml:space="preserve">TENSOR_MATCH  L['x']</text>
+<rect class="p2v4node" x="338.0" y="294.5" width="280.0" height="63" rx="5" style="stroke:#c44a37;stroke-width:1.8" fill="rgba(200,60,60,0.08)"/>
+<text class="p2v4c" x="478.0" y="313.5" xml:space="preserve">call 3 passes x of size [3, 3]</text>
+<text class="p2v4c" x="478.0" y="330.5" xml:space="preserve">size mismatch at index 0:</text>
+<text class="p2v4c" x="478.0" y="347.5" xml:space="preserve">expected 2, actual 3</text>
+<path class="p2v4redsolid" d="M336.0,326.0 L284.0,326.0" marker-end="url(#p2v4-arrow-red)"/>
+<text class="p2v4c" x="310.0" y="316.0" fill="#c44a37" xml:space="preserve">fails</text>
+<g opacity="0.4">
+<rect class="p2v4node" x="19.0" y="369.0" width="262.0" height="46" rx="5"/>
+<text class="p2v4c" x="150.0" y="388.0" xml:space="preserve">w: size [3, 2], stride [2, 1]</text>
+<text class="p2v4mc" x="150.0" y="405.0" xml:space="preserve">TENSOR_MATCH  L['w']</text>
+</g>
+<g opacity="0.4">
+<rect class="p2v4node" x="338.0" y="369.0" width="280.0" height="46" rx="5"/>
+<text class="p2v4c" x="478.0" y="388.0" xml:space="preserve">b: size [2], stride [1]</text>
+<text class="p2v4mc" x="478.0" y="405.0" xml:space="preserve">TENSOR_MATCH  L['b']</text>
+</g>
+<g opacity="0.4">
+<rect class="p2v4node" x="180.0" y="427.0" width="280.0" height="46" rx="5"/>
+<text class="p2v4c" x="320.0" y="446.0" xml:space="preserve">x, w and b are distinct objects</text>
+<text class="p2v4mc" x="320.0" y="463.0" xml:space="preserve">NO_TENSOR_ALIASING</text>
+</g>
+<rect x="14" y="496" width="612" height="116" rx="6" fill="rgba(128,128,128,0.05)" stroke="#8b6fc0" stroke-width="1.3"/>
+<text class="p2v4h" x="28.0" y="520.0" fill="#8b6fc0" xml:space="preserve">IDENTITY GUARDS</text>
+<text class="p2v4r" x="204.0" y="520.0" xml:space="preserve">the names the line looked up</text>
+<g opacity="0.4">
+<rect class="p2v4node" x="65.0" y="549.0" width="230.0" height="46" rx="5"/>
+<text class="p2v4c" x="180.0" y="568.0" xml:space="preserve">torch is the same module</text>
+<text class="p2v4mc" x="180.0" y="585.0" xml:space="preserve">ID_MATCH  G['torch']</text>
+</g>
+<g opacity="0.4">
+<rect class="p2v4node" x="335.0" y="549.0" width="250.0" height="46" rx="5"/>
+<text class="p2v4c" x="460.0" y="568.0" xml:space="preserve">torch.relu is the same function</text>
+<text class="p2v4mc" x="460.0" y="585.0" xml:space="preserve">ID_MATCH  G['torch'].relu</text>
+</g>
+<text class="p2v4c" x="320.0" y="638.0" xml:space="preserve">After the failure Dynamo captures again and stores a second entry (Figure F6).</text>
+<rect x="101.5" y="655" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#c44a37" stroke-width="1.7"/>
+<text class="p2v4leg" x="129.5" y="664.0" xml:space="preserve">the guard that failed</text>
+<rect x="290.0" y="655" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="rgba(128,128,128,0.55)" stroke-width="1.7"/>
+<text class="p2v4leg" x="318.0" y="664.0" xml:space="preserve">values that call 3 did not change</text>
+</svg>
+<figcaption><strong>F5</strong> Call 3 against the guards of entry A. The tensor guard on x stores 2 rows and call 3 passes 3, so that guard fails. The greyed guards read values that call 3 did not change.</figcaption>
+</figure>
+<p>The guards fall into three families. Ambient guards cover settings such as grad mode, default dtype and the default device. One tensor guard for each argument fixes its dtype, <code>requires_grad</code> and each size and stride, and the one on x failed. Two identity guards check that <code>torch</code> and <code>torch.relu</code> are still the objects used at trace time.</p>
+<p>A code object can hold several entries, and the first whose guards pass runs. Figure F6 follows the four calls. After the miss, Dynamo captured again with the batch size as a symbol, and entry B guards <code>2 &lt;= L['x'].size()[0]</code>, which the fourth call passes. One miss was therefore enough to generalise. The bound is 2 because, as the log states, sizes 0 and 1 are compiled as constants by default.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 632" role="img" aria-labelledby="p2v5-title p2v5-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+<title id="p2v5-title">Four calls of the compiled block: entry A, then entry B</title>
+<desc id="p2v5-desc">Four rows, one per call, with the cumulative number of captures at the right. Call 1, x with 2 rows: no entry exists, so Dynamo captures entry A, guarded on size [2, 3]; captures 1. Call 2, 2 rows: A's guards pass and A runs; captures 1. Call 3, 3 rows: A's guards fail with size mismatch at index 0, expected 2, actual 3; Dynamo captures again and stores entry B, in which the batch size is a symbol guarded by 2 &lt;= rows; captures 2. Call 4, 4 rows: B's guards pass and B runs; captures 2. Below: after call 3 the code object of block holds both entries, B tried first and A still stored. Here the miss added B and removed none.</desc>
+<defs>
+<marker id="p2v5-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+<marker id="p2v5-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c44a37"/></marker>
+<marker id="p2v5-arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b8860b"/></marker>
+<marker id="p2v5-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4f9d69"/></marker>
+<marker id="p2v5-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+<marker id="p2v5-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#8b6fc0"/></marker>
+<style>
+.p2v5k { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
+.p2v5h { font-size: 14px; font-weight: 750; letter-spacing: 0.03em; }
+.p2v5s { font-size: 12.5px; font-weight: 650; }
+.p2v5r { font-size: 12px; opacity: 0.84; }
+.p2v5c { font-size: 12px; opacity: 0.84; text-anchor: middle; }
+.p2v5m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; }
+.p2v5mc { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; text-anchor: middle; }
+.p2v5e { font-size: 11px; opacity: 0.66; text-anchor: middle; font-style: italic; }
+.p2v5ax { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; opacity: 0.7; }
+.p2v5leg { font-size: 11.5px; opacity: 0.75; }
+.p2v5box { fill: rgba(128,128,128,0.07); stroke-width: 1.3; stroke: currentColor; }
+.p2v5sep { stroke-width: 1; opacity: 0.4; }
+.p2v5link { stroke: currentColor; stroke-width: 1.4; opacity: 0.62; fill: none; }
+.p2v5thin { stroke: currentColor; stroke-width: 1; opacity: 0.35; fill: none; }
+.p2v5opt { stroke: currentColor; stroke-width: 1.2; opacity: 0.5; stroke-dasharray: 5 4; fill: none; }
+.p2v5red { stroke: #c44a37; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.p2v5redsolid { stroke: #c44a37; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2v5gold { stroke: #b8860b; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.p2v5goldsolid { stroke: #b8860b; stroke-width: 1.8; fill: none; }
+.p2v5green { stroke: #4f9d69; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2v5blue { stroke: #1fa8d6; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2v5bluefat { stroke: #1fa8d6; stroke-width: 5; fill: none; opacity: 0.28; stroke-linecap: round; }
+.p2v5purple { stroke: #8b6fc0; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2v5node { fill: rgba(128,128,128,0.10); stroke: currentColor; stroke-width: 1.2; }
+.p2v5dot { fill: currentColor; opacity: 0.75; }
+.p2v5k { font-size: 12.46px; }
+.p2v5h { font-size: 15.17px; }
+.p2v5s { font-size: 13.54px; }
+.p2v5r { font-size: 13.00px; }
+.p2v5c { font-size: 13.00px; }
+.p2v5m { font-size: 11.92px; }
+.p2v5mc { font-size: 11.92px; }
+.p2v5e { font-size: 11.92px; }
+.p2v5ax { font-size: 11.92px; }
+.p2v5leg { font-size: 12.46px; }
+</style>
+</defs>
+<text class="p2v5k" x="320.0" y="24.0" xml:space="preserve">FOUR CALLS OF THE COMPILED BLOCK: ENTRY A, THEN ENTRY B</text>
+<text class="p2v5ax" x="20.0" y="58.0" xml:space="preserve">CALL</text>
+<text class="p2v5ax" x="340.0" y="58.0" style="text-anchor:middle" xml:space="preserve">GUARD CHECK, AND WHAT HAPPENS</text>
+<text class="p2v5ax" x="622.0" y="58.0" style="text-anchor:end" xml:space="preserve">CAPTURES SO FAR</text>
+<text class="p2v5e" x="622.0" y="74.0" style="text-anchor:end" xml:space="preserve">(cumulative)</text>
+<rect class="p2v5node" x="18.0" y="77.0" width="96.0" height="46" rx="5" style="stroke:#1fa8d6;stroke-width:1.8"/>
+<text class="p2v5c" x="66.0" y="96.0" xml:space="preserve">call 1</text>
+<text class="p2v5c" x="66.0" y="113.0" xml:space="preserve">x: 2 rows</text>
+<path class="p2v5link" d="M116.0,100.0 L172.0,100.0" marker-end="url(#p2v5-arrow)"/>
+<rect class="p2v5node" x="18.0" y="143.0" width="96.0" height="46" rx="5" style="stroke:#1fa8d6;stroke-width:1.8"/>
+<text class="p2v5c" x="66.0" y="162.0" xml:space="preserve">call 2</text>
+<text class="p2v5c" x="66.0" y="179.0" xml:space="preserve">x: 2 rows</text>
+<path class="p2v5link" d="M116.0,166.0 L172.0,166.0" marker-end="url(#p2v5-arrow)"/>
+<rect class="p2v5node" x="18.0" y="215.0" width="96.0" height="46" rx="5" style="stroke:#1fa8d6;stroke-width:1.8"/>
+<text class="p2v5c" x="66.0" y="234.0" xml:space="preserve">call 3</text>
+<text class="p2v5c" x="66.0" y="251.0" xml:space="preserve">x: 3 rows</text>
+<path class="p2v5link" d="M116.0,238.0 L172.0,238.0" marker-end="url(#p2v5-arrow)"/>
+<rect class="p2v5node" x="18.0" y="379.0" width="96.0" height="46" rx="5" style="stroke:#1fa8d6;stroke-width:1.8"/>
+<text class="p2v5c" x="66.0" y="398.0" xml:space="preserve">call 4</text>
+<text class="p2v5c" x="66.0" y="415.0" xml:space="preserve">x: 4 rows</text>
+<path class="p2v5link" d="M116.0,402.0 L172.0,402.0" marker-end="url(#p2v5-arrow)"/>
+<rect class="p2v5node" x="175.0" y="77.0" width="330.0" height="46" rx="5" style="stroke:#b8860b;stroke-width:1.8"/>
+<text class="p2v5c" x="340.0" y="96.0" xml:space="preserve">no entry yet: capture entry A</text>
+<text class="p2v5mc" x="340.0" y="113.0" xml:space="preserve">A: size=[2, 3]</text>
+<rect class="p2v5node" x="175.0" y="151.5" width="330.0" height="29" rx="5" style="stroke:#4f9d69;stroke-width:1.8"/>
+<text class="p2v5c" x="340.0" y="170.5" xml:space="preserve">A's guards pass: run A</text>
+<rect class="p2v5node" x="175.0" y="215.0" width="330.0" height="46" rx="5" style="stroke:#c44a37;stroke-width:1.8"/>
+<text class="p2v5c" x="340.0" y="234.0" xml:space="preserve">A's guards fail: size mismatch</text>
+<text class="p2v5c" x="340.0" y="251.0" xml:space="preserve">at index 0, expected 2, actual 3</text>
+<path class="p2v5goldsolid" d="M340.0,264.0 L340.0,298.0" marker-end="url(#p2v5-arrow-gold)"/>
+<text class="p2v5c" x="352.0" y="286.0" style="text-anchor:start" xml:space="preserve">capture again</text>
+<rect class="p2v5node" x="175.0" y="301.0" width="330.0" height="46" rx="5" style="stroke:#b8860b;stroke-width:1.8"/>
+<text class="p2v5c" x="340.0" y="320.0" xml:space="preserve">entry B: the batch size is a symbol</text>
+<text class="p2v5mc" x="340.0" y="337.0" xml:space="preserve">size=[None, 3] and 2 &lt;= rows</text>
+<rect class="p2v5node" x="175.0" y="387.5" width="330.0" height="29" rx="5" style="stroke:#4f9d69;stroke-width:1.8"/>
+<text class="p2v5c" x="340.0" y="406.5" xml:space="preserve">B's guards pass: run B</text>
+<text class="p2v5h" x="580.0" y="105.0" style="text-anchor:middle" xml:space="preserve">1</text>
+<text class="p2v5h" x="580.0" y="171.0" style="text-anchor:middle" xml:space="preserve">1</text>
+<text class="p2v5h" x="580.0" y="329.0" style="text-anchor:middle" xml:space="preserve">2</text>
+<text class="p2v5h" x="580.0" y="407.0" style="text-anchor:middle" xml:space="preserve">2</text>
+<line class="p2v5sep" x1="14" y1="136" x2="626" y2="136" stroke="currentColor"/>
+<line class="p2v5sep" x1="14" y1="200" x2="626" y2="200" stroke="currentColor"/>
+<line class="p2v5sep" x1="14" y1="364" x2="626" y2="364" stroke="currentColor"/>
+<rect x="14" y="440" width="612" height="148" rx="6" fill="rgba(184,134,11,0.05)" stroke="#b8860b" stroke-width="1.3" stroke-dasharray="6 4"/>
+<text class="p2v5s" x="320.0" y="464.0" style="text-anchor:middle" xml:space="preserve">THE CACHE ON THE CODE OBJECT OF block, AFTER CALL 3</text>
+<rect class="p2v5node" x="53.0" y="487.0" width="250.0" height="46" rx="5" style="stroke:#b8860b;stroke-width:1.8"/>
+<text class="p2v5c" x="178.0" y="506.0" xml:space="preserve">entry B, tried first</text>
+<text class="p2v5mc" x="178.0" y="523.0" xml:space="preserve">2 &lt;= L['x'].size()[0]</text>
+<rect class="p2v5node" x="341.0" y="487.0" width="250.0" height="46" rx="5"/>
+<text class="p2v5c" x="466.0" y="506.0" xml:space="preserve">entry A, still stored</text>
+<text class="p2v5mc" x="466.0" y="523.0" xml:space="preserve">size=[2, 3]</text>
+<text class="p2v5c" x="320.0" y="556.0" xml:space="preserve">Here the miss added B and removed none. Entries are tried in order,</text>
+<text class="p2v5c" x="320.0" y="574.0" xml:space="preserve">the most recently compiled or hit first.</text>
+<rect x="85.2" y="607" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#4f9d69" stroke-width="1.7"/>
+<text class="p2v5leg" x="113.2" y="616.0" xml:space="preserve">guards pass, entry runs</text>
+<rect x="286.8" y="607" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#c44a37" stroke-width="1.7"/>
+<text class="p2v5leg" x="314.8" y="616.0" xml:space="preserve">a guard fails</text>
+<rect x="423.2" y="607" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#b8860b" stroke-width="1.7"/>
+<text class="p2v5leg" x="451.2" y="616.0" xml:space="preserve">Dynamo captures</text>
+</svg>
+<figcaption><strong>F6</strong> Four calls of the compiled block. Call 3 fails a size guard of entry A, Dynamo captures entry B with the batch size as a symbol, and call 4 runs B. The counts are cumulative captures, and A stays stored beside B.</figcaption>
+</figure>
+<p>A symbol can also record a coincidence of the first call. We compiled a copy of <code>block</code> with <code>dynamic=True</code>, under which sizes that are equal on the first call share one symbol. The logged guards included <code>L['w'].size()[1] == L['x'].size()[0]</code>, which equates the output width with the batch size. This holds for our fixture, where both are 2, but not for the program: a call with three rows failed that guard, and Dynamo captured a second time.</p>
+<p>Recompilation has a limit. At the revision we read, a function like <code>block</code> may hold 8 entries, after which a call that misses every entry runs eagerly, or raises an error under <code>fullgraph=True</code>.</p>
+<p><code>jax.jit</code> decides reuse differently: we read that a call computes a signature and looks it up, as Figure F7 shows. For a traced argument the signature holds a dtype and a shape and no value, whereas the value of an argument declared static is part of it. It also holds a weak-type bit for values with the promotion behavior of Python scalars. Two calls that differ only in the value of a traced scalar, such as <code>mul(x, 2.0)</code> and <code>mul(x, 3.0)</code>, therefore share an entry.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 750" role="img" aria-labelledby="p2v7-title p2v7-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+<title id="p2v7-title">jax.jit: the call signature, and the work a miss can cost</title>
+<desc id="p2v7-desc">Top: a call computes a signature, per argument a dtype, a shape and a weak-type bit, plus static arguments by value, the argument structure and some configuration values, and looks it up in the jit cache. Found: the stored executable runs. Missing: possible work in four steps, each behind a cache of its own: trace the Python body into a jaxpr, run only if the trace cache misses; lower the jaxpr to StableHLO, run only if the lowering cache misses; compile with XLA, run only if the compile cache, in memory or on disk, misses; then insert the executable under the signature and run it. Bottom: three calls of block with 2, 2 and 3 rows; traces of the Python body after each call: 1, 1, 2. The explanation logged for call 3 reads at x, now f32[3,3] and before f32[2,3]. The run counted traces only.</desc>
+<defs>
+<marker id="p2v7-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+<marker id="p2v7-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c44a37"/></marker>
+<marker id="p2v7-arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b8860b"/></marker>
+<marker id="p2v7-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4f9d69"/></marker>
+<marker id="p2v7-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+<marker id="p2v7-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#8b6fc0"/></marker>
+<style>
+.p2v7k { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
+.p2v7h { font-size: 14px; font-weight: 750; letter-spacing: 0.03em; }
+.p2v7s { font-size: 12.5px; font-weight: 650; }
+.p2v7r { font-size: 12px; opacity: 0.84; }
+.p2v7c { font-size: 12px; opacity: 0.84; text-anchor: middle; }
+.p2v7m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; }
+.p2v7mc { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; text-anchor: middle; }
+.p2v7e { font-size: 11px; opacity: 0.66; text-anchor: middle; font-style: italic; }
+.p2v7ax { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; opacity: 0.7; }
+.p2v7leg { font-size: 11.5px; opacity: 0.75; }
+.p2v7box { fill: rgba(128,128,128,0.07); stroke-width: 1.3; stroke: currentColor; }
+.p2v7sep { stroke-width: 1; opacity: 0.4; }
+.p2v7link { stroke: currentColor; stroke-width: 1.4; opacity: 0.62; fill: none; }
+.p2v7thin { stroke: currentColor; stroke-width: 1; opacity: 0.35; fill: none; }
+.p2v7opt { stroke: currentColor; stroke-width: 1.2; opacity: 0.5; stroke-dasharray: 5 4; fill: none; }
+.p2v7red { stroke: #c44a37; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.p2v7redsolid { stroke: #c44a37; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2v7gold { stroke: #b8860b; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.p2v7goldsolid { stroke: #b8860b; stroke-width: 1.8; fill: none; }
+.p2v7green { stroke: #4f9d69; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2v7blue { stroke: #1fa8d6; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2v7bluefat { stroke: #1fa8d6; stroke-width: 5; fill: none; opacity: 0.28; stroke-linecap: round; }
+.p2v7purple { stroke: #8b6fc0; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2v7node { fill: rgba(128,128,128,0.10); stroke: currentColor; stroke-width: 1.2; }
+.p2v7dot { fill: currentColor; opacity: 0.75; }
+.p2v7k { font-size: 12.46px; }
+.p2v7h { font-size: 15.17px; }
+.p2v7s { font-size: 13.54px; }
+.p2v7r { font-size: 13.00px; }
+.p2v7c { font-size: 13.00px; }
+.p2v7m { font-size: 11.92px; }
+.p2v7mc { font-size: 11.92px; }
+.p2v7e { font-size: 11.92px; }
+.p2v7ax { font-size: 11.92px; }
+.p2v7leg { font-size: 12.46px; }
+</style>
+</defs>
+<text class="p2v7k" x="320.0" y="24.0" xml:space="preserve">JAX.JIT: THE SIGNATURE, AND THE WORK A MISS CAN COST</text>
+<rect class="p2v7node" x="9.0" y="81.0" width="118.0" height="46" rx="5" style="stroke:#1fa8d6;stroke-width:1.8"/>
+<text class="p2v7c" x="68.0" y="100.0" xml:space="preserve">call</text>
+<text class="p2v7mc" x="68.0" y="117.0" xml:space="preserve">block(x, w, b)</text>
+<rect class="p2v7node" x="188.0" y="64.0" width="236.0" height="80" rx="5" style="stroke:#1fa8d6;stroke-width:1.8"/>
+<text class="p2v7c" x="306.0" y="83.0" xml:space="preserve">signature</text>
+<text class="p2v7c" x="306.0" y="100.0" xml:space="preserve">dtype, shape and weak type per</text>
+<text class="p2v7c" x="306.0" y="117.0" xml:space="preserve">argument; static arguments by</text>
+<text class="p2v7c" x="306.0" y="134.0" xml:space="preserve">value; structure; some configs</text>
+<path class="p2v7link" d="M129.0,104.0 L186.0,104.0" marker-end="url(#p2v7-arrow)"/>
+<text class="p2v7e" x="157.0" y="94.0" xml:space="preserve">computes</text>
+<rect class="p2v7node" x="200.0" y="183.0" width="200.0" height="46" rx="5" style="stroke:#b8860b;stroke-width:1.8"/>
+<text class="p2v7c" x="300.0" y="202.0" xml:space="preserve">jit cache</text>
+<text class="p2v7c" x="300.0" y="219.0" xml:space="preserve">signature to executable</text>
+<path class="p2v7link" d="M300.0,146.0 L300.0,181.0" marker-end="url(#p2v7-arrow)"/>
+<text class="p2v7e" x="312.0" y="170.0" style="text-anchor:start" xml:space="preserve">look up</text>
+<rect class="p2v7node" x="455.0" y="183.0" width="150.0" height="46" rx="5" style="stroke:#4f9d69;stroke-width:1.8"/>
+<text class="p2v7c" x="530.0" y="202.0" xml:space="preserve">run the stored</text>
+<text class="p2v7c" x="530.0" y="219.0" xml:space="preserve">executable</text>
+<path class="p2v7green" d="M402.0,206.0 L453.0,206.0" marker-end="url(#p2v7-arrow-green)"/>
+<text class="p2v7c" x="428.0" y="198.0" fill="#4f9d69" xml:space="preserve">found</text>
+<path class="p2v7red" d="M300.0,231.0 L300.0,287.0" marker-end="url(#p2v7-arrow-red)"/>
+<text class="p2v7c" x="312.0" y="280.0" style="text-anchor:start" fill="#c44a37" xml:space="preserve">missing</text>
+<rect x="14" y="248" width="612" height="344" rx="6" fill="rgba(200,60,60,0.035)" stroke="#c44a37" stroke-width="1.3" stroke-dasharray="6 4"/>
+<text class="p2v7h" x="28.0" y="272.0" fill="#c44a37" xml:space="preserve">POSSIBLE WORK ON A MISS</text>
+<text class="p2v7c" x="466.0" y="300.0" xml:space="preserve">Each step first</text>
+<text class="p2v7c" x="466.0" y="318.0" xml:space="preserve">checks a cache of its</text>
+<text class="p2v7c" x="466.0" y="336.0" xml:space="preserve">own and runs only</text>
+<text class="p2v7c" x="466.0" y="354.0" xml:space="preserve">if that cache misses.</text>
+<rect class="p2v7node" x="60.0" y="293.0" width="320.0" height="46" rx="5" style="stroke:#8b6fc0;stroke-width:1.8" stroke-dasharray="5 4"/>
+<text class="p2v7c" x="220.0" y="312.0" xml:space="preserve">trace the Python body into a jaxpr</text>
+<text class="p2v7c" x="220.0" y="329.0" xml:space="preserve">only if the trace cache misses</text>
+<path class="p2v7link" d="M220.0,341.0 L220.0,375.0" marker-end="url(#p2v7-arrow)"/>
+<text class="p2v7mc" x="232.0" y="363.0" style="text-anchor:start" xml:space="preserve">jaxpr</text>
+<rect class="p2v7node" x="60.0" y="377.0" width="320.0" height="46" rx="5" style="stroke:#8b6fc0;stroke-width:1.8" stroke-dasharray="5 4"/>
+<text class="p2v7c" x="220.0" y="396.0" xml:space="preserve">lower the jaxpr to StableHLO</text>
+<text class="p2v7c" x="220.0" y="413.0" xml:space="preserve">only if the lowering cache misses</text>
+<path class="p2v7link" d="M220.0,425.0 L220.0,459.0" marker-end="url(#p2v7-arrow)"/>
+<text class="p2v7mc" x="232.0" y="447.0" style="text-anchor:start" xml:space="preserve">StableHLO module</text>
+<rect class="p2v7node" x="60.0" y="460.5" width="320.0" height="63" rx="5" style="stroke:#8b6fc0;stroke-width:1.8" stroke-dasharray="5 4"/>
+<text class="p2v7c" x="220.0" y="479.5" xml:space="preserve">compile with XLA</text>
+<text class="p2v7c" x="220.0" y="496.5" xml:space="preserve">only if the compile cache misses</text>
+<text class="p2v7c" x="220.0" y="513.5" xml:space="preserve">(in memory, or the optional disk cache)</text>
+<path class="p2v7link" d="M220.0,525.0 L220.0,545.0" marker-end="url(#p2v7-arrow)"/>
+<rect class="p2v7node" x="60.0" y="549.5" width="320.0" height="29" rx="5" style="stroke:#4f9d69;stroke-width:1.8"/>
+<text class="p2v7c" x="220.0" y="568.5" xml:space="preserve">insert under the signature, then run</text>
+<text class="p2v7s" x="20.0" y="628.0" xml:space="preserve">THREE CALLS OF block, WITH 2, 2 AND 3 ROWS</text>
+<rect class="p2v7node" x="17.0" y="640.5" width="190.0" height="63" rx="5" style="stroke:#c44a37;stroke-width:1.8"/>
+<text class="p2v7c" x="112.0" y="659.5" xml:space="preserve">call 1: 2 rows</text>
+<text class="p2v7c" x="112.0" y="676.5" xml:space="preserve">missing: traced</text>
+<text class="p2v7c" x="112.0" y="693.5" xml:space="preserve">traces so far: 1</text>
+<rect class="p2v7node" x="225.0" y="640.5" width="190.0" height="63" rx="5" style="stroke:#4f9d69;stroke-width:1.8"/>
+<text class="p2v7c" x="320.0" y="659.5" xml:space="preserve">call 2: 2 rows</text>
+<text class="p2v7c" x="320.0" y="676.5" xml:space="preserve">found</text>
+<text class="p2v7c" x="320.0" y="693.5" xml:space="preserve">traces so far: 1</text>
+<rect class="p2v7node" x="433.0" y="640.5" width="190.0" height="63" rx="5" style="stroke:#c44a37;stroke-width:1.8"/>
+<text class="p2v7c" x="528.0" y="659.5" xml:space="preserve">call 3: 3 rows</text>
+<text class="p2v7c" x="528.0" y="676.5" xml:space="preserve">missing: traced</text>
+<text class="p2v7c" x="528.0" y="693.5" xml:space="preserve">traces so far: 2</text>
+<text class="p2v7c" x="320.0" y="724.0" xml:space="preserve">Logged for call 3: at x, now f32[3,3] and before f32[2,3]</text>
+<text class="p2v7c" x="320.0" y="742.0" xml:space="preserve">The run counted traces only; lowerings and compiles were not counted.</text>
+</svg>
+<figcaption><strong>F7</strong> jax.jit. The signature holds, per argument, a dtype, a shape and a weak-type bit. A signature missing from the jit cache can cost a trace, a lowering and a compile, each run only if its own cache misses. The run counted traces only.</figcaption>
+</figure>
+<p>A miss is not always a compile. We read that the trace, the lowering to StableHLO and the XLA compile each have a cache of their own, so each stage runs only if its own cache misses.</p>
+<p>We called the compiled <code>block</code> with 2, 2 and 3 rows. A counter in the Python body, which runs only when JAX traces the function, read 1, 1 and 2, and the logged explanation for the third call was <code>at x, now f32[3,3] and before f32[2,3]</code>. The JAX documentation states that a function is compiled again for each new shape or dtype (reference 6). Section 4 turns to state outside the arguments.</p>
+<h2 id="4-state-outside-the-arguments">4. State outside the arguments</h2>
+<p>This section compares the two conditions for state that a function reads but does not receive as an argument. We ran a variant of <code>block</code> that multiplies its result by a module-level constant, in PyTorch, excerpted here, and in an equivalent JAX variant:</p>
+<div class="essay-code"><pre><code class="language-python">SCALE = 2.0
+
+def scaled(x, w, b):
+    return torch.relu(x @ w + b) * SCALE
+</code></pre></div>
+<p>We called it, changed <code>SCALE</code> to 3.0 and called it again, as Figure F8 shows. In PyTorch the trace had read a global, so Dynamo had guarded it: the guard failed, Dynamo captured again, and the second result used 3. In JAX the trace read <code>SCALE</code> as a Python float, which became a constant of the jaxpr and is absent from the signature. The second call therefore returned the result for 2.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 488" role="img" aria-labelledby="p2f8v3-title p2f8v3-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+<title id="p2f8v3-title">The reuse condition when a global changes between two calls</title>
+<desc id="p2f8v3-desc">The function scaled(x, w, b) = relu(x @ w + b) * SCALE, run in both stacks. Columns: call 1 with SCALE = 2.0; between the calls the program sets SCALE = 3.0; call 2. torch.compile: at call 1 the trace reads SCALE = 2.0 and Dynamo guards the global; at call 2 the guard on SCALE fails, Dynamo captures again (2 captures in all) and the result uses 3. jax.jit: at call 1 the trace reads SCALE = 2.0 and 2.0 becomes a constant of the jaxpr; at call 2 the signature is unchanged, the stored executable runs and the result still uses 2. PyTorch checks what the trace read on every call; JAX requires a traced function to be pure, and JAX did not check that here.</desc>
+<defs>
+<marker id="p2f8v3-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+<marker id="p2f8v3-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c44a37"/></marker>
+<marker id="p2f8v3-arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b8860b"/></marker>
+<marker id="p2f8v3-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4f9d69"/></marker>
+<marker id="p2f8v3-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+<marker id="p2f8v3-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#8b6fc0"/></marker>
+<style>
+.p2f8v3k { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
+.p2f8v3h { font-size: 14px; font-weight: 750; letter-spacing: 0.03em; }
+.p2f8v3s { font-size: 12.5px; font-weight: 650; }
+.p2f8v3r { font-size: 12px; opacity: 0.84; }
+.p2f8v3c { font-size: 12px; opacity: 0.84; text-anchor: middle; }
+.p2f8v3m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; }
+.p2f8v3mc { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; text-anchor: middle; }
+.p2f8v3e { font-size: 11px; opacity: 0.66; text-anchor: middle; font-style: italic; }
+.p2f8v3ax { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; opacity: 0.7; }
+.p2f8v3leg { font-size: 11.5px; opacity: 0.75; }
+.p2f8v3box { fill: rgba(128,128,128,0.07); stroke-width: 1.3; stroke: currentColor; }
+.p2f8v3sep { stroke-width: 1; opacity: 0.4; }
+.p2f8v3link { stroke: currentColor; stroke-width: 1.4; opacity: 0.62; fill: none; }
+.p2f8v3thin { stroke: currentColor; stroke-width: 1; opacity: 0.35; fill: none; }
+.p2f8v3opt { stroke: currentColor; stroke-width: 1.2; opacity: 0.5; stroke-dasharray: 5 4; fill: none; }
+.p2f8v3red { stroke: #c44a37; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.p2f8v3redsolid { stroke: #c44a37; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2f8v3gold { stroke: #b8860b; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.p2f8v3goldsolid { stroke: #b8860b; stroke-width: 1.8; fill: none; }
+.p2f8v3green { stroke: #4f9d69; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2f8v3blue { stroke: #1fa8d6; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2f8v3bluefat { stroke: #1fa8d6; stroke-width: 5; fill: none; opacity: 0.28; stroke-linecap: round; }
+.p2f8v3purple { stroke: #8b6fc0; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2f8v3node { fill: rgba(128,128,128,0.10); stroke: currentColor; stroke-width: 1.2; }
+.p2f8v3dot { fill: currentColor; opacity: 0.75; }
+.p2f8v3k { font-size: 12.46px; }
+.p2f8v3h { font-size: 15.17px; }
+.p2f8v3s { font-size: 13.54px; }
+.p2f8v3r { font-size: 13.00px; }
+.p2f8v3c { font-size: 13.00px; }
+.p2f8v3m { font-size: 11.92px; }
+.p2f8v3mc { font-size: 11.92px; }
+.p2f8v3e { font-size: 11.92px; }
+.p2f8v3ax { font-size: 11.92px; }
+.p2f8v3leg { font-size: 12.46px; }
+</style>
+</defs>
+<text class="p2f8v3k" x="320.0" y="24.0" xml:space="preserve">A GLOBAL THE FUNCTION READS, CHANGED BETWEEN TWO CALLS</text>
+<rect x="110" y="40" width="420" height="32" rx="6" fill="rgba(128,128,128,0.08)" stroke="currentColor" stroke-width="1.3" stroke-opacity="0.45"/>
+<text class="p2f8v3mc" x="320.0" y="61.0" xml:space="preserve">scaled(x, w, b) = relu(x @ w + b) * SCALE</text>
+<text class="p2f8v3ax" x="112.0" y="104.0" style="text-anchor:middle" xml:space="preserve">CALL 1, SCALE = 2.0</text>
+<text class="p2f8v3ax" x="320.0" y="104.0" style="text-anchor:middle" xml:space="preserve">BETWEEN THE CALLS</text>
+<text class="p2f8v3ax" x="528.0" y="104.0" style="text-anchor:middle" xml:space="preserve">CALL 2, SCALE = 3.0</text>
+<text class="p2f8v3h" x="20.0" y="130.0" fill="#1fa8d6" xml:space="preserve">TORCH.COMPILE</text>
+<rect class="p2f8v3node" x="16.0" y="146.0" width="192.0" height="80" rx="5" style="stroke:#1fa8d6;stroke-width:1.8"/>
+<text class="p2f8v3c" x="112.0" y="165.0" xml:space="preserve">trace reads SCALE = 2.0;</text>
+<text class="p2f8v3c" x="112.0" y="182.0" xml:space="preserve">Dynamo guards</text>
+<text class="p2f8v3c" x="112.0" y="199.0" xml:space="preserve">the global;</text>
+<text class="p2f8v3c" x="112.0" y="216.0" xml:space="preserve">result uses 2</text>
+<rect class="p2f8v3node" x="432.0" y="146.0" width="192.0" height="80" rx="5" style="stroke:#4f9d69;stroke-width:1.8"/>
+<text class="p2f8v3c" x="528.0" y="165.0" xml:space="preserve">guard on SCALE fails:</text>
+<text class="p2f8v3c" x="528.0" y="182.0" xml:space="preserve">capture again</text>
+<text class="p2f8v3c" x="528.0" y="199.0" xml:space="preserve">(2 captures in all);</text>
+<text class="p2f8v3c" x="528.0" y="216.0" xml:space="preserve">result uses 3</text>
+<text class="p2f8v3h" x="20.0" y="256.0" fill="#8b6fc0" xml:space="preserve">JAX.JIT</text>
+<rect class="p2f8v3node" x="16.0" y="272.0" width="192.0" height="80" rx="5" style="stroke:#8b6fc0;stroke-width:1.8"/>
+<text class="p2f8v3c" x="112.0" y="291.0" xml:space="preserve">trace reads SCALE = 2.0;</text>
+<text class="p2f8v3c" x="112.0" y="308.0" xml:space="preserve">2.0 becomes a constant</text>
+<text class="p2f8v3c" x="112.0" y="325.0" xml:space="preserve">of the jaxpr;</text>
+<text class="p2f8v3c" x="112.0" y="342.0" xml:space="preserve">result uses 2</text>
+<rect class="p2f8v3node" x="432.0" y="272.0" width="192.0" height="80" rx="5" style="stroke:#c44a37;stroke-width:1.8"/>
+<text class="p2f8v3c" x="528.0" y="291.0" xml:space="preserve">signature unchanged:</text>
+<text class="p2f8v3c" x="528.0" y="308.0" xml:space="preserve">the stored executable</text>
+<text class="p2f8v3c" x="528.0" y="325.0" xml:space="preserve">runs again;</text>
+<text class="p2f8v3c" x="528.0" y="342.0" xml:space="preserve">result still uses 2</text>
+<rect x="252" y="140" width="136" height="216" rx="6" fill="rgba(184,134,11,0.08)" stroke="#b8860b" stroke-width="1.3"/>
+<text class="p2f8v3c" x="320.0" y="232.0" xml:space="preserve">the program</text>
+<text class="p2f8v3c" x="320.0" y="250.0" xml:space="preserve">sets</text>
+<text class="p2f8v3mc" x="320.0" y="272.0" xml:space="preserve">SCALE = 3.0</text>
+<path class="p2f8v3link" d="M210.0,186.0 L250.0,186.0" marker-end="url(#p2f8v3-arrow)"/>
+<path class="p2f8v3link" d="M390.0,186.0 L430.0,186.0" marker-end="url(#p2f8v3-arrow)"/>
+<path class="p2f8v3link" d="M210.0,312.0 L250.0,312.0" marker-end="url(#p2f8v3-arrow)"/>
+<path class="p2f8v3link" d="M390.0,312.0 L430.0,312.0" marker-end="url(#p2f8v3-arrow)"/>
+<text class="p2f8v3c" x="320.0" y="388.0" xml:space="preserve">PyTorch checks what the trace read, on every call.</text>
+<text class="p2f8v3c" x="320.0" y="408.0" xml:space="preserve">JAX requires a traced function to be pure: its result may depend only on</text>
+<text class="p2f8v3c" x="320.0" y="426.0" xml:space="preserve">its arguments. JAX did not check that here; it is the programmer's obligation.</text>
+<rect x="147.0" y="459" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#4f9d69" stroke-width="1.7"/>
+<text class="p2f8v3leg" x="175.0" y="468.0" xml:space="preserve">the change is seen</text>
+<rect x="316.0" y="459" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#c44a37" stroke-width="1.7"/>
+<text class="p2f8v3leg" x="344.0" y="468.0" xml:space="preserve">the change is not seen</text>
+</svg>
+<figcaption><strong>F8</strong> The reuse condition when a global changes between two calls. PyTorch&#x27;s guard on SCALE fails, Dynamo captures again and the second result uses 3. JAX&#x27;s signature is unchanged, the stored executable runs, and the second result still uses 2.</figcaption>
+</figure>
+<p>JAX requires a traced function to be pure: to depend only on its arguments and to have no side effects. Its documentation notes that JAX often cannot detect side effects (reference 6), so purity is the programmer's obligation. PyTorch writes a guard for what the trace read and checks it on every call. Table 3 sets the two reuse conditions side by side.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th><code>torch.compile</code></th>
+<th><code>jax.jit</code></th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Who writes the condition</td>
+<td>Dynamo, from what the trace read</td>
+<td>nobody: a fixed signature of the call</td>
+<td>read</td>
+</tr>
+<tr>
+<td>What it reads</td>
+<td>dtype, size, stride, <code>requires_grad</code>, names, modes</td>
+<td>dtype, shape, weak type, static arguments, structure, configs</td>
+<td>read</td>
+</tr>
+<tr>
+<td>A new batch size</td>
+<td>one recapture, then a symbol: <code>2 &lt;= rows</code></td>
+<td>one trace for every new shape</td>
+<td>run</td>
+</tr>
+<tr>
+<td>A global changes, 2 to 3</td>
+<td>guard fails, recapture, result uses 3</td>
+<td>not in the signature: result still uses 2</td>
+<td>run</td>
+</tr>
+<tr>
+<td>A branch on data</td>
+<td>graph break: two graphs, Python runs the <code>if</code></td>
+<td>error during the trace; use <code>lax.cond</code></td>
+<td>run</td>
+</tr>
+<tr>
+<td>A miss costs</td>
+<td>a capture; after 8 entries a miss runs eagerly, or raises under <code>fullgraph=True</code></td>
+<td>a trace, a lowering and a compile, each where its own cache misses; entries kept in an LRU</td>
+<td>read</td>
+</tr>
+</tbody>
+</table></div>
+<p>The author can also supply the condition, because <code>jax.export</code> has symbolic dimensions that the author declares. We exported the body of <code>block</code> with x typed <code>f32[b, 3]</code> under the constraint <code>b &gt;= 2</code>, which mirrors Dynamo's bound. Calls with 2 and 4 rows succeeded, and a call with 1 row was refused. Dynamo infers its symbol after a miss, whereas the author of an exported function declares it, and a call outside the declaration is an error. Section 5 follows the graph down to kernels.</p>
+<h2 id="5-where-the-graph-becomes-kernels">5. Where the graph becomes kernels</h2>
+<p>This section shows how each compiler turns the graph of <code>block</code> into loops. In Inductor's loop-level representation, each pointwise operation becomes a function from an index to an expression for one output element. Fusing two operations is therefore calling one function inside the other. A matrix product is not pointwise, and in general it goes to a library call. Figure F9 shows what each compiler produced for <code>block</code> on this CPU.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512" role="img" aria-labelledby="p2v9-title p2v9-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+<title id="p2v9-title">The same three operations, cut into kernels two ways on a CPU</title>
+<desc id="p2v9-desc">Two lanes with the same three operations at the same positions: product x @ w, bias + b, relu. Boxes are pieces of work; arrows carry values. Inductor, torch 2.15 on the CPU: one box around product and bias, the library call addmm, and one around relu, the generated loop cpp_fused_relu_0, which runs in place on buf0, the buffer addmm wrote (buf1 = buf0, reuse), marked in gold between the two boxes. XLA, jaxlib 0.12 on the CPU: one box around the product alone, dot, and one around bias and relu, a single fused loop (kLoop) that broadcasts b, adds it and takes the maximum with 0. Both compilers made two pieces of work from three operations, with different cuts; neither fused relu into the product.</desc>
+<defs>
+<marker id="p2v9-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+<marker id="p2v9-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c44a37"/></marker>
+<marker id="p2v9-arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b8860b"/></marker>
+<marker id="p2v9-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4f9d69"/></marker>
+<marker id="p2v9-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+<marker id="p2v9-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#8b6fc0"/></marker>
+<style>
+.p2v9k { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
+.p2v9h { font-size: 14px; font-weight: 750; letter-spacing: 0.03em; }
+.p2v9s { font-size: 12.5px; font-weight: 650; }
+.p2v9r { font-size: 12px; opacity: 0.84; }
+.p2v9c { font-size: 12px; opacity: 0.84; text-anchor: middle; }
+.p2v9m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; }
+.p2v9mc { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; text-anchor: middle; }
+.p2v9e { font-size: 11px; opacity: 0.66; text-anchor: middle; font-style: italic; }
+.p2v9ax { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; opacity: 0.7; }
+.p2v9leg { font-size: 11.5px; opacity: 0.75; }
+.p2v9box { fill: rgba(128,128,128,0.07); stroke-width: 1.3; stroke: currentColor; }
+.p2v9sep { stroke-width: 1; opacity: 0.4; }
+.p2v9link { stroke: currentColor; stroke-width: 1.4; opacity: 0.62; fill: none; }
+.p2v9thin { stroke: currentColor; stroke-width: 1; opacity: 0.35; fill: none; }
+.p2v9opt { stroke: currentColor; stroke-width: 1.2; opacity: 0.5; stroke-dasharray: 5 4; fill: none; }
+.p2v9red { stroke: #c44a37; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.p2v9redsolid { stroke: #c44a37; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2v9gold { stroke: #b8860b; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.p2v9goldsolid { stroke: #b8860b; stroke-width: 1.8; fill: none; }
+.p2v9green { stroke: #4f9d69; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2v9blue { stroke: #1fa8d6; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2v9bluefat { stroke: #1fa8d6; stroke-width: 5; fill: none; opacity: 0.28; stroke-linecap: round; }
+.p2v9purple { stroke: #8b6fc0; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2v9node { fill: rgba(128,128,128,0.10); stroke: currentColor; stroke-width: 1.2; }
+.p2v9dot { fill: currentColor; opacity: 0.75; }
+.p2v9k { font-size: 12.46px; }
+.p2v9h { font-size: 15.17px; }
+.p2v9s { font-size: 13.54px; }
+.p2v9r { font-size: 13.00px; }
+.p2v9c { font-size: 13.00px; }
+.p2v9m { font-size: 11.92px; }
+.p2v9mc { font-size: 11.92px; }
+.p2v9e { font-size: 11.92px; }
+.p2v9ax { font-size: 11.92px; }
+.p2v9leg { font-size: 12.46px; }
+</style>
+</defs>
+<text class="p2v9k" x="320.0" y="24.0" xml:space="preserve">THE SAME THREE OPERATIONS, TWO CUTS ON A CPU</text>
+<text class="p2v9h" x="20.0" y="64.0" fill="#1fa8d6" xml:space="preserve">INDUCTOR</text>
+<text class="p2v9r" x="109.1" y="64.0" xml:space="preserve">torch 2.15, CPU</text>
+<rect class="p2v9node" x="120.0" y="125.0" width="100.0" height="46" rx="5"/>
+<text class="p2v9c" x="170.0" y="144.0" xml:space="preserve">product</text>
+<text class="p2v9mc" x="170.0" y="161.0" xml:space="preserve">x @ w</text>
+<rect class="p2v9node" x="280.0" y="125.0" width="100.0" height="46" rx="5"/>
+<text class="p2v9c" x="330.0" y="144.0" xml:space="preserve">bias</text>
+<text class="p2v9mc" x="330.0" y="161.0" xml:space="preserve">+ b</text>
+<rect class="p2v9node" x="435.0" y="125.0" width="110.0" height="46" rx="5"/>
+<text class="p2v9c" x="490.0" y="144.0" xml:space="preserve">relu</text>
+<text class="p2v9mc" x="490.0" y="161.0" xml:space="preserve">max(v, 0)</text>
+<path class="p2v9link" d="M70.0,148.0 L118.0,148.0" marker-end="url(#p2v9-arrow)"/>
+<text class="p2v9mc" x="64.0" y="152.0" style="text-anchor:end" xml:space="preserve">x, w</text>
+<path class="p2v9link" d="M222.0,148.0 L278.0,148.0" marker-end="url(#p2v9-arrow)"/>
+<path class="p2v9link" d="M382.0,148.0 L433.0,148.0" marker-end="url(#p2v9-arrow)"/>
+<path class="p2v9link" d="M330.0,90.0 L330.0,123.0" marker-end="url(#p2v9-arrow)"/>
+<text class="p2v9mc" x="330.0" y="84.0" xml:space="preserve">b</text>
+<path class="p2v9link" d="M547.0,148.0 L590.0,148.0" marker-end="url(#p2v9-arrow)"/>
+<text class="p2v9mc" x="594.0" y="152.0" style="text-anchor:start" xml:space="preserve">out</text>
+<rect x="106" y="114" width="290" height="68" rx="6" fill="rgba(60,110,200,0.06)" stroke="#1fa8d6" stroke-width="1.3"/>
+<rect x="424" y="114" width="132" height="68" rx="6" fill="rgba(60,110,200,0.06)" stroke="#1fa8d6" stroke-width="1.3"/>
+<text class="p2v9c" x="251.0" y="204.0" xml:space="preserve">one library call</text>
+<text class="p2v9mc" x="251.0" y="222.0" xml:space="preserve">extern_kernels.addmm</text>
+<text class="p2v9c" x="490.0" y="204.0" xml:space="preserve">generated loop</text>
+<text class="p2v9mc" x="490.0" y="222.0" xml:space="preserve">cpp_fused_relu_0</text>
+<circle cx="410" cy="148" r="5.5" fill="none" stroke="#b8860b" stroke-width="1.5"/><circle cx="410" cy="148" r="1.7" fill="#b8860b"/>
+<path class="p2v9thin" d="M410,141 L410,108"/>
+<text class="p2v9mc" x="410.0" y="104.0" fill="#b8860b" xml:space="preserve">buf0</text>
+<text class="p2v9c" x="320.0" y="252.0" fill="#b8860b" xml:space="preserve">relu runs in place on buf0, the buffer addmm wrote (buf1 = buf0, reuse)</text>
+<line class="p2v9sep" x1="14" y1="286" x2="626" y2="286" stroke="currentColor"/>
+<text class="p2v9h" x="20.0" y="316.0" fill="#8b6fc0" xml:space="preserve">XLA</text>
+<text class="p2v9r" x="60.9" y="316.0" xml:space="preserve">jaxlib 0.12, CPU</text>
+<rect class="p2v9node" x="120.0" y="345.0" width="100.0" height="46" rx="5"/>
+<text class="p2v9c" x="170.0" y="364.0" xml:space="preserve">product</text>
+<text class="p2v9mc" x="170.0" y="381.0" xml:space="preserve">x @ w</text>
+<rect class="p2v9node" x="280.0" y="345.0" width="100.0" height="46" rx="5"/>
+<text class="p2v9c" x="330.0" y="364.0" xml:space="preserve">bias</text>
+<text class="p2v9mc" x="330.0" y="381.0" xml:space="preserve">+ b</text>
+<rect class="p2v9node" x="435.0" y="345.0" width="110.0" height="46" rx="5"/>
+<text class="p2v9c" x="490.0" y="364.0" xml:space="preserve">relu</text>
+<text class="p2v9mc" x="490.0" y="381.0" xml:space="preserve">max(v, 0)</text>
+<path class="p2v9link" d="M70.0,368.0 L118.0,368.0" marker-end="url(#p2v9-arrow)"/>
+<text class="p2v9mc" x="64.0" y="372.0" style="text-anchor:end" xml:space="preserve">x, w</text>
+<path class="p2v9link" d="M222.0,368.0 L278.0,368.0" marker-end="url(#p2v9-arrow)"/>
+<path class="p2v9link" d="M382.0,368.0 L433.0,368.0" marker-end="url(#p2v9-arrow)"/>
+<path class="p2v9link" d="M330.0,310.0 L330.0,343.0" marker-end="url(#p2v9-arrow)"/>
+<text class="p2v9mc" x="330.0" y="304.0" xml:space="preserve">b</text>
+<path class="p2v9link" d="M547.0,368.0 L590.0,368.0" marker-end="url(#p2v9-arrow)"/>
+<text class="p2v9mc" x="594.0" y="372.0" style="text-anchor:start" xml:space="preserve">out</text>
+<rect x="106" y="334" width="130" height="68" rx="6" fill="rgba(130,80,180,0.06)" stroke="#8b6fc0" stroke-width="1.3"/>
+<rect x="262" y="334" width="294" height="68" rx="6" fill="rgba(130,80,180,0.06)" stroke="#8b6fc0" stroke-width="1.3"/>
+<text class="p2v9c" x="170.0" y="424.0" xml:space="preserve">the product alone</text>
+<text class="p2v9mc" x="170.0" y="442.0" xml:space="preserve">dot</text>
+<text class="p2v9c" x="410.0" y="424.0" xml:space="preserve">one fused loop (kLoop)</text>
+<text class="p2v9mc" x="410.0" y="442.0" xml:space="preserve">broadcast b, add, maximum 0</text>
+<line class="p2v9sep" x1="14" y1="460" x2="626" y2="460" stroke="currentColor"/>
+<text class="p2v9c" x="320.0" y="482.0" xml:space="preserve">A box is one piece of work; an arrow carries a value. Both made two pieces of</text>
+<text class="p2v9c" x="320.0" y="500.0" xml:space="preserve">work from three operations, and neither fused relu into the product.</text>
+</svg>
+<figcaption><strong>F9</strong> The same three operations cut into kernels two ways (torch 2.15 and jaxlib 0.12, CPU), with each operation at the same place in both lanes. Inductor joins the bias to the product in one library call and runs relu as a generated loop on the same buffer. XLA keeps the product alone and fuses bias and relu.</figcaption>
+</figure>
+<p>Inductor's generated wrapper allocates one output buffer and does its work in three lines, where the <code>...</code> stands for the lines that release the inputs:</p>
+<div class="essay-code"><pre><code class="language-python">extern_kernels.addmm(arg2_1, arg0_1, arg1_1, alpha=1, beta=1, out=buf0)
+...
+buf1 = buf0; del buf0  # reuse
+cpp_fused_relu_0(buf1)
+</code></pre></div>
+<p>The wrapper calls <code>addmm</code>, one library call for the product and the bias, and we read the rewrite that produces it in Inductor's post-grad passes. The line <code>buf1 = buf0</code> renames the buffer and allocates nothing. The relu is a generated C++ kernel whose loop loads four floats as one vector, clamps them at zero and stores them through the same pointer. As such, relu runs in place.</p>
+<p>XLA cut the graph elsewhere: its optimised module keeps <code>dot</code> alone and puts the broadcast of b, the add and the maximum into one fused loop. Both compilers made two pieces of work from three operations, where Inductor put the bias with the product and XLA put it with the activation.</p>
+<p>Neither compiler fused relu into the product by default. Inductor's scheduler refuses fusion with this external <code>addmm</code> producer, and XLA's CPU fusion pass does not fuse a matrix product such as that of <code>block</code> into a loop. Speed is the subject of Part 5. Section 6 applies the same rules to a program whose shapes change on every call.</p>
+<h2 id="6-the-decoder-step-and-its-cache">6. The decoder step and its cache</h2>
+<p>This section runs <code>step</code>, the second program of Figure F1, in which the reuse conditions of Section 3 meet a cache that grows. One decode step runs <code>block</code> on the new token and then attends over a cache of keys k and values v, with one row for each token so far. The fixture feeds three tokens, and in PyTorch <code>step</code> is two lines:</p>
+<div class="essay-code"><pre><code class="language-python">def step(x, w, b, k, v, mask):
+    h = torch.relu(x @ w + b)
+    return torch.softmax((h @ k.T) * 2**-0.5 + mask, dim=-1) @ v + h
+</code></pre></div>
+<p>The first line is <code>block</code>, and the second scores h against every stored key, adds the mask and weights the values by the softmax. With a growing cache, k and v have 1, 2 and 3 rows at the three tokens, so every call has a new shape. Figure F10 gives the counts after each token.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 722" role="img" aria-labelledby="p2v10-title p2v10-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+<title id="p2v10-title">step with a growing cache and with a fixed one</title>
+<desc id="p2v10-desc">Top: a growing cache. Above each column the token, 1, 2 and 3; the slots of k hold 1, 2 and 3 rows, shapes f32[1,2], f32[2,2] and f32[3,2]. Below, cumulative counts after each token: torch.compile with default options 1, 2, 2; torch.compile with dynamic=False 1, 2, 3; jax.jit 1, 2, 3. Bottom: a fixed capacity of four slots; k is always f32[4,2] and the mask holds 0 for a used slot and minus one billion for an unused one. Counts: torch.compile 1, 1, 1; jax.jit 1, 1, 1. A count that is new at a token, the first capture or trace or one more, is red; one that stayed, a stored entry ran, is green. PyTorch counts are Dynamo captures and JAX counts are traces of the Python body. Both policies return the same outputs to within 1e-5; the fixed cache spends memory and masked arithmetic on unused slots, and these runs measured no speed.</desc>
+<defs>
+<marker id="p2v10-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+<marker id="p2v10-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c44a37"/></marker>
+<marker id="p2v10-arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b8860b"/></marker>
+<marker id="p2v10-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4f9d69"/></marker>
+<marker id="p2v10-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+<marker id="p2v10-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#8b6fc0"/></marker>
+<style>
+.p2v10k { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
+.p2v10h { font-size: 14px; font-weight: 750; letter-spacing: 0.03em; }
+.p2v10s { font-size: 12.5px; font-weight: 650; }
+.p2v10r { font-size: 12px; opacity: 0.84; }
+.p2v10c { font-size: 12px; opacity: 0.84; text-anchor: middle; }
+.p2v10m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; }
+.p2v10mc { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; text-anchor: middle; }
+.p2v10e { font-size: 11px; opacity: 0.66; text-anchor: middle; font-style: italic; }
+.p2v10ax { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; opacity: 0.7; }
+.p2v10leg { font-size: 11.5px; opacity: 0.75; }
+.p2v10box { fill: rgba(128,128,128,0.07); stroke-width: 1.3; stroke: currentColor; }
+.p2v10sep { stroke-width: 1; opacity: 0.4; }
+.p2v10link { stroke: currentColor; stroke-width: 1.4; opacity: 0.62; fill: none; }
+.p2v10thin { stroke: currentColor; stroke-width: 1; opacity: 0.35; fill: none; }
+.p2v10opt { stroke: currentColor; stroke-width: 1.2; opacity: 0.5; stroke-dasharray: 5 4; fill: none; }
+.p2v10red { stroke: #c44a37; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.p2v10redsolid { stroke: #c44a37; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2v10gold { stroke: #b8860b; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.p2v10goldsolid { stroke: #b8860b; stroke-width: 1.8; fill: none; }
+.p2v10green { stroke: #4f9d69; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2v10blue { stroke: #1fa8d6; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2v10bluefat { stroke: #1fa8d6; stroke-width: 5; fill: none; opacity: 0.28; stroke-linecap: round; }
+.p2v10purple { stroke: #8b6fc0; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2v10node { fill: rgba(128,128,128,0.10); stroke: currentColor; stroke-width: 1.2; }
+.p2v10dot { fill: currentColor; opacity: 0.75; }
+.p2v10k { font-size: 12.46px; }
+.p2v10h { font-size: 15.17px; }
+.p2v10s { font-size: 13.54px; }
+.p2v10r { font-size: 13.00px; }
+.p2v10c { font-size: 13.00px; }
+.p2v10m { font-size: 11.92px; }
+.p2v10mc { font-size: 11.92px; }
+.p2v10e { font-size: 11.92px; }
+.p2v10ax { font-size: 11.92px; }
+.p2v10leg { font-size: 12.46px; }
+</style>
+</defs>
+<text class="p2v10k" x="320.0" y="24.0" xml:space="preserve">STEP: A GROWING CACHE AND A FIXED ONE</text>
+<text class="p2v10h" x="20.0" y="60.0" fill="#c44a37" xml:space="preserve">GROWING CACHE</text>
+<text class="p2v10r" x="20.0" y="80.0" xml:space="preserve">k and v gain a row per token, so every call has a new shape</text>
+<text class="p2v10s" x="300.0" y="110.0" style="text-anchor:middle" xml:space="preserve">token 1</text>
+<rect x="278" y="122" width="44" height="12" rx="2" fill="rgba(184,134,11,0.32)" stroke="#b8860b" stroke-width="1.2"/>
+<text class="p2v10mc" x="300.0" y="196.0" xml:space="preserve">k  f32[1,2]</text>
+<text class="p2v10s" x="420.0" y="110.0" style="text-anchor:middle" xml:space="preserve">token 2</text>
+<rect x="398" y="122" width="44" height="12" rx="2" fill="rgba(184,134,11,0.32)" stroke="#b8860b" stroke-width="1.2"/>
+<rect x="398" y="140" width="44" height="12" rx="2" fill="rgba(184,134,11,0.32)" stroke="#b8860b" stroke-width="1.2"/>
+<text class="p2v10mc" x="420.0" y="196.0" xml:space="preserve">k  f32[2,2]</text>
+<text class="p2v10s" x="540.0" y="110.0" style="text-anchor:middle" xml:space="preserve">token 3</text>
+<rect x="518" y="122" width="44" height="12" rx="2" fill="rgba(184,134,11,0.32)" stroke="#b8860b" stroke-width="1.2"/>
+<rect x="518" y="140" width="44" height="12" rx="2" fill="rgba(184,134,11,0.32)" stroke="#b8860b" stroke-width="1.2"/>
+<rect x="518" y="158" width="44" height="12" rx="2" fill="rgba(184,134,11,0.32)" stroke="#b8860b" stroke-width="1.2"/>
+<text class="p2v10mc" x="540.0" y="196.0" xml:space="preserve">k  f32[3,2]</text>
+<text class="p2v10ax" x="20.0" y="228.0" xml:space="preserve">CUMULATIVE CAPTURES OR TRACES</text>
+<text class="p2v10r" x="20.0" y="256.0" xml:space="preserve">torch.compile, default</text>
+<text class="p2v10s" x="300.0" y="256.0" style="text-anchor:middle" fill="#c44a37" xml:space="preserve">1</text>
+<text class="p2v10s" x="420.0" y="256.0" style="text-anchor:middle" fill="#c44a37" xml:space="preserve">2</text>
+<text class="p2v10s" x="540.0" y="256.0" style="text-anchor:middle" fill="#4f9d69" xml:space="preserve">2</text>
+<text class="p2v10r" x="20.0" y="282.0" xml:space="preserve">torch.compile, dynamic=False</text>
+<text class="p2v10s" x="300.0" y="282.0" style="text-anchor:middle" fill="#c44a37" xml:space="preserve">1</text>
+<text class="p2v10s" x="420.0" y="282.0" style="text-anchor:middle" fill="#c44a37" xml:space="preserve">2</text>
+<text class="p2v10s" x="540.0" y="282.0" style="text-anchor:middle" fill="#c44a37" xml:space="preserve">3</text>
+<text class="p2v10r" x="20.0" y="308.0" xml:space="preserve">jax.jit</text>
+<text class="p2v10s" x="300.0" y="308.0" style="text-anchor:middle" fill="#c44a37" xml:space="preserve">1</text>
+<text class="p2v10s" x="420.0" y="308.0" style="text-anchor:middle" fill="#c44a37" xml:space="preserve">2</text>
+<text class="p2v10s" x="540.0" y="308.0" style="text-anchor:middle" fill="#c44a37" xml:space="preserve">3</text>
+<line class="p2v10sep" x1="14" y1="326" x2="626" y2="326" stroke="currentColor"/>
+<text class="p2v10h" x="20.0" y="354.0" fill="#4f9d69" xml:space="preserve">FIXED CAPACITY: FOUR SLOTS AND A MASK</text>
+<text class="p2v10r" x="20.0" y="374.0" xml:space="preserve">k and v always have 4 rows; the mask holds 0 or -1e9 per slot</text>
+<text class="p2v10s" x="300.0" y="404.0" style="text-anchor:middle" xml:space="preserve">token 1</text>
+<rect x="266" y="416" width="44" height="12" rx="2" fill="rgba(184,134,11,0.32)" stroke="#b8860b" stroke-width="1.2"/>
+<rect x="266" y="434" width="44" height="12" rx="2" fill="none" stroke="#b8860b" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.6"/>
+<rect x="266" y="452" width="44" height="12" rx="2" fill="none" stroke="#b8860b" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.6"/>
+<rect x="266" y="470" width="44" height="12" rx="2" fill="none" stroke="#b8860b" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.6"/>
+<text class="p2v10m" x="316.0" y="427.0" xml:space="preserve">0</text>
+<text class="p2v10m" x="316.0" y="445.0" opacity="0.7" xml:space="preserve">-1e9</text>
+<text class="p2v10m" x="316.0" y="463.0" opacity="0.7" xml:space="preserve">-1e9</text>
+<text class="p2v10m" x="316.0" y="481.0" opacity="0.7" xml:space="preserve">-1e9</text>
+<text class="p2v10mc" x="300.0" y="508.0" xml:space="preserve">k  f32[4,2]</text>
+<text class="p2v10s" x="420.0" y="404.0" style="text-anchor:middle" xml:space="preserve">token 2</text>
+<rect x="386" y="416" width="44" height="12" rx="2" fill="rgba(184,134,11,0.32)" stroke="#b8860b" stroke-width="1.2"/>
+<rect x="386" y="434" width="44" height="12" rx="2" fill="rgba(184,134,11,0.32)" stroke="#b8860b" stroke-width="1.2"/>
+<rect x="386" y="452" width="44" height="12" rx="2" fill="none" stroke="#b8860b" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.6"/>
+<rect x="386" y="470" width="44" height="12" rx="2" fill="none" stroke="#b8860b" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.6"/>
+<text class="p2v10m" x="436.0" y="427.0" xml:space="preserve">0</text>
+<text class="p2v10m" x="436.0" y="445.0" xml:space="preserve">0</text>
+<text class="p2v10m" x="436.0" y="463.0" opacity="0.7" xml:space="preserve">-1e9</text>
+<text class="p2v10m" x="436.0" y="481.0" opacity="0.7" xml:space="preserve">-1e9</text>
+<text class="p2v10mc" x="420.0" y="508.0" xml:space="preserve">k  f32[4,2]</text>
+<text class="p2v10s" x="540.0" y="404.0" style="text-anchor:middle" xml:space="preserve">token 3</text>
+<rect x="506" y="416" width="44" height="12" rx="2" fill="rgba(184,134,11,0.32)" stroke="#b8860b" stroke-width="1.2"/>
+<rect x="506" y="434" width="44" height="12" rx="2" fill="rgba(184,134,11,0.32)" stroke="#b8860b" stroke-width="1.2"/>
+<rect x="506" y="452" width="44" height="12" rx="2" fill="rgba(184,134,11,0.32)" stroke="#b8860b" stroke-width="1.2"/>
+<rect x="506" y="470" width="44" height="12" rx="2" fill="none" stroke="#b8860b" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.6"/>
+<text class="p2v10m" x="556.0" y="427.0" xml:space="preserve">0</text>
+<text class="p2v10m" x="556.0" y="445.0" xml:space="preserve">0</text>
+<text class="p2v10m" x="556.0" y="463.0" xml:space="preserve">0</text>
+<text class="p2v10m" x="556.0" y="481.0" opacity="0.7" xml:space="preserve">-1e9</text>
+<text class="p2v10mc" x="540.0" y="508.0" xml:space="preserve">k  f32[4,2]</text>
+<text class="p2v10ax" x="20.0" y="540.0" xml:space="preserve">CUMULATIVE CAPTURES OR TRACES</text>
+<text class="p2v10r" x="20.0" y="568.0" xml:space="preserve">torch.compile</text>
+<text class="p2v10s" x="300.0" y="568.0" style="text-anchor:middle" fill="#c44a37" xml:space="preserve">1</text>
+<text class="p2v10s" x="420.0" y="568.0" style="text-anchor:middle" fill="#4f9d69" xml:space="preserve">1</text>
+<text class="p2v10s" x="540.0" y="568.0" style="text-anchor:middle" fill="#4f9d69" xml:space="preserve">1</text>
+<text class="p2v10r" x="20.0" y="594.0" xml:space="preserve">jax.jit</text>
+<text class="p2v10s" x="300.0" y="594.0" style="text-anchor:middle" fill="#c44a37" xml:space="preserve">1</text>
+<text class="p2v10s" x="420.0" y="594.0" style="text-anchor:middle" fill="#4f9d69" xml:space="preserve">1</text>
+<text class="p2v10s" x="540.0" y="594.0" style="text-anchor:middle" fill="#4f9d69" xml:space="preserve">1</text>
+<line x1="82.0" y1="624" x2="104.0" y2="624" stroke="#c44a37" stroke-width="1.7"/>
+<text class="p2v10leg" x="110.0" y="628.0" xml:space="preserve">a new capture or trace at this token</text>
+<line x1="368.0" y1="624" x2="390.0" y2="624" stroke="#4f9d69" stroke-width="1.7"/>
+<text class="p2v10leg" x="396.0" y="628.0" xml:space="preserve">none: a stored entry ran</text>
+<line class="p2v10sep" x1="14" y1="644" x2="626" y2="644" stroke="currentColor"/>
+<text class="p2v10c" x="320.0" y="668.0" xml:space="preserve">PyTorch counts are Dynamo captures; JAX counts are traces of the Python body.</text>
+<text class="p2v10c" x="320.0" y="688.0" xml:space="preserve">Both policies return the same outputs (to within 1e-5). The fixed cache spends</text>
+<text class="p2v10c" x="320.0" y="706.0" xml:space="preserve">memory and masked arithmetic on unused slots; these runs measured no speed.</text>
+</svg>
+<figcaption><strong>F10</strong> step with a growing cache and with a fixed one, tokens 1, 2 and 3 above, cumulative counts below. With a growing cache: torch.compile 1, 2, 2 by default and 1, 2, 3 with dynamic=False, and jax.jit 1, 2, 3. With four slots and a mask: 1, 1, 1 in both.</figcaption>
+</figure>
+<p>The count for <code>torch.compile</code> was 1, 2, 2. We did not log the guards of <code>step</code>, so the cause is an inference from Section 3: the second call misses and makes the cache length a symbol, and the third passes the new guards. With <code>dynamic=False</code>, which forbids symbols, the counts were 1, 2, 3, and for <code>jax.jit</code> they were also 1, 2, 3.</p>
+<p>The fixed policy passes four rows at every token, and a mask marks the rows in use:</p>
+<div class="essay-code"><pre><code class="language-python">mask = np.full((1, width), NEG, F)
+mask[:, :t] = 0
+</code></pre></div>
+<p><code>NEG</code> is minus one billion, which gives an unused row a weight of zero after the softmax. Every call now has the same shapes, each stack captured or traced once, and each output matched the growing cache's NumPy reference within relative and absolute tolerances of 1e-5.</p>
+<p>In both policies the cache lives outside the compiled function, so the compiled step remains a pure function of its arguments. Without padding, every new length is a new signature under <code>jax.jit</code>. This is one reason why serving code pads the cache to a capacity or to a few bucket sizes, at the price of memory and masked arithmetic. Section 7 draws the consequence of these rules for a claim of correctness.</p>
+<h2 id="7-the-challenge-of-correctness">7. The challenge of correctness</h2>
+<p>This section states what a claim of correctness about compiled code must name. A compiled model is correct for a call when the code that runs returns what the program means. Under <code>torch.compile</code> and <code>jax.jit</code>, the framework decides at run time five things on which that claim depends, and Figure F11 marks where each is decided.</p>
+<figure class="article-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 864" role="img" aria-labelledby="p2f11v4-title p2f11v4-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+<title id="p2f11v4-title">Where torch.compile and jax.jit decide the five</title>
+<desc id="p2f11v4-desc">Two lanes, PyTorch with torch.compile on the left and JAX with jax.jit on the right, below the same Python functions f, block and step. Bands from top to bottom are stages, and a gold number marks the stage that decides one of the five. Band 1, the reference, at every call: in PyTorch the caller's tensor dtype, int64 for our integer probe, checked by a tensor guard on each call; in JAX a Python integer becomes int32 on each call, or int64 only when jax_enable_x64 was set first. Band 2, the capture, at the first call: Dynamo runs the bytecode, and f gives two graphs and a break; the JAX tracer runs the body, and f gives an error at the if. Band 3, the graphs: FX graph then ATen graph; jaxpr then StableHLO. Band 4, the condition: guards inferred from what the calls so far read; a signature of dtype, shape and weak type, with no globals. Band 5, the arithmetic: Inductor's C++ with -ffp-contract=off and the bias inside addmm; XLA's fused loops with fused multiply-add allowed, and the matrix product as a kernel of its own or a library call. Band 6, the artifact: .cpp, .so and .py files in a cache directory, named by hashes; an executable in the process, on disk only if a cache directory is configured. Below: at a later call PyTorch guards the arguments and JAX converts them, both check the condition and run the stored kernels; on a miss, PyTorch may capture again and JAX may trace again, as Figures F6 and F7 show.</desc>
+<defs>
+<marker id="p2f11v4-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+<marker id="p2f11v4-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c44a37"/></marker>
+<marker id="p2f11v4-arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#b8860b"/></marker>
+<marker id="p2f11v4-arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4f9d69"/></marker>
+<marker id="p2f11v4-arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1fa8d6"/></marker>
+<marker id="p2f11v4-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#8b6fc0"/></marker>
+<style>
+.p2f11v4k { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
+.p2f11v4h { font-size: 14px; font-weight: 750; letter-spacing: 0.03em; }
+.p2f11v4s { font-size: 12.5px; font-weight: 650; }
+.p2f11v4r { font-size: 12px; opacity: 0.84; }
+.p2f11v4c { font-size: 12px; opacity: 0.84; text-anchor: middle; }
+.p2f11v4m { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; }
+.p2f11v4mc { font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; opacity: 0.85; text-anchor: middle; }
+.p2f11v4e { font-size: 11px; opacity: 0.66; text-anchor: middle; font-style: italic; }
+.p2f11v4ax { font-size: 11px; font-weight: 650; letter-spacing: 0.06em; opacity: 0.7; }
+.p2f11v4leg { font-size: 11.5px; opacity: 0.75; }
+.p2f11v4box { fill: rgba(128,128,128,0.07); stroke-width: 1.3; stroke: currentColor; }
+.p2f11v4sep { stroke-width: 1; opacity: 0.4; }
+.p2f11v4link { stroke: currentColor; stroke-width: 1.4; opacity: 0.62; fill: none; }
+.p2f11v4thin { stroke: currentColor; stroke-width: 1; opacity: 0.35; fill: none; }
+.p2f11v4opt { stroke: currentColor; stroke-width: 1.2; opacity: 0.5; stroke-dasharray: 5 4; fill: none; }
+.p2f11v4red { stroke: #c44a37; stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: 0.9; }
+.p2f11v4redsolid { stroke: #c44a37; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2f11v4gold { stroke: #b8860b; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.p2f11v4goldsolid { stroke: #b8860b; stroke-width: 1.8; fill: none; }
+.p2f11v4green { stroke: #4f9d69; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2f11v4blue { stroke: #1fa8d6; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2f11v4bluefat { stroke: #1fa8d6; stroke-width: 5; fill: none; opacity: 0.28; stroke-linecap: round; }
+.p2f11v4purple { stroke: #8b6fc0; stroke-width: 1.5; fill: none; opacity: 0.9; }
+.p2f11v4node { fill: rgba(128,128,128,0.10); stroke: currentColor; stroke-width: 1.2; }
+.p2f11v4dot { fill: currentColor; opacity: 0.75; }
+.p2f11v4k { font-size: 12.46px; }
+.p2f11v4h { font-size: 15.17px; }
+.p2f11v4s { font-size: 13.54px; }
+.p2f11v4r { font-size: 13.00px; }
+.p2f11v4c { font-size: 13.00px; }
+.p2f11v4m { font-size: 11.92px; }
+.p2f11v4mc { font-size: 11.92px; }
+.p2f11v4e { font-size: 11.92px; }
+.p2f11v4ax { font-size: 11.92px; }
+.p2f11v4leg { font-size: 12.46px; }
+</style>
+</defs>
+<text class="p2f11v4k" x="320.0" y="24.0" xml:space="preserve">WHERE THE FIVE ARE DECIDED</text>
+<rect class="p2f11v4node" x="190.0" y="39.0" width="300.0" height="46" rx="5"/>
+<text class="p2f11v4c" x="340.0" y="58.0" xml:space="preserve">the same Python in both stacks</text>
+<text class="p2f11v4mc" x="340.0" y="75.0" xml:space="preserve">f, block, step</text>
+<path class="p2f11v4link" d="M270.0,86.0 L200.0,102.0" marker-end="url(#p2f11v4-arrow)"/>
+<path class="p2f11v4link" d="M410.0,86.0 L480.0,102.0" marker-end="url(#p2f11v4-arrow)"/>
+<text class="p2f11v4e" x="340.0" y="104.0" xml:space="preserve">each call</text>
+<text class="p2f11v4h" x="176.0" y="118.0" style="text-anchor:middle" fill="#1fa8d6" xml:space="preserve">PYTORCH, torch.compile</text>
+<text class="p2f11v4h" x="504.0" y="118.0" style="text-anchor:middle" fill="#8b6fc0" xml:space="preserve">JAX, jax.jit</text>
+<rect x="14" y="126" width="612" height="110" rx="6" fill="rgba(128,128,128,0.05)" stroke="currentColor" stroke-width="1.3" stroke-opacity="0.45"/>
+<circle cx="239.0" cy="143.0" r="9.5" fill="#b8860b"/>
+<text class="p2f11v4s" x="239.0" y="148.0" style="text-anchor:middle" fill="#ffffff" xml:space="preserve">1</text>
+<text class="p2f11v4h" x="253.5" y="148.0" fill="#b8860b" xml:space="preserve">THE REFERENCE</text>
+<text class="p2f11v4e" x="396.9" y="148.0" style="text-anchor:start" xml:space="preserve">each call</text>
+<rect class="p2f11v4node" x="56.0" y="160.5" width="240.0" height="63" rx="5" style="stroke:#1fa8d6;stroke-width:1.8"/>
+<text class="p2f11v4c" x="176.0" y="179.5" xml:space="preserve">the caller's tensor dtype:</text>
+<text class="p2f11v4c" x="176.0" y="196.5" xml:space="preserve">int64 for our integer probe;</text>
+<text class="p2f11v4c" x="176.0" y="213.5" xml:space="preserve">a guard checks it each call</text>
+<rect class="p2f11v4node" x="384.0" y="160.5" width="240.0" height="63" rx="5" style="stroke:#8b6fc0;stroke-width:1.8"/>
+<text class="p2f11v4c" x="504.0" y="179.5" xml:space="preserve">a Python integer becomes</text>
+<text class="p2f11v4c" x="504.0" y="196.5" xml:space="preserve">int32, or int64 only with</text>
+<text class="p2f11v4c" x="504.0" y="213.5" xml:space="preserve">jax_enable_x64 set first</text>
+<path class="p2f11v4link" d="M176.0,124.0 L176.0,158.5" marker-end="url(#p2f11v4-arrow)"/>
+<path class="p2f11v4link" d="M504.0,124.0 L504.0,158.5" marker-end="url(#p2f11v4-arrow)"/>
+<rect x="14" y="262" width="612" height="94" rx="6" fill="rgba(128,128,128,0.05)" stroke="currentColor" stroke-width="1.3" stroke-opacity="0.45"/>
+<circle cx="246.7" cy="279.0" r="9.5" fill="#b8860b"/>
+<text class="p2f11v4s" x="246.7" y="284.0" style="text-anchor:middle" fill="#ffffff" xml:space="preserve">2</text>
+<text class="p2f11v4h" x="261.2" y="284.0" fill="#b8860b" xml:space="preserve">THE CAPTURE</text>
+<text class="p2f11v4e" x="383.2" y="284.0" style="text-anchor:start" xml:space="preserve">first call</text>
+<rect class="p2f11v4node" x="56.0" y="301.0" width="240.0" height="46" rx="5" style="stroke:#1fa8d6;stroke-width:1.8"/>
+<text class="p2f11v4c" x="176.0" y="320.0" xml:space="preserve">Dynamo runs the bytecode;</text>
+<text class="p2f11v4c" x="176.0" y="337.0" xml:space="preserve">f: two graphs and a break</text>
+<rect class="p2f11v4node" x="384.0" y="301.0" width="240.0" height="46" rx="5" style="stroke:#8b6fc0;stroke-width:1.8"/>
+<text class="p2f11v4c" x="504.0" y="320.0" xml:space="preserve">the tracer runs the body;</text>
+<text class="p2f11v4c" x="504.0" y="337.0" xml:space="preserve">f: an error at the if</text>
+<path class="p2f11v4link" d="M176.0,223.5 L176.0,299.0" marker-end="url(#p2f11v4-arrow)"/>
+<path class="p2f11v4link" d="M504.0,223.5 L504.0,299.0" marker-end="url(#p2f11v4-arrow)"/>
+<rect x="14" y="368" width="612" height="74" rx="6" fill="rgba(128,128,128,0.05)" stroke="currentColor" stroke-width="1.3" stroke-opacity="0.45"/>
+<text class="p2f11v4h" x="340.0" y="390.0" style="text-anchor:middle" xml:space="preserve">THE GRAPHS</text>
+<rect class="p2f11v4node" x="56.0" y="403.5" width="240.0" height="29" rx="5" style="stroke:#1fa8d6;stroke-width:1.8"/>
+<text class="p2f11v4c" x="176.0" y="422.5" xml:space="preserve">FX graph, then ATen graph</text>
+<rect class="p2f11v4node" x="384.0" y="403.5" width="240.0" height="29" rx="5" style="stroke:#8b6fc0;stroke-width:1.8"/>
+<text class="p2f11v4c" x="504.0" y="422.5" xml:space="preserve">jaxpr, then StableHLO</text>
+<path class="p2f11v4link" d="M176.0,347.0 L176.0,401.5" marker-end="url(#p2f11v4-arrow)"/>
+<path class="p2f11v4link" d="M504.0,347.0 L504.0,401.5" marker-end="url(#p2f11v4-arrow)"/>
+<rect x="14" y="454" width="612" height="94" rx="6" fill="rgba(128,128,128,0.05)" stroke="currentColor" stroke-width="1.3" stroke-opacity="0.45"/>
+<circle cx="209.3" cy="471.0" r="9.5" fill="#b8860b"/>
+<text class="p2f11v4s" x="209.3" y="476.0" style="text-anchor:middle" fill="#ffffff" xml:space="preserve">3</text>
+<text class="p2f11v4h" x="223.8" y="476.0" fill="#b8860b" xml:space="preserve">THE CONDITION</text>
+<text class="p2f11v4e" x="355.1" y="476.0" style="text-anchor:start" xml:space="preserve">stored with the entry</text>
+<rect class="p2f11v4node" x="56.0" y="493.0" width="240.0" height="46" rx="5" style="stroke:#1fa8d6;stroke-width:1.8"/>
+<text class="p2f11v4c" x="176.0" y="512.0" xml:space="preserve">guards inferred from what</text>
+<text class="p2f11v4c" x="176.0" y="529.0" xml:space="preserve">the calls so far read</text>
+<rect class="p2f11v4node" x="384.0" y="493.0" width="240.0" height="46" rx="5" style="stroke:#8b6fc0;stroke-width:1.8"/>
+<text class="p2f11v4c" x="504.0" y="512.0" xml:space="preserve">a signature: dtype, shape,</text>
+<text class="p2f11v4c" x="504.0" y="529.0" xml:space="preserve">weak type; no globals</text>
+<path class="p2f11v4link" d="M176.0,432.5 L176.0,491.0" marker-end="url(#p2f11v4-arrow)"/>
+<path class="p2f11v4link" d="M504.0,432.5 L504.0,491.0" marker-end="url(#p2f11v4-arrow)"/>
+<rect x="14" y="560" width="612" height="94" rx="6" fill="rgba(128,128,128,0.05)" stroke="currentColor" stroke-width="1.3" stroke-opacity="0.45"/>
+<circle cx="222.3" cy="577.0" r="9.5" fill="#b8860b"/>
+<text class="p2f11v4s" x="222.3" y="582.0" style="text-anchor:middle" fill="#ffffff" xml:space="preserve">4</text>
+<text class="p2f11v4h" x="236.8" y="582.0" fill="#b8860b" xml:space="preserve">THE ARITHMETIC</text>
+<text class="p2f11v4e" x="377.8" y="582.0" style="text-anchor:start" xml:space="preserve">code generation</text>
+<rect class="p2f11v4node" x="56.0" y="599.0" width="240.0" height="46" rx="5" style="stroke:#1fa8d6;stroke-width:1.8"/>
+<text class="p2f11v4c" x="176.0" y="618.0" xml:space="preserve">C++ with -ffp-contract=off;</text>
+<text class="p2f11v4c" x="176.0" y="635.0" xml:space="preserve">the bias inside addmm</text>
+<rect class="p2f11v4node" x="384.0" y="599.0" width="240.0" height="46" rx="5" style="stroke:#8b6fc0;stroke-width:1.8"/>
+<text class="p2f11v4c" x="504.0" y="618.0" xml:space="preserve">fused loops, FMA allowed;</text>
+<text class="p2f11v4c" x="504.0" y="635.0" xml:space="preserve">dot: its own kernel or a library</text>
+<path class="p2f11v4link" d="M176.0,539.0 L176.0,597.0" marker-end="url(#p2f11v4-arrow)"/>
+<path class="p2f11v4link" d="M504.0,539.0 L504.0,597.0" marker-end="url(#p2f11v4-arrow)"/>
+<rect x="14" y="666" width="612" height="94" rx="6" fill="rgba(128,128,128,0.05)" stroke="currentColor" stroke-width="1.3" stroke-opacity="0.45"/>
+<circle cx="232.0" cy="683.0" r="9.5" fill="#b8860b"/>
+<text class="p2f11v4s" x="232.0" y="688.0" style="text-anchor:middle" fill="#ffffff" xml:space="preserve">5</text>
+<text class="p2f11v4h" x="246.5" y="688.0" fill="#b8860b" xml:space="preserve">THE ARTIFACT</text>
+<text class="p2f11v4e" x="368.2" y="688.0" style="text-anchor:start" xml:space="preserve">code generation</text>
+<rect class="p2f11v4node" x="56.0" y="705.0" width="240.0" height="46" rx="5" style="stroke:#1fa8d6;stroke-width:1.8"/>
+<text class="p2f11v4c" x="176.0" y="724.0" xml:space="preserve">.cpp, .so and .py files in</text>
+<text class="p2f11v4c" x="176.0" y="741.0" xml:space="preserve">a cache directory, by hash</text>
+<rect class="p2f11v4node" x="384.0" y="705.0" width="240.0" height="46" rx="5" style="stroke:#8b6fc0;stroke-width:1.8"/>
+<text class="p2f11v4c" x="504.0" y="724.0" xml:space="preserve">an executable in the process;</text>
+<text class="p2f11v4c" x="504.0" y="741.0" xml:space="preserve">on disk only if configured</text>
+<path class="p2f11v4link" d="M176.0,645.0 L176.0,703.0" marker-end="url(#p2f11v4-arrow)"/>
+<path class="p2f11v4link" d="M504.0,645.0 L504.0,703.0" marker-end="url(#p2f11v4-arrow)"/>
+<text class="p2f11v4c" x="340.0" y="786.0" xml:space="preserve">A later call is guarded (PyTorch) or converted (JAX) (1),</text>
+<text class="p2f11v4c" x="340.0" y="806.0" xml:space="preserve">checks the condition (3) and runs the stored kernels;</text>
+<text class="p2f11v4c" x="340.0" y="826.0" xml:space="preserve">on a miss, PyTorch may capture again and JAX may trace again (F6, F7).</text>
+<rect x="150.0" y="841" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#1fa8d6" stroke-width="1.7"/>
+<text class="p2f11v4leg" x="178.0" y="850.0" xml:space="preserve">PyTorch</text>
+<rect x="247.5" y="841" width="22" height="11" rx="2.5" fill="rgba(128,128,128,0.10)" stroke="#8b6fc0" stroke-width="1.7"/>
+<text class="p2f11v4leg" x="275.5" y="850.0" xml:space="preserve">JAX</text>
+<circle cx="322" cy="846" r="7" fill="#b8860b"/>
+<text class="p2f11v4leg" x="336.0" y="850.0" xml:space="preserve">the stage that decides one of the five</text>
+</svg>
+<figcaption><strong>F11</strong> Where torch.compile (left) and jax.jit (right) decide the five on the default path. The caller&#x27;s inputs and a global flag fix the reference at each call, tracing the first call fixes the capture, the entry stores the condition, and code generation fixes the arithmetic and the artifact.</figcaption>
+</figure>
+<p><strong>The reference.</strong> Part 1's query treats the argument of f as a mathematical integer, as plain Python does. In PyTorch, <code>torch.tensor</code> made the integer int64, and eager, compiled and <code>torch.cond</code> all returned -9223372036854775806 for <code>2**62</code> without a warning, and -2147483646 for <code>2**30</code> as an int32 tensor. We read that JAX converts a Python integer argument to int32 unless <code>jax_enable_x64</code> was set first. The <code>lax.cond</code> version of f returned -2147483646 for <code>2**30</code>, refused <code>2**62</code> with an <code>OverflowError</code> and, with x64, returned the int64 results of PyTorch. The dtype of the caller's input and a global flag, and not a line of f, therefore set the arithmetic that f means.</p>
+<p><strong>The capture.</strong> The first calls decide which graphs exist. The compiled f is the two graphs and the break of Section 1, and it was still two graphs after a call with -1. A claim about it must therefore cover two graphs and the Python between them, which no graph holds.</p>
+<p><strong>The condition.</strong> Guards record what the calls so far happened to be (Section 3), and JAX leaves purity to the programmer (Section 4). A fact of the first call can also go unchecked. The function <code>shift</code> writes twice its second argument into its first. We compiled it on two separate buffers and then called it, eager and compiled, on two views of one buffer of 20 numbers, with <code>a</code> starting four elements after <code>b</code>:</p>
+<div class="essay-code"><pre><code class="language-python">def shift(a, b):
+    a.copy_(b * 2)
+...
+fast(torch.zeros(16), torch.arange(16.0))
+e, c = torch.arange(20.0), torch.arange(20.0)
+shift(e[4:20], e[0:16])
+fast(c[4:20], c[0:16])
+</code></pre></div>
+<p>The compiled call passed the guards and nothing was captured again, yet 12 of the 20 numbers differ from eager. On this CPU the generated kernel doubles four numbers of <code>b</code> at a time into <code>a</code>. From its second group on, it therefore reads numbers that it has already written, whereas eager finished <code>b * 2</code> first. In the source we read, the tensor guard compares sizes and strides but not the storage offset, and the aliasing guard compares only object identity. We also read that a guard on overlapping memory is installed only when the arguments of the first call already share storage, one of them is written and the shapes are dynamic.</p>
+<p>In a new process with static shapes, a first call on the views was right, but a later call on separate buffers passed every guard and stopped with <code>AssertionError: expected size 16==20</code>. With <code>dynamic=True</code>, the later call failed a guard and was captured again.</p>
+<p><strong>The arithmetic.</strong> We compared compiled output with op-by-op output on random float32 inputs, value by value and against float64 (Method note). For JAX, op by op means <code>jax.disable_jit()</code>, which, we read, still compiles each primitive alone. Eager and compiled PyTorch differ in 31,325 of 65,536 outputs of <code>block</code> and in 3,930 of 4,096 outputs of <code>step</code>. The op-by-op and <code>jit</code> results of JAX differ in none of <code>block</code> and in 2,543 of <code>step</code>. The largest gap was about 5.7e-6, and the largest error against float64 about 5.5e-6, so neither side is the reference.</p>
+<p>We traced the differences of <code>block</code> in PyTorch and of <code>step</code> in JAX to one choice each. Inductor puts the bias inside the library's product (<code>addmm</code>, Section 5), and eager <code>relu(addmm(b, x, w))</code> matched the compiled <code>block</code> in every output. Under <code>jit</code>, the XLA kernel that scales the scores and adds the mask holds 32 fused multiply-add (FMA) instructions. An FMA rounds once where a multiply and an add round twice, and we read that XLA's CPU compiler always allows the fusion. Rounding the scale and the mask once in an otherwise op-by-op <code>step</code> reproduced <code>jit</code> in every output, so the FMA accounts for all 2,543 differences on these inputs.</p>
+<p>Inductor chooses the opposite: its recorded compile command sets <code>-ffp-contract=off</code>, a configuration default, and its compiled libraries hold no FMA. PyTorch's own accuracy check, a debugging aid, compares compiled and eager results against float64 with a tolerance, 1e-3 by default. The statement "compiled equals eager" thus failed as an exact equality in PyTorch for both programs and in JAX for <code>step</code>. A claim that holds must therefore name a tolerance or the rounding that the compiler chose.</p>
+<p><strong>The artifact.</strong> By default, the code that a verifier could check exists only after the first call, whereas <code>jax.jit(block).lower(...).compile()</code> built an executable before any call. After the probe, Inductor's cache held 105 files from ten compiled graphs, named by hashes. We read that the hash of a C++ source covers its text and compile command. The key of an FX graph covers the graph, the input types with the storage offset zeroed, the torch version, the system and the configuration.</p>
+<p>The cache therefore joins the artifact to the condition: by inference from the next run, its keys do not record which inputs share storage. In a new process whose cache a call on separate buffers had warmed, a first call on the views again differed from eager in 12 of 20 numbers. With the AOTAutograd cache off, it was right. A first call can thus be wrong because of what an earlier process compiled.</p>
+<p>Without a persistent cache, JAX wrote nothing under the run directory. With a cache directory, <code>block</code> on the fixture compiled in 0.01 s, fell under the default threshold of one second and was not written.</p>
+<p>As f, <code>block</code> and <code>step</code> are written here, none of the five is fixed by the text of the program. Dynamic Python decides the capture, the caller's dtypes and a global flag the reference, the calls so far the condition, and run-time code generation the arithmetic and the artifact. Each stage nevertheless has a defined meaning: the FX graph, the ATen graph, the jaxpr, the StableHLO module and the generated kernel. We can therefore check a compiled model stage by stage. Agreement of two neighbouring stages on the fixture is a test, and agreement on every input that the condition admits is what a proof establishes.</p>
+<p>Both frameworks also offer declared routes that fix some of the five before a call: the conditional operators fix the capture (Section 1), and <code>jax.export</code> fixes the condition (Section 4). PyTorch's <code>torch.export</code> refused the branch of f and recorded a declared minimum of 2 rows as <code>VR[2, int_oo]</code>. Its exported module still ran a 1-row call, which its input check admits by design, as we read, and which <code>jax.export</code> refused. AOTInductor, which we did not run, compiles an exported program ahead of time. Each route is opt-in and partial, whereas the defaults infer all five. Table 4 collects the defaults, and each later part answers the five for its stacks.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>The five</th>
+<th>What it asks</th>
+<th>PyTorch, <code>torch.compile</code></th>
+<th>JAX, <code>jax.jit</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The reference</td>
+<td>which arithmetic f means</td>
+<td>the input's dtype, guarded at each call: on an int64 tensor <code>f(2**62)</code> wraps to -9223372036854775806</td>
+<td>for a Python integer, int32: <code>f_cond(2**30)</code> wraps to -2147483646, <code>f_cond(2**62)</code> is refused; int64 with x64</td>
+</tr>
+<tr>
+<td>The capture</td>
+<td>which graphs exist</td>
+<td>f: 2 graphs and a break, still 2 after both sides ran</td>
+<td>an error at the <code>if</code>; one graph with <code>lax.cond</code></td>
+</tr>
+<tr>
+<td>The condition</td>
+<td>which calls may reuse an entry</td>
+<td>guards from the calls so far; overlapping views passed, 12 of 20 differ</td>
+<td>a signature; purity is the programmer's obligation, not checked here: the <code>SCALE</code> run still used 2</td>
+</tr>
+<tr>
+<td>The arithmetic</td>
+<td>what the kernels compute</td>
+<td>31,325 of 65,536 (<code>block</code>) and 3,930 of 4,096 (<code>step</code>) differ from eager; no FMA in generated code</td>
+<td>0 of 65,536 (<code>block</code>) and 2,543 of 4,096 (<code>step</code>) differ between op by op and <code>jit</code>; FMA under <code>jit</code></td>
+</tr>
+<tr>
+<td>The artifact</td>
+<td>what code exists, and when</td>
+<td>105 files after the probe's ten compiled graphs, named by hashes</td>
+<td>in the process; on disk only with a cache directory and, by default, a compile of 1 s or more</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8-next-in-the-series">8. Next in the series</h2>
+<p>Parts 3 and 4 examine what changes when declaration is the default path: Part 3 for Mojo and MAX, through the Python graph API of MAX with Mojo kernels, and Part 4 for Rust. Part 5 writes the five as the premises of one statement and checks it for one output element of a <code>block</code> kernel written by hand. The titles are tentative:</p>
+<ul>
+<li><strong>Part 3: Mojo and MAX: Dialects, Kernels and the Runtime.</strong></li>
+<li><strong>Part 4: Rust: Candle, Burn and cuTile-rs.</strong></li>
+<li><strong>Part 5: Performance and Formal Verification of Kernels.</strong></li>
+</ul>
+<h2 id="9-complete-programs">9. Complete programs</h2>
+<p>These are the two hello-world programs of Section 1 in full, and Table 1 collects what they printed. Each runs after <code>pip install torch</code> or <code>pip install jax</code>, and <code>torch.compile</code> needs a C++ compiler (on a Mac, Xcode's command line tools). The PyTorch program:</p>
+<div class="essay-code"><pre><code class="language-python"># Part 1's two programs in PyTorch: f, the software engineer's, and block, the AI engineer's.
+import torch
+
+
+def g(v):
+    return v * 2
+
+
+def f(a):
+    x = a + 1
+    if x &gt; 2:
+        y = g(x)
+    else:
+        y = 0
+    return y
+
+
+def block(x, w, b):
+    return torch.relu(x @ w + b)
+
+
+x = torch.tensor([[1., -2., 3.], [0., 2., -1.]])
+w = torch.tensor([[1., -1.], [2., 0.], [-1., 2.]])
+b = torch.tensor([1., -1.])
+
+print(&quot;eager f:&quot;, f(torch.tensor(5)), f(torch.tensor(-1)))
+print(&quot;eager block:&quot;, block(x, w, b).tolist())
+cf, cblock = torch.compile(f), torch.compile(block)
+print(&quot;compiled f:&quot;, cf(torch.tensor(5)), cf(torch.tensor(-1)))
+print(&quot;compiled block:&quot;, cblock(x, w, b).tolist())
+
+for name, fn, args in [(&quot;f&quot;, f, (torch.tensor(5),)), (&quot;block&quot;, block, (x, w, b))]:
+    e = torch._dynamo.explain(fn)(*args)
+    print(f&quot;{name}: graphs {e.graph_count}, graph breaks {e.graph_break_count}&quot;)
+
+
+def f_cond(a):
+    x = a + 1
+    return torch.cond(x &gt; 2, g, lambda v: torch.zeros_like(v), (x,))
+
+
+one = torch.compile(f_cond, fullgraph=True)
+print(&quot;f with torch.cond, one graph:&quot;, one(torch.tensor(5)), one(torch.tensor(-1)))
+</code></pre></div>
+<p>The JAX program:</p>
+<div class="essay-code"><pre><code class="language-python"># Part 1's two programs in JAX: f, the software engineer's, and block, the AI engineer's.
+import jax
+import jax.numpy as jnp
+
+
+def g(v):
+    return v * 2
+
+
+def f(a):
+    x = a + 1
+    if x &gt; 2:
+        y = g(x)
+    else:
+        y = 0
+    return y
+
+
+def block(x, w, b):
+    return jnp.maximum(x @ w + b, 0)
+
+
+x = jnp.array([[1., -2., 3.], [0., 2., -1.]])
+w = jnp.array([[1., -1.], [2., 0.], [-1., 2.]])
+b = jnp.array([1., -1.])
+
+print(&quot;python f:&quot;, f(5), f(-1))
+print(&quot;jit block:&quot;, jax.jit(block)(x, w, b).tolist())
+print(jax.make_jaxpr(block)(x, w, b))
+try:
+    jax.jit(f)(5)
+except jax.errors.TracerBoolConversionError as err:
+    print(&quot;jit f:&quot;, type(err).__name__)
+
+
+def f_cond(a):
+    x = a + 1
+    return jax.lax.cond(x &gt; 2, g, jnp.zeros_like, x)
+
+
+print(&quot;jit f with lax.cond:&quot;, jax.jit(f_cond)(5), jax.jit(f_cond)(-1))
+print(&quot;jit f with lax.cond at 2**30:&quot;, jax.jit(f_cond)(2**30))
+print(jax.make_jaxpr(f_cond)(5))
+</code></pre></div>
+<section class="references">
+<h2 id="references">References</h2>
+<ol start="1">
+<li>Jason Ansel et al., <em>PyTorch 2: Faster Machine Learning Through Dynamic Python Bytecode Transformation and Graph Compilation</em>, ASPLOS 2024. <a href="https://doi.org/10.1145/3620665.3640366" target="_blank" rel="noreferrer">doi.org/10.1145/3620665.3640366</a></li>
+<li>Adam Paszke et al., <em>PyTorch: An Imperative Style, High-Performance Deep Learning Library</em>, NeurIPS 2019. <a href="https://arxiv.org/abs/1912.01703" target="_blank" rel="noreferrer">arxiv.org/abs/1912.01703</a></li>
+<li>PyTorch, <em>torch.compiler</em> documentation and <a href="https://docs.pytorch.org/docs/2.15/user_guide/torch_compiler/torch.compiler_dynamo_deepdive.html" target="_blank" rel="noreferrer"><em>Dynamo Deep-Dive</em></a>, <a href="https://docs.pytorch.org/docs/stable/torch.compiler.html" target="_blank" rel="noreferrer">docs.pytorch.org/docs/stable/torch.compiler.html</a>; <a href="https://docs.pytorch.org/docs/stable/generated/torch.cond.html" target="_blank" rel="noreferrer"><em>torch.cond</em></a></li>
+<li>PyTorch source at the revision read: guards, <a href="https://github.com/pytorch/pytorch/blob/4d2bd99cd03cda454d98ff8c060c1353743c266f/torch/_dynamo/guards.py" target="_blank" rel="noreferrer">torch/_dynamo/guards.py</a>; limits, <a href="https://github.com/pytorch/pytorch/blob/4d2bd99cd03cda454d98ff8c060c1353743c266f/torch/_dynamo/config.py" target="_blank" rel="noreferrer">torch/_dynamo/config.py</a>; the addmm rewrite, <a href="https://github.com/pytorch/pytorch/blob/4d2bd99cd03cda454d98ff8c060c1353743c266f/torch/_inductor/fx_passes/post_grad.py" target="_blank" rel="noreferrer">torch/_inductor/fx_passes/post_grad.py</a>; the fusion check, <a href="https://github.com/pytorch/pytorch/blob/4d2bd99cd03cda454d98ff8c060c1353743c266f/torch/_inductor/scheduler.py#L9948-L9954" target="_blank" rel="noreferrer">scheduler.py#L9948-L9954</a>; the C++ flags, <a href="https://github.com/pytorch/pytorch/blob/4d2bd99cd03cda454d98ff8c060c1353743c266f/torch/_inductor/cpp_builder.py#L1015-L1044" target="_blank" rel="noreferrer">cpp_builder.py#L1015-L1044</a>; the hash of a C++ source, <a href="https://github.com/pytorch/pytorch/blob/4d2bd99cd03cda454d98ff8c060c1353743c266f/torch/_inductor/codecache.py#L4054-L4067" target="_blank" rel="noreferrer">codecache.py#L4054-L4067</a>; the overlap guard, <a href="https://github.com/pytorch/pytorch/blob/4d2bd99cd03cda454d98ff8c060c1353743c266f/torch/_functorch/_aot_autograd/runtime_wrappers.py#L2259-L2290" target="_blank" rel="noreferrer">runtime_wrappers.py#L2259-L2290</a> and <a href="https://github.com/pytorch/pytorch/blob/4d2bd99cd03cda454d98ff8c060c1353743c266f/torch/_functorch/_aot_autograd/input_output_analysis.py#L390-L413" target="_blank" rel="noreferrer">input_output_analysis.py#L390-L413</a>; the missing storage offset, <a href="https://github.com/pytorch/pytorch/blob/4d2bd99cd03cda454d98ff8c060c1353743c266f/torch/_dynamo/guards.py#L3771" target="_blank" rel="noreferrer">guards.py#L3771</a>; the offset zeroed in the cache key, <a href="https://github.com/pytorch/pytorch/blob/4d2bd99cd03cda454d98ff8c060c1353743c266f/torch/_inductor/codecache.py#L667-L676" target="_blank" rel="noreferrer">codecache.py#L667-L676</a>; the accuracy check, <a href="https://github.com/pytorch/pytorch/blob/4d2bd99cd03cda454d98ff8c060c1353743c266f/torch/_dynamo/debug_utils.py#L631-L682" target="_blank" rel="noreferrer">debug_utils.py#L631-L682</a> and <a href="https://github.com/pytorch/pytorch/blob/4d2bd99cd03cda454d98ff8c060c1353743c266f/torch/_dynamo/config.py#L356" target="_blank" rel="noreferrer">config.py#L356</a>; the contraction switch, <a href="https://github.com/pytorch/pytorch/blob/4d2bd99cd03cda454d98ff8c060c1353743c266f/torch/_inductor/config.py#L1924-L1929" target="_blank" rel="noreferrer">_inductor/config.py#L1924-L1929</a>; AOTInductor, <a href="https://github.com/pytorch/pytorch/blob/4d2bd99cd03cda454d98ff8c060c1353743c266f/docs/source/user_guide/torch_compiler/torch.compiler_aot_inductor.md" target="_blank" rel="noreferrer">torch.compiler_aot_inductor.md</a>; the input check of an exported module, <a href="https://github.com/pytorch/pytorch/blob/4d2bd99cd03cda454d98ff8c060c1353743c266f/torch/_export/utils.py#L420-L432" target="_blank" rel="noreferrer">_export/utils.py#L420-L432</a></li>
+<li>Roy Frostig, Matthew James Johnson and Chris Leary, <em>Compiling machine learning programs via high-level tracing</em>, SysML 2018. <a href="https://mlsys.org/Conferences/doc/2018/146.pdf" target="_blank" rel="noreferrer">mlsys.org/Conferences/doc/2018/146.pdf</a></li>
+<li>JAX, <a href="https://docs.jax.dev/en/latest/jit-compilation.html" target="_blank" rel="noreferrer"><em>Just-in-time compilation</em></a> and <a href="https://docs.jax.dev/en/latest/control-flow.html" target="_blank" rel="noreferrer"><em>Control flow and logical operators with JIT</em></a>.</li>
+<li>JAX source at the revision read: the call signature, <a href="https://github.com/jax-ml/jax/blob/adb0562417371429beddf7d575a0753dc957de19/jaxlib/jax_jit.h" target="_blank" rel="noreferrer">jaxlib/jax_jit.h</a> and <a href="https://github.com/jax-ml/jax/blob/adb0562417371429beddf7d575a0753dc957de19/jaxlib/py_values.h" target="_blank" rel="noreferrer">jaxlib/py_values.h</a>; the miss path, <a href="https://github.com/jax-ml/jax/blob/adb0562417371429beddf7d575a0753dc957de19/jax/_src/pjit.py" target="_blank" rel="noreferrer">jax/_src/pjit.py</a>; op by op, <a href="https://github.com/jax-ml/jax/blob/adb0562417371429beddf7d575a0753dc957de19/jax/_src/dispatch.py#L81-L107" target="_blank" rel="noreferrer">dispatch.py#L81-L107</a>; an integer argument, <a href="https://github.com/jax-ml/jax/blob/adb0562417371429beddf7d575a0753dc957de19/jaxlib/py_values.cc#L924-L931" target="_blank" rel="noreferrer">jaxlib/py_values.cc#L924-L931</a> and <a href="https://github.com/jax-ml/jax/blob/adb0562417371429beddf7d575a0753dc957de19/jax/_src/pjit.py#L650-L665" target="_blank" rel="noreferrer">pjit.py#L650-L665</a>; the persistent cache, <a href="https://github.com/jax-ml/jax/blob/adb0562417371429beddf7d575a0753dc957de19/jax/_src/compilation_cache.py#L248-L251" target="_blank" rel="noreferrer">compilation_cache.py#L248-L251</a> and <a href="https://github.com/jax-ml/jax/blob/adb0562417371429beddf7d575a0753dc957de19/jax/_src/compiler.py#L844-L851" target="_blank" rel="noreferrer">compiler.py#L844-L851</a></li>
+<li>OpenXLA, <em>XLA</em> and the <a href="https://github.com/openxla/stablehlo/blob/main/docs/spec.md" target="_blank" rel="noreferrer"><em>StableHLO</em> specification</a>. <a href="https://github.com/openxla/xla" target="_blank" rel="noreferrer">github.com/openxla/xla</a>, <a href="https://github.com/openxla/stablehlo" target="_blank" rel="noreferrer">github.com/openxla/stablehlo</a>; fused multiply-add on the CPU, <a href="https://github.com/openxla/xla/blob/6c5e7717f9af43bb5256d667c9e910be450345ae/xla/service/cpu/cpu_aot_loader.cc#L49-L55" target="_blank" rel="noreferrer">xla/service/cpu/cpu_aot_loader.cc#L49-L55</a></li>
+<li>Part 1 of this series, <a href="/blog/graphs/programs-as-graphs/"><em>Programs as Graphs</em></a>.</li>
+<li>Method. Every run used an Apple M1 Pro laptop, macOS, CPU only, with Python 3.12.3, torch 2.15.0, jax and jaxlib 0.12.0.1 and numpy 2.5.4. The fixture's outputs were checked against a NumPy reference, exactly for <code>block</code> and within relative and absolute tolerances of 1e-5 for <code>step</code>. Counts are Dynamo captures and traces of the Python body, not machine-code compilations. A sentence that says "we ran" is about the installed packages, and one that says "we read" is about the source linked in references 4, 7 and 8. Section 7's probes draw float32 inputs from NumPy's normal generator with seed 0. <code>block</code> multiplies 256 rows of 512 by a 512 by 256 matrix, and <code>step</code> has 16 rows and 128 cache slots, 100 of them open. The float64 reference is the same program in float64, in PyTorch for PyTorch and in NumPy for JAX, and JAX's op-by-op results ran under <code>jax.disable_jit()</code>. Two outputs count as different when they are unequal as float32 numbers, so the two zeros count as equal.</li>
+</ol>
+</section>
+      </div></div>
+    </article></main>
+    <footer class="site-footer"><span>Shakthi Bachala</span><span>Graphs, Graph Compilers and the Verification of High-Performance Kernels · Part 2</span><span>2026</span></footer>
+  </div>
+  <script>
+    (function () {
+      var heads = [].slice.call(document.querySelectorAll(".article-body h2[id]"));
+      var links = [].slice.call(document.querySelectorAll(".article-rail ol a"));
+      if (!heads.length) { return; }
+      function current() {
+        var y = window.scrollY + 140, i = -1;
+        heads.forEach(function (h, k) { if (h.getBoundingClientRect().top + window.scrollY <= y) { i = k; } });
+        return i;
+      }
+      function mark() {
+        var i = current();
+        links.forEach(function (a, k) { if (k === i) { a.setAttribute("aria-current", "true"); } else { a.removeAttribute("aria-current"); } });
+      }
+      [].slice.call(document.querySelectorAll("[data-rail-move]")).forEach(function (button) {
+        button.addEventListener("click", function () {
+          var i = current() + parseInt(button.getAttribute("data-rail-move"), 10);
+          if (i < 0) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+          if (i >= heads.length) { i = heads.length - 1; }
+          heads[i].scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+      window.addEventListener("scroll", mark, { passive: true });
+      mark();
+    })();
+  </script>
+  <script src="/theme.js?v=20260828a" defer></script>
+</body>
+</html>
