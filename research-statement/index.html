@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Research statement by Shakthi Bachala: just-in-time abstractions for software, developed through hybrid program analysis from Jitana and ReHAna to VerifydOS.">
+  <meta name="description" content="Research statement by Shakthi Bachala: just-in-time abstractions for software, developed through hybrid program analysis from Jitana and ReHAna to Verifyd-OS.">
   <meta property="og:title" content="Research Statement - Shakthi Bachala">
   <meta property="og:description" content="Just-in-time abstractions for software: program representations constructed and refined incrementally as analysis requires them.">
   <title>Research Statement - Shakthi Bachala</title>
@@ -45,7 +45,7 @@
           <div class="hero-copy">
             <div class="article-meta">
               <span>Research Statement</span>
-              <span>Updated Nov 29, 2026</span>
+              <span>Updated Dec 7, 2026</span>
             </div>
             <h1>Just-in-Time Abstractions for Software Using Hybrid Program Analysis</h1>
           </div>
@@ -58,7 +58,7 @@
               <ol>
                 <li><a href="#abstract">Abstract</a></li>
                 <li><a href="#lineage">Jitana and ReHAna</a></li>
-                <li><a href="#verifydos">VerifydOS</a></li>
+                <li><a href="#verifydos">Verifyd-OS</a></li>
                 <li><a href="#publications">Publications</a></li>
               </ol>
             </nav>
@@ -190,70 +190,107 @@
 
             <section id="verifydos">
               <span id="jitac"></span>
-              <h2>VerifydOS: Verifyd Just-in-Time Abstractions for Code</h2>
+              <h2>Verifyd-OS: Verifyd Just-in-Time Abstractions for Code</h2>
               <p>A just-in-time abstraction represents only the part of a program that an analysis has reached, and it is refined as the program loads, generates or changes code, while the results already obtained are kept. Static and dynamic analysis operate on the same representation, which is built on the intermediate representations of compilers, so that a property is verified statically where static analysis suffices and validated on observed executions where it does not.</p>
-              <p>These are the principles on which we are building VerifydOS. It uses virtual incremental graph loading, which carries the virtual graph loader of Jitana from Android to compiled computation, and from code that is added to code that changes. The work proceeds in two phases (Figure F2). In the first phase we build the incremental graph loader in Rust, with Lean as the language of specification. In the second phase we add Mojo for heterogeneous computing, which begins once its support for asynchronous programming and its libraries are mature.</p>
+              <p>These are the principles on which we are building Verifyd-OS. It uses virtual incremental graph loading, which carries the virtual graph loader of Jitana from Android to compiled computation, and from code that is added to code that changes. The work proceeds in two phases (Figure F2). In the first phase we build the incremental graph loader in Rust, with Lean as the language of specification. In the second phase we add Mojo for heterogeneous computing, which begins once its support for asynchronous programming and its libraries are mature.</p>
               <p>Figure F2 names the languages only at a high level. We examine them in the Babel series of the blog, which begins with <a href="/blog/gang-of-four-introduction/">Gang of four: C++, Rust, Lean and Mojo</a>.</p>
               <figure class="article-figure">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 286" role="img" aria-labelledby="f2-title f2-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
-                <title id="f2-title">VerifydOS architecture: Rust in phase 1, the Virtual Incremental Graph Loader, Mojo in phase 2</title>
-                <desc id="f2-desc">Three boxes in a row under the title VerifydOS: one program graph, built as analysis requires. The Rust box is marked phase 1 and holds the Verifyd runtime: safe, fast code execution, and compiler IR with Pliron. The Virtual Incremental Graph Loader holds the typed program graph, which is built as analysis requires and updated as code changes. The Mojo box is marked phase 2 and has a dashed outline; it holds heterogeneous computing, after async and libraries mature. An arrow with a head at each end joins each outer box to the loader; the arrow to Mojo is dashed. Beneath the three boxes, two horizontal bars span the figure: Lean and Cedar, marked phase 1, and below it C++, MLIR and LLVM.</desc>
-                <defs>
-                  <marker id="f2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
-                  <marker id="f2-arrow-back" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 Z" fill="currentColor"/></marker>
-                  <style>
-                    .f2k  { font-size: 11.5px; font-weight: 750; letter-spacing: 0.09em; fill: #b8860b; text-anchor: middle; }
-                    .f2h  { font-size: 14.5px; font-weight: 750; letter-spacing: 0.03em; }
-                    .f2p  { font-size: 10.5px; font-weight: 750; letter-spacing: 0.09em; text-anchor: end; }
-                    .f2r  { font-size: 12px; opacity: 0.84; }
-                    .f2box{ fill: rgba(128,128,128,0.07); stroke-width: 1.3; }
-                    .f2sep{ stroke-width: 1; opacity: 0.4; }
-                    .f2link{ stroke: currentColor; stroke-width: 1.4; opacity: 0.6; fill: none; }
-                  </style>
-                </defs>
-
-                <text class="f2k" x="410" y="20">VERIFYDOS: ONE PROGRAM GRAPH, BUILT AS ANALYSIS REQUIRES</text>
-
-                <!-- Rust: phase 1 -->
-                <rect class="f2box" x="16" y="40" width="240" height="132" rx="4" stroke="#1fa8d6" stroke-opacity="0.9"/>
-                <text class="f2h" x="32" y="75" fill="#1fa8d6">RUST</text>
-                <text class="f2p" x="240" y="75" fill="#1fa8d6">PHASE 1</text>
-                <line class="f2sep" x1="32" y1="94" x2="240" y2="94" stroke="#1fa8d6"/>
-                <text class="f2r" x="32" y="116">Verifyd runtime</text>
-                <text class="f2r" x="32" y="135">safe, fast code execution</text>
-                <text class="f2r" x="32" y="154">compiler IR with Pliron</text>
-
-                <!-- Virtual Incremental Graph Loader -->
-                <rect class="f2box" x="290" y="40" width="240" height="132" rx="4" stroke="#b8860b" stroke-opacity="1" stroke-width="1.9" fill="rgba(184,134,11,0.07)"/>
-                <text class="f2h" x="306" y="66" fill="#b8860b">VIRTUAL INCREMENTAL</text>
-                <text class="f2h" x="306" y="84" fill="#b8860b">GRAPH LOADER</text>
-                <line class="f2sep" x1="306" y1="94" x2="514" y2="94" stroke="#b8860b"/>
-                <text class="f2r" x="306" y="116">typed program graph</text>
-                <text class="f2r" x="306" y="135">built as analysis requires</text>
-                <text class="f2r" x="306" y="154">updated as code changes</text>
-
-                <!-- Mojo: phase 2, dashed -->
-                <rect class="f2box" x="564" y="40" width="240" height="132" rx="4" stroke="#8b6fc0" stroke-opacity="0.9" stroke-dasharray="6 4"/>
-                <text class="f2h" x="580" y="75" fill="#8b6fc0">MOJO</text>
-                <text class="f2p" x="788" y="75" fill="#8b6fc0">PHASE 2</text>
-                <line class="f2sep" x1="580" y1="94" x2="788" y2="94" stroke="#8b6fc0"/>
-                <text class="f2r" x="580" y="116">heterogeneous computing</text>
-                <text class="f2r" x="580" y="135">after async and libraries mature</text>
-
-                <!-- each language exchanges data with the loader in both directions; phase 2 is dashed -->
-                <line class="f2link" x1="261" y1="106" x2="285" y2="106" marker-start="url(#f2-arrow-back)" marker-end="url(#f2-arrow)"/>
-                <line class="f2link" x1="535" y1="106" x2="559" y2="106" stroke-dasharray="3 3" marker-start="url(#f2-arrow-back)" marker-end="url(#f2-arrow)"/>
-
-                <!-- the horizontal layers beneath the boxes -->
-                <rect class="f2box" x="16" y="186" width="788" height="36" rx="4" stroke="#c44a37" stroke-opacity="0.9"/>
-                <text class="f2h" x="410" y="209" text-anchor="middle" fill="#c44a37">LEAN / CEDAR</text>
-                <text class="f2p" x="788" y="208" fill="#c44a37">PHASE 1</text>
-
-                <rect class="f2box" x="16" y="232" width="788" height="36" rx="4" stroke="#4f9d69" stroke-opacity="0.9"/>
-                <text class="f2h" x="410" y="255" text-anchor="middle" fill="#4f9d69">C++ / MLIR / LLVM</text>
-              </svg>
-              <figcaption><strong>F2</strong> The architecture of VerifydOS. Solid outlines mark the first phase and the dashed outline the second. Arrows denote the exchange of data between components. The two horizontal layers lie beneath all three boxes: the specification and policy languages Lean and Cedar, and the compiler infrastructure of MLIR and LLVM, written in C++.</figcaption>
-              </figure>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 508" role="img" aria-labelledby="f2-title f2-desc" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="currentColor" width="100%">
+<title id="f2-title">Verifyd-OS drawn as a temple: a hypergraph structure for hybrid analysis, carried by three columns, CSLib, OpenShell and Cedar / Dogwood, on steps of Lean and C++ / MLIR / LLVM</title>
+<desc id="f2-desc">A temple. The pediment carries the title Verifyd-OS: a hypergraph structure for hybrid analysis. Beneath it, three boxes in a row. The Rust box is marked phase 1 and holds the Verifyd runtime: safe, efficient execution, and compiler IR with Pliron. The Virtual Incremental Graph Loader holds the typed program hypergraph, constructed as analysis requires and refined as code changes. The Mojo box is marked phase 2 and has a dashed outline; it holds heterogeneous computing, once async and libraries mature. An arrow with a head at each end joins each outer box to the loader; the arrow to Mojo is dashed. Three columns carry the boxes: CSLib, for proofs, formal theories of computer science mechanized in Lean; OpenShell, for execution, isolated execution of agents under declared access; and Cedar / Dogwood, for policies, with Cedar for authorization and Dogwood for temporal policy conditions. The columns stand on two steps: Lean, marked phase 1, and below it C++, MLIR and LLVM.</desc>
+<defs>
+<marker id="f2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="currentColor"/></marker>
+<marker id="f2-arrow-back" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M10,0 L0,5 L10,10 Z" fill="currentColor"/></marker>
+<style>
+      .f2h  { font-size: 14.5px; font-weight: 700; letter-spacing: 0.03em; }
+      .f2p  { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; text-anchor: end; }
+      .f2t  { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; }
+      .f2r  { font-size: 12px; opacity: 0.84; }
+      .f2m  { text-anchor: middle; }
+      .f2sep{ stroke-width: 1; opacity: 0.35; }
+      .f2link{ stroke: currentColor; stroke-width: 1.3; opacity: 0.55; fill: none; }
+    </style>
+</defs>
+<path d="M14,76 L410,10 L806,76 Z" fill="#9c8344" fill-opacity="0.05" stroke="#9c8344" stroke-opacity="0.8" stroke-width="1.3" stroke-linejoin="round"/>
+<text class="f2h f2m" x="410" y="50" fill="#9c8344" style="font-size:22px;letter-spacing:0.02em">Verifyd-OS</text>
+<text class="f2t f2m" x="410" y="68" fill="#9c8344" opacity="0.9">A HYPERGRAPH STRUCTURE FOR HYBRID ANALYSIS</text>
+<rect x="8" y="76" width="804" height="8" fill="#9c8344" fill-opacity="0.12" stroke="#9c8344" stroke-opacity="0.8" stroke-width="1.1"/>
+<rect x="16" y="94" width="240" height="132" rx="4" fill="#5b7c99" fill-opacity="0.035" stroke="#5b7c99" stroke-opacity="0.8" stroke-width="1.15"/>
+<text class="f2h" x="32" y="129" fill="#5b7c99">RUST</text>
+<text class="f2p" x="240" y="129" fill="#5b7c99" opacity="0.85">PHASE 1</text>
+<line class="f2sep" x1="32" y1="148" x2="240" y2="148" stroke="#5b7c99"/>
+<text class="f2r" x="32" y="170">Verifyd runtime</text>
+<text class="f2r" x="32" y="189">safe, efficient execution</text>
+<text class="f2r" x="32" y="208">compiler IR with Pliron</text>
+<rect x="290" y="94" width="240" height="132" rx="4" fill="#9c8344" fill-opacity="0.05" stroke="#9c8344" stroke-opacity="0.8" stroke-width="1.8"/>
+<text class="f2h" x="306" y="120" fill="#9c8344">VIRTUAL INCREMENTAL</text>
+<text class="f2h" x="306" y="138" fill="#9c8344">GRAPH LOADER</text>
+<line class="f2sep" x1="306" y1="148" x2="514" y2="148" stroke="#9c8344"/>
+<text class="f2r" x="306" y="170">typed program hypergraph</text>
+<text class="f2r" x="306" y="189">constructed as analysis requires</text>
+<text class="f2r" x="306" y="208">refined as code changes</text>
+<rect x="564" y="94" width="240" height="132" rx="4" fill="#8478a8" fill-opacity="0.035" stroke="#8478a8" stroke-opacity="0.8" stroke-width="1.15" stroke-dasharray="6 4"/>
+<text class="f2h" x="580" y="129" fill="#8478a8">MOJO</text>
+<text class="f2p" x="788" y="129" fill="#8478a8" opacity="0.85">PHASE 2</text>
+<line class="f2sep" x1="580" y1="148" x2="788" y2="148" stroke="#8478a8"/>
+<text class="f2r" x="580" y="170">heterogeneous computing</text>
+<text class="f2r" x="580" y="189">once async and libraries mature</text>
+<line class="f2link" x1="261" y1="160" x2="285" y2="160" marker-start="url(#f2-arrow-back)" marker-end="url(#f2-arrow)"/>
+<line class="f2link" x1="535" y1="160" x2="559" y2="160" stroke-dasharray="3 3" marker-start="url(#f2-arrow-back)" marker-end="url(#f2-arrow)"/>
+<rect x="8" y="236" width="804" height="8" fill="#9c8344" fill-opacity="0.12" stroke="#9c8344" stroke-opacity="0.8" stroke-width="1.1"/>
+<rect x="23.0" y="246" width="226" height="9" fill="#a35f52" fill-opacity="0.12" stroke="#a35f52" stroke-opacity="0.8" stroke-width="1.1"/>
+<path d="M29.0,255 H243.0 L232.0,265 H40.0 Z" fill="#a35f52" fill-opacity="0.08" stroke="#a35f52" stroke-opacity="0.8" stroke-width="1.1"/>
+<rect x="43.0" y="265" width="186" height="140" fill="#a35f52" fill-opacity="0.03" stroke="#a35f52" stroke-opacity="0.8" stroke-width="1.1"/>
+<line x1="50.0" y1="269" x2="50.0" y2="401" stroke="#a35f52" stroke-opacity="0.22" stroke-width="1"/>
+<line x1="222.0" y1="269" x2="222.0" y2="401" stroke="#a35f52" stroke-opacity="0.22" stroke-width="1"/>
+<line x1="56.0" y1="269" x2="56.0" y2="401" stroke="#a35f52" stroke-opacity="0.22" stroke-width="1"/>
+<line x1="216.0" y1="269" x2="216.0" y2="401" stroke="#a35f52" stroke-opacity="0.22" stroke-width="1"/>
+<rect x="35.0" y="405" width="202" height="8" rx="4" fill="#a35f52" fill-opacity="0.1" stroke="#a35f52" stroke-opacity="0.8" stroke-width="1.1"/>
+<rect x="26.0" y="413" width="220" height="9" fill="#a35f52" fill-opacity="0.12" stroke="#a35f52" stroke-opacity="0.8" stroke-width="1.1"/>
+<text class="f2h f2m" x="136" y="295" fill="#a35f52">CSLIB</text>
+<text class="f2t f2m" x="136" y="313" fill="#a35f52" opacity="0.85">PROOFS</text>
+<line class="f2sep" x1="67.0" y1="325" x2="205.0" y2="325" stroke="#a35f52"/>
+<text class="f2r f2m" x="136" y="349">formal theories of</text>
+<text class="f2r f2m" x="136" y="368">computer science,</text>
+<text class="f2r f2m" x="136" y="387">mechanized in Lean</text>
+<rect x="297.0" y="246" width="226" height="9" fill="#5f8a84" fill-opacity="0.12" stroke="#5f8a84" stroke-opacity="0.8" stroke-width="1.1"/>
+<path d="M303.0,255 H517.0 L506.0,265 H314.0 Z" fill="#5f8a84" fill-opacity="0.08" stroke="#5f8a84" stroke-opacity="0.8" stroke-width="1.1"/>
+<rect x="317.0" y="265" width="186" height="140" fill="#5f8a84" fill-opacity="0.03" stroke="#5f8a84" stroke-opacity="0.8" stroke-width="1.1"/>
+<line x1="324.0" y1="269" x2="324.0" y2="401" stroke="#5f8a84" stroke-opacity="0.22" stroke-width="1"/>
+<line x1="496.0" y1="269" x2="496.0" y2="401" stroke="#5f8a84" stroke-opacity="0.22" stroke-width="1"/>
+<line x1="330.0" y1="269" x2="330.0" y2="401" stroke="#5f8a84" stroke-opacity="0.22" stroke-width="1"/>
+<line x1="490.0" y1="269" x2="490.0" y2="401" stroke="#5f8a84" stroke-opacity="0.22" stroke-width="1"/>
+<rect x="309.0" y="405" width="202" height="8" rx="4" fill="#5f8a84" fill-opacity="0.1" stroke="#5f8a84" stroke-opacity="0.8" stroke-width="1.1"/>
+<rect x="300.0" y="413" width="220" height="9" fill="#5f8a84" fill-opacity="0.12" stroke="#5f8a84" stroke-opacity="0.8" stroke-width="1.1"/>
+<text class="f2h f2m" x="410" y="295" fill="#5f8a84">OPENSHELL</text>
+<text class="f2t f2m" x="410" y="313" fill="#5f8a84" opacity="0.85">EXECUTION</text>
+<line class="f2sep" x1="341.0" y1="325" x2="479.0" y2="325" stroke="#5f8a84"/>
+<text class="f2r f2m" x="410" y="349">isolated execution</text>
+<text class="f2r f2m" x="410" y="368">of agents under</text>
+<text class="f2r f2m" x="410" y="387">declared access</text>
+<rect x="571.0" y="246" width="226" height="9" fill="#93687e" fill-opacity="0.12" stroke="#93687e" stroke-opacity="0.8" stroke-width="1.1"/>
+<path d="M577.0,255 H791.0 L780.0,265 H588.0 Z" fill="#93687e" fill-opacity="0.08" stroke="#93687e" stroke-opacity="0.8" stroke-width="1.1"/>
+<rect x="591.0" y="265" width="186" height="140" fill="#93687e" fill-opacity="0.03" stroke="#93687e" stroke-opacity="0.8" stroke-width="1.1"/>
+<line x1="598.0" y1="269" x2="598.0" y2="401" stroke="#93687e" stroke-opacity="0.22" stroke-width="1"/>
+<line x1="770.0" y1="269" x2="770.0" y2="401" stroke="#93687e" stroke-opacity="0.22" stroke-width="1"/>
+<line x1="604.0" y1="269" x2="604.0" y2="401" stroke="#93687e" stroke-opacity="0.22" stroke-width="1"/>
+<line x1="764.0" y1="269" x2="764.0" y2="401" stroke="#93687e" stroke-opacity="0.22" stroke-width="1"/>
+<rect x="583.0" y="405" width="202" height="8" rx="4" fill="#93687e" fill-opacity="0.1" stroke="#93687e" stroke-opacity="0.8" stroke-width="1.1"/>
+<rect x="574.0" y="413" width="220" height="9" fill="#93687e" fill-opacity="0.12" stroke="#93687e" stroke-opacity="0.8" stroke-width="1.1"/>
+<text class="f2h f2m" x="684" y="295" fill="#93687e">CEDAR / DOGWOOD</text>
+<text class="f2t f2m" x="684" y="313" fill="#93687e" opacity="0.85">POLICIES</text>
+<line class="f2sep" x1="615.0" y1="325" x2="753.0" y2="325" stroke="#93687e"/>
+<text class="f2r f2m" x="684" y="349">Cedar: authorization</text>
+<text class="f2r f2m" x="684" y="368">Dogwood: temporal</text>
+<text class="f2r f2m" x="684" y="387">policy conditions</text>
+<rect x="8" y="426" width="804" height="32" rx="3" fill="#a35f52" fill-opacity="0.04" stroke="#a35f52" stroke-opacity="0.8" stroke-width="1.15"/>
+<text class="f2h f2m" x="410" y="447" fill="#a35f52">LEAN</text>
+<text class="f2p" x="796" y="446" fill="#a35f52" opacity="0.85">PHASE 1</text>
+<rect x="0.75" y="464" width="818.5" height="32" rx="3" fill="#6b8f71" fill-opacity="0.04" stroke="#6b8f71" stroke-opacity="0.8" stroke-width="1.15"/>
+<text class="f2h f2m" x="410" y="485" fill="#6b8f71">C++ / MLIR / LLVM</text>
+</svg>
+<figcaption><strong>F2</strong> The architecture of Verifyd-OS. The Virtual Incremental Graph Loader maintains a typed hypergraph of the program, on which static and dynamic analysis operate; the Rust runtime and, in the second phase, Mojo exchange data with it. Three foundations carry these components: <a href="https://github.com/leanprover/cslib">CSLib</a> provides machine-checked theories of computer science in Lean, <a href="https://github.com/ai-openshell/openshell">OpenShell</a> confines each agent to the resources that its policy declares, and <a href="https://github.com/cedar-policy/cedar">Cedar</a> evaluates authorization policies, which <a href="https://github.com/dogwood-policy/dogwood">Dogwood</a> extends with temporal conditions. Beneath them lie Lean, the language of specification, and the compiler infrastructure of MLIR and LLVM, written in C++. Solid outlines mark the first phase and dashed outlines the second.</figcaption>
+</figure>
               <figure class="article-figure article-video">
               <video controls muted playsinline preload="metadata" poster="verifydos-mvp16-ab-flow-v2-poster.jpg" width="2560" height="1130">
                 <source src="verifydos-mvp16-ab-flow-v2.mp4" type="video/mp4">
